@@ -16,6 +16,9 @@
   <a href="https://doi.org/10.5281/zenodo.24573048">FPGA&nbsp;actors&nbsp;paper&nbsp;(Zenodo)</a> &bull;
   <a href="https://doi.org/10.5281/zenodo.24572807">fast_send&nbsp;semantics&nbsp;paper&nbsp;(Zenodo)</a>
 </p>
+<p align="center">
+<a href="https://discord.gg/fUZxdf8g9"><img src="https://img.shields.io/badge/Discord-Kaspar%20HFT-5865F2?  logo=discord&logoColor=white" alt="Join Kaspar HFT on Discord"></a>
+</p>
 
 **Kaspar-hft** takes a strategy through three stages on one code path: simulation from packet captures, paper trading on live market data, and live execution. It is a production trading system *and* a queue-position-accurate order-book simulator, built on a C++20 actor framework. It is not tied to one market: the feed handler and the order-entry session are pluggable, and it ships with CME's MDP3 market data and iLink 3 order entry pre-built and CME-certified, plus order routing through Trading Technologies (TT) over FIX 4.4, TT-certified. Equities or other venues need their own handlers for those two pieces; the book, simulator, actor framework and strategy code are the same.
 
