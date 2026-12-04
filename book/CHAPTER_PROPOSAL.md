@@ -1,6 +1,6 @@
 # One chapter from the articles: Kaspar-HFT
 
-The proposals are merged into one chapter with five sections. Section lists are the articles' own. The articles total 22,250 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
+The proposals are merged into one chapter with five sections. Section lists are the articles' own, and each section names the repository documents and source files behind it, because the articles describe the system and the repository is the system: a section written from an article alone summarises an account of the code, while a section written against the code describes something a reader can open at the same time as the book. The articles total 22,250 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
 
 The table at the end lists the chapters that the remaining articles give, which stay separate.
 
@@ -10,7 +10,7 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 ## N.1 The architecture
 
-*From `arch_substack/draft_v2.md` §1–7, §11.*
+*From `arch_substack/draft_v2.md` §1–7, §11, and from the repository: `ACTORS_INVENTORY.md`, `FILE_STRUCTURE.md`, `interface/README.md`, `actors/cpp/CLAUDE_AGENT_GUIDE.md` and `actors/README.md` for the framework; `frame_kaspr/include/frame/mtim/act/TIMER_USAGE.md` and `mq0/MQ0_CLIENT_GUIDE.md` for the timer and the console; `light/README.md` and `light/SHADOW_ALGORITHM.md` for the execution layer; `STRATEGY_SIMULATOR_GUIDE.md` and `actors/rust/interop/README.md` for the strategy; `actors/cpp/include/actors/act/GROUP_SIM.md` for the determinism of the group.*
 
 **N.1.1 Actors throughout.** Every component, from the socket reader through the feed arbitrator, the decoders, the books, the execution layer, the order manager and the sessions to the strategy, is an actor; none holds a reference to another's state, and no handler can observe which thread invoked it.
 
@@ -28,7 +28,7 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 ## N.2 The systems assembled from it
 
-*From `arch_substack/draft_v2.md` §8–9 and `binance_sim_article/article_substack.md`.*
+*From `arch_substack/draft_v2.md` §8–9 and `binance_sim_article/article_substack.md`, and from the repository: `kaspr/README.md` and `kaspr/src/kaspr.cpp` for the live process, with `kaspr/perf/README.md`, `RESULT_per_message.md` and `RESULT_qlen_vs_latency.md` for its measurements; `sim/README.md` and `frame_kaspr/include/frame/mda/act/BFA_USAGE.md` for replay; `sim/BINANCE.md` and `sim/CRYPTO.md` for the crypto simulator; `frame_kaspr/src/OB_SIMULATION.md` for the rule by which a simulated order is executed; `ilink/README.md` and `ttom/README.md` for the sessions.*
 
 **N.2.1 The live CME trader.** The process in the order in which it is constructed. The configuration that selects the channels. The thread map read against the rules of N.1.4, with the measurement that set each boundary: two asynchronous hops where blocking is inadmissible, and one synchronous chain between them. The measured socket-to-book distribution, and the same path with the decode moved to a second thread.
 
@@ -38,7 +38,7 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 ## N.3 Agentic software engineering
 
-*From `substack/agentic_sdlc.md` (8,424 words) and `~/update_kaspar/ARTICLE_ai_rust.md` (1,101 words).*
+*From `substack/agentic_sdlc.md` (8,424 words) and `~/update_kaspar/ARTICLE_ai_rust.md` (1,101 words), and from the repository: `CLAUDE.md` and `actors/cpp/CLAUDE_AGENT_GUIDE.md`, which are the written constraints a generator is given, and `actors/rust/DEVELOPER_GUIDE.md` for the second implementation.*
 
 **N.3.1 Generation at the design stage.** A model given an intent in English produces a design, which is checked for completeness before anything is built, and the components are then generated one at a time from sections of it. Two runs of code generation produce two systems; two runs of design generation produce one.
 
@@ -56,7 +56,7 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 ## N.4 The case: venue connectivity for nineteen venues
 
-*From `substack/kaspar_global_connectivity.md` (4,229 words), which reports what the method of N.3 produced.*
+*From `substack/kaspar_global_connectivity.md` (4,229 words), which reports what the method of N.3 produced, and from the repository: `docs/CONNECTIVITY_EXAMPLES_PLAN.md`, and on the `global_connectivity` branch the generator's own written procedure under `.claude/skills/build-feed-handler` with its reference documents, the field-table compiler, and the per-venue directories with their statements of what was built and checked.*
 
 **N.4.1 What connecting a venue costs.** Three pieces of software per venue, written against specifications that arrive as tables in a document, a FIX dictionary, a binary schema or a web interface. A misread field offset produces nonsense; a misread rule about which order keeps its place produces a book that looks right and is wrong.
 
