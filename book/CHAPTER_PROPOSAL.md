@@ -1,6 +1,6 @@
 # One chapter from the articles: Kaspar-HFT
 
-The four proposals are merged into one chapter with five sections. Section lists are the articles' own. The articles total 21,150 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
+The proposals are merged into one chapter with five sections. Section lists are the articles' own. The articles total 22,250 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
 
 The table at the end lists the chapters that the remaining articles give, which stay separate.
 
@@ -36,27 +36,43 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 **N.2.3 The live simulator on cryptocurrency data.** Why a backtest that executes an order when the price reaches its level reports what the market would not have given. One group holding the timer, the book, the execution layer, the order manager and the slippage probe, with the feed actor outside it on its own thread because it blocks on a socket, and the console actors that serve a client in Python. The conversion of a feed of price levels into individual orders of fixed size, and the assumption about cancellations that the conversion rests on. Installing, building and running, with the commands and the output. Orders and executions from Python. The same assembly on two further exchanges, each with its own procedure for maintaining a local book.
 
-## N.3 Generating the code of a venue gateway
+## N.3 Agentic software engineering
 
-*From `substack/agentic_sdlc.md` and `substack/kaspar_global_connectivity.md`. The method first, then what it produced.*
+*From `substack/agentic_sdlc.md` (8,424 words) and `~/update_kaspar/ARTICLE_ai_rust.md` (1,101 words).*
 
-**N.3.1 What a generator needs beyond context.** Context is what the generator must know; constraints are what it is allowed to do, and they are what reduce the number of implementations it can produce. A programming language closes few of the paths between an intent and an implementation. A model of computation closes most of them.
+**N.3.1 Generation at the design stage.** A model given an intent in English produces a design, which is checked for completeness before anything is built, and the components are then generated one at a time from sections of it. Two runs of code generation produce two systems; two runs of design generation produce one.
 
-**N.3.2 The actor model as the constraints.** Private state, message interfaces, one handler per message type, typed messages, an ownership rule, and topology as configuration; each enforced by the compiler, the runtime or the interfaces rather than by instruction, and each constraint enforced at the earliest level that can enforce it.
+**N.3.2 What the lifecycle models assumed.** Every process model schedules the same four activities on a different timeline and assumes that the people performing them share context, exercise judgment and remember what the last iteration taught. A generator satisfies none of the three, so each hand-off becomes a document.
 
-**N.3.3 What a design is.** For each actor, the state it owns, the messages it handles, and for each handler what it does, the conditions it requires and guarantees, and what it emits. English under fixed headings. Closure checked before any handler is written: every message emitted has a handler, and every message handled has a source.
+**N.3.3 Context against constraints.** Context is what the generator must know, and is heavily studied. Constraints are what it is permitted to do, and are what reduce the number of implementations it can produce. More context leaves the invalid paths open and can widen the set of plausible implementations. A programming language closes few of the paths between an intent and an implementation; a model of computation closes most of them.
 
-**N.3.4 The lifecycle and the roles.** One design and one gate, then one component per generator in parallel, then integration, then measurement. The roles, by what each receives, produces and may not change. Why a line-by-line reading of the generated code is not the mechanism that establishes correctness, which five checks replace it, and where a person's judgment still decides.
+**N.3.4 The actor model as the constraints.** Private state, message interfaces, one handler per message type, typed messages, an ownership rule, and topology as configuration. Each is enforced by the compiler, the runtime or the interfaces rather than by instruction, and each constraint is enforced at the earliest level that can enforce it. What the framework cannot enforce, which is what a generator may modify, is enforced by the environment it is given.
 
-**N.3.5 The case: nineteen venues.** What connecting a venue costs, and the fixed contract the rest of the system imposes on all three pieces of software. The five properties of the framework that removed classes of decision. The procedure in nine steps. Field tables, and the errors their compiler catches. The translation of venue behaviour into the system's events, including the three rules of the book that the generator found in testing. Five verification methods, among them three blind builds whose output was hashed before the existing implementation was consulted. What was produced, and the four states a handler passes through. How the written procedure changed after each venue.
+**N.3.5 The language as a second filter.** The same argument applied one level down: the value of a language for generated code is how much of the generator's mistakes another machine can reject before a person has to trust it. A compiled language makes that check total rather than dependent on test coverage, and a compiler that rejects aliasing, lifetime and concurrency errors rejects the classes a generator produces most often. The limit, stated as the article states it: the compiler accepts a program that is wrong about what it was asked to do.
 
-## N.4 Measuring a path and changing the topology
+**N.3.6 What a design is.** For each actor, the state it owns, the messages it handles, and for each handler what it does, the conditions it requires and guarantees, and what it emits. English under fixed headings, so that the structure is checkable and free prose appears only inside one handler. Closure checked before any handler is written: every message emitted has a handler, and every message handled has a source. The three levels of correctness, and what establishes each.
 
-*From `substack/kaspar_design_audit_agent.md`.*
+**N.3.7 The lifecycle and the roles.** One design and one gate, then one component per generator in parallel, then integration, then measurement. The roles, by what each receives, produces and may not change. Why a line-by-line reading of generated code is not the mechanism that establishes correctness, which five checks replace it, and where a person's judgment still decides.
 
-**N.4.1 The path as the unit of work.** Four paths through the running system, each a sequence of actors joined by boundaries, and the three terms that make up the latency of one: the work each handler does, the cost of each boundary, and the time a message waits behind others.
+## N.4 The case: venue connectivity for nineteen venues
 
-**N.4.2 What the measurement requires.** A probe attached to the framework rather than to any actor, a trace identifier that follows causation through both delivery modes, and no cost when compiled out. The quantities, and the criteria that compare them. The forms a proposed change takes, and what the framework lacks before any of it can run.
+*From `substack/kaspar_global_connectivity.md` (4,229 words), which reports what the method of N.3 produced.*
+
+**N.4.1 What connecting a venue costs.** Three pieces of software per venue, written against specifications that arrive as tables in a document, a FIX dictionary, a binary schema or a web interface. A misread field offset produces nonsense; a misread rule about which order keeps its place produces a book that looks right and is wrong.
+
+**N.4.2 The contract the rest of the system imposes.** The record types a handler emits to a book, the five replies an order manager returns, and the normalised trade record a post-trade client produces. The book, the order manager, the execution layer and the record format do not change for a venue.
+
+**N.4.3 The five properties of the framework that removed decisions.** A fixed output contract, threading solved once, shared components for order state and trade capture, an independently developed book to test against, and templates.
+
+**N.4.4 The procedure, in nine steps.** From an inventory of the documents to a report of what the procedure lacked, with a checklist of errors seen on earlier venues answered for each new one.
+
+**N.4.5 Field tables and generated decoders.** One row per field, and the errors the compiler catches: an offset that does not follow from the previous field, a size that disagrees with the specification's own figure, an integer of a width that does not exist, two messages sharing a type code.
+
+**N.4.6 Translating venue behaviour.** Priority on a modification, an execution at a price other than the order's own, instrument-level resets, identifiers, fractional quantities, trading states; and the three rules of the book that the generator found in testing and that were then verified against its source.
+
+**N.4.7 Five verification methods.** Answer keys, recorded sample data, live public data against the venue's own snapshots, fault injection, and three blind builds whose output was hashed before the existing implementation was consulted.
+
+**N.4.8 What was produced.** The counts, the four states a handler passes through, and how the written procedure changed after each venue.
 
 ## N.5 What is unresolved
 
@@ -69,6 +85,7 @@ The two coordination objects. The design step of N.3, which has not been built, 
 | Chapter | Articles | Words |
 |---|---|---|
 | The feed and the rules it sets | Design Principles for HFT Systems | 4,771 |
+| Measuring and optimising a path | An Agent That Optimizes Latency on Any Path | 4,620 |
 | The framework in C++ and in Rust | the two implementation articles | 4,430 |
 | Mailboxes and memory | the mailbox, lock-free, CAS-storm, sharding, batching and allocator articles | 8,295 |
 | Actors on an FPGA | From C++ Actors to FPGA Circuits; CPU Actors and FPGA Actors across PCIe | 8,649 |
