@@ -1,0 +1,82 @@
+value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
+0.25,index points,ES tick size,CME contract specification; survey §1.2,survey §1.2,ES,2,"2,3,18"
+55,%,stylised classifier accuracy on next mid move sign,survey Example 1.2,survey §1.4,stylised,2,2
+0.125,points,half tick; typical ES move and half spread in Example 1.2,survey Example 1.2,survey §1.4,stylised,2,2
+0.0125,points,expected move per trade (0.55-0.45)*0.125,survey Example 1.2,survey §1.4,stylised,2,2
+12,lots,best-ask size in the first of two books with equal mid,survey Example 1.1,survey §1.1,stylised,2,2
+900,lots,best-ask size in the second book,survey Example 1.1,survey §1.1,stylised,2,2
+100,lots,aggressive buy size in Example 1.1,survey Example 1.1,survey §1.1,stylised,2,2
+20,lots,volume ahead of first bid in Example 13.1,survey Example 13.1,survey §13.2.1,stylised,2,2
+480,lots,volume ahead of second bid in Example 13.1,survey Example 13.1,survey §13.2.1,stylised,2,2
+40,lots per second,net depletion rate in Example 13.1,survey Example 13.1,survey §13.2.1,stylised,2,2
+0.5,s,time to front for first bid,survey Example 13.1,survey §13.2.1,stylised,2,2
+12,s,time to front for second bid,survey Example 13.1,survey §13.2.1,stylised,2,2
+10,s,fill window and mark-out horizon in Table 2.1,survey Example 13.2,survey §13.3.2,stylised,2,2
+0.80,probability,P(Fill) front of queue in Table 2.1,survey Example 13.2,survey §13.3.2,stylised,2,2
+0.25,probability,P(Fill) back of queue in Table 2.1,survey Example 13.2,survey §13.3.2,stylised,2,2
+2,ms,signal half-life in the decay example,survey Example 13.3,survey §13.4,stylised,2,"2,26,27"
+100,µs,latency at which about 97% of value remains,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+97,%,fraction of signal value remaining at 100 µs,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+5,ms,latency at which about 18% of value remains,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+18,%,fraction of signal value remaining at 5 ms,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+89,%,share of cases in which the best order-flow input variant was among the best,Lucchese Pakkanen Veraart 2024 via survey §10.2.3,survey §1.6 and §10.2.3,10 stocks; network held fixed,2,"2,4,7"
+22,%,share for the simpler order-flow variant,Lucchese Pakkanen Veraart 2024 via survey,survey §1.6,as above,2,"2,4,7"
+11,%,share for raw snapshots,Lucchese Pakkanen Veraart 2024 via survey,survey §1.6,as above,2,"2,4,7"
+65,%,two non-comparable accuracy reports in Example 2.2,survey Example 2.2,survey §2.4,FI-2010 three classes vs crypto two classes,2,2
+5000.00,price,best bid in the stylised worked example,survey Figure 2 and §1.2,survey §1.2,stylised ES book,2,"2,4,5,15"
+5000.25,price,best ask in the stylised worked example,survey Figure 2,survey §1.2,stylised ES book,2,"2,4,5,15"
+29,lots,best-bid queue size and Q_ahead of the example order,survey Figure 2 and §1.2,survey §1.2,stylised,2,"2,4,5,15"
+14,lots,best-ask queue size in the example,survey Figure 2,survey §1.2,stylised,2,"2,4"
+0.6,probability,stylised model probability that the mid rises within 1 s,survey §1.2 (Information and prediction),survey §1.2,stylised,2,2
+1,s,horizon H in the example,survey §1.2,survey §1.2,stylised,2,2
+0.4,s,time to fill in the example,survey §1.2 (Fills),survey §1.2,stylised,2,"2,5,15"
+4999.875,price,mid one second after the fill,survey §1.2 (Profit),survey §1.2,stylised,2,2
+-0.125,points,mark-out of the example buy at h = 1 s,survey §1.2 (Profit),survey §1.2,stylised,2,"2,5,15"
+537,races per day,latency-arbitrage races per FTSE 100 symbol,Aquilina Budish O'Neill 2022,§IV.A ("Races per Day"),"FTSE 100 symbols, 8.5-hour day, LSE message data",1,1
+20,%,share of trading volume accounted for by race trades,Aquilina Budish O'Neill 2022,abstract,FTSE 100,1,1
+5,µs,lower bound of the modal race duration,Aquilina Budish O'Neill 2022,abstract,modal race 5-10 millionths of a second,1,1
+10,µs,upper bound of the modal race duration,Aquilina Budish O'Neill 2022,abstract,as above,1,1
+0.5,basis points,tax on trading volume attributed to latency arbitrage,Aquilina Budish O'Neill 2022,abstract,main estimates,1,1
+17,%,reduction in the cost of liquidity from a market design eliminating latency arbitrage,Aquilina Budish O'Neill 2022,abstract,main estimates,1,1
+5,billion USD per year,sums at stake in global equity markets,Aquilina Budish O'Neill 2022,abstract,global equities alone,1,1
+80,%,share of race wins and losses taken by the top six firms,Aquilina Budish O'Neill 2022,abstract,FTSE 100,1,1
+1.7,trillion USD,live institutional executions measured,Frazzini Israel Moskowitz 2018,abstract and §1,"one money manager, Aug 1998 to Jun 2016",1,1
+21,developed equity markets,markets covered by the execution sample,Frazzini Israel Moskowitz 2018,abstract,as above,1,1
+19,years,span of the execution sample,Frazzini Israel Moskowitz 2018,abstract,as above,1,1
+63,%,lower bound of market makers' share of high-frequency volume,Hagströmer and Nordén 2013,abstract,"abstract only; paper not obtained; Swedish equities per Baron et al. 2019 footnote 3",1,1
+72,%,upper bound of market makers' share of high-frequency volume,Hagströmer and Nordén 2013,abstract,as above,1,1
+81,%,lower bound of market makers' share of high-frequency limit-order traffic,Hagströmer and Nordén 2013,abstract,as above,1,1
+86,%,upper bound of market makers' share of high-frequency limit-order traffic,Hagströmer and Nordén 2013,abstract,as above,1,1
+4,trades in five,share of one market maker's trades executed passively,Menkveld 2013,via Zenodo 24782532 §13.1,"one firm; figure taken from the survey, Menkveld not obtained",1,1
+25,stocks,Swedish stocks in the latency sample,Baron Brogaard Hagströmer Kirilenko 2019,§2,largest by market capitalisation; January 2010 to December 2014,1,1
+7.5,µs,publisher period of the CME market-data publisher,arXiv:2609.32848,abstract and §5.4,"NQ front month; measured as the inverse of the maximum send rate",3,"1,3,12,26"
+9,ns,cost of a fast_send dispatch,arXiv:2609.21173,abstract and §9.1,AMD EPYC 9374F,10,"1,10"
+90,ns,round trip between two actors sharing a thread in a group,arXiv:2609.21173,§9.2 and Table 5,AMD EPYC 9374F,11,"1,11"
+3.4,µs,round trip between two actors on separate cores by asynchronous send,arXiv:2609.21173,§9.2 and Table 5,"AMD EPYC 9374F; condition-variable wake",11,"1,11"
+0.8,µs,lower bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,"live CME MDP3; ES, NQ and ZN; decode and book update on the socket-reader thread",21,"1,21"
+1.1,µs,upper bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,as above,21,"1,21"
+16,µs,service time up to which a single thread shows no queueing tail at p99 on this feed,arXiv:2609.32848,§4 and Corollary 2,"NQ packet arrivals; constant-service queue",12,"1,12"
+32,µs,service time at which the p99.99 wait reaches four to five times the service time,arXiv:2609.32848,§4,as above,12,"1,12"
+246,sessions,ES sessions replayed in the execution evaluation,arXiv:2609.18019,§8 and Table 3,calendar 2025; regular sessions,18,"1,18"
+9592,windows,completed ten-minute windows in the passive arm,arXiv:2609.18019,Table 3,"100 contracts each side per window, 09:29 to 16:00 ET",18,"1,18"
+0.0955,ticks per contract,relative slippage of the passive arm at zero simulated latency,arXiv:2609.18019,Table 3,"ES; 95% intervals clustered by session; ±0.0130",18,"1,18"
+0.0952,ticks per contract,relative slippage of the aggressive arm at zero simulated latency,arXiv:2609.18019,Table 3,"as above; ±0.0135",18,"1,18"
+0.011,ticks per contract per ms,rate at which passive cost rises with delay,arXiv:2609.18019,§9 and Table 5,"same delay on order, cancel and feed, 0 to 5 ms",18,"1,18"
+0.042,ticks per contract per ms,rate at which aggressive cost rises with delay,arXiv:2609.18019,§9 and Table 5,as above,18,"1,18"
+20,ns,actor-to-actor round trip on the card,Zenodo 24573048,abstract and Table 7,"RTL co-simulation on a KU5P at 250 MHz; 5 cycles",25,"1,25"
+250,MHz,clock at which the FPGA design was placed and routed,Zenodo 24573048,§9,Kintex UltraScale+ KU5P; critical path 3.47 ns,25,"1,25"
+30044560,packets,packets of a CME session run through the clock-by-clock model,Zenodo 24573048,abstract and Table 9,one session,25,"1,25"
+8,clocks,maximum work after a packet's last byte in the clock-by-clock model,Zenodo 24573048,Table 9,"mean 5.2 clocks over 30,044,560 packets",25,"1,25"
+19,venues,venues for which gateway software was generated,substack/kaspar_global_connectivity.md,"Status of the generated handlers",development branch; none certified,24,"1,24"
+0.5,ticks,half spread earned by a filled passive order in the decomposition table,Zenodo 24782532,Example 13.2,"stylised; one-tick spread, no rebate",2,2
+0.20,ticks,adverse selection at the front of the queue in the decomposition table,Zenodo 24782532,Example 13.2,stylised,2,2
+0.45,ticks,adverse selection at the back of the queue in the decomposition table,Zenodo 24782532,Example 13.2,stylised,2,2
+0.30,ticks,expected profit given a fill at the front of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+0.05,ticks,expected profit given a fill at the back of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+0.24,ticks,unconditional expected profit at the front of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+0.0125,ticks,unconditional expected profit at the back of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+80,%,share of samples in the majority class of a three-class target on a large-tick instrument,Zenodo 24782532,Example 2.1,"stylised; short horizon",2,2
+75,%,accuracy of a model that is useful while scoring below the majority-class rate,Zenodo 24782532,Example 2.1,stylised,2,2
+65,%,out-of-sample R-squared of the same-period regression on the best queues,Zenodo 24782532,§4.2 citing Cont Kukanov Stoikov 2014,large US stocks,4,"2,4"
+84,%,out-of-sample R-squared when imbalance is integrated over deeper levels,Zenodo 24782532,§4.2,large US stocks,4,"2,4"
+441,works,works cited by the survey,Zenodo 24782532,§2.2,"294 peer-reviewed, 69 preprints, 13 books, 65 other",2,2

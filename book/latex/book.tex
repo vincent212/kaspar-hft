@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper,oneside]{book}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\normalfont\Large\bfseries}{\chaptertitlename\ \thechapter}{10pt}{\Large}
+\setcounter{secnumdepth}{2}
+\linespread{1.08}
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\LARGE\bfseries High-Frequency Trading Systems\par}
+\vspace{6pt}
+{\LARGE\bfseries From Market Data to Live Order\par}
+\vspace{1.2cm}
+{\large Building a Trading System with the Open-Source Kaspar-HFT Repository\par}
+\vspace{2.5cm}
+{\large Vincent Maciejewski (Mayeski)\par}
+\vspace{4pt}
+{\normalsize M2 Tech, Montreal\par}
+\vfill
+{\normalsize Outline draft, 2026-12-04. The chapters are not written: each\\
+carries the plan of its content and the source it is drawn from.\par}
+\end{titlepage}
+\tableofcontents
+\mainmatter
+
+\chapter{The system}
+\noindent\textit{Source: the repository, \texttt{github.com/vincent212/kaspar-hft}, and its seventy-five documents, with the abstracts of the six publications for the closing section.}
+
+\bigskip
+\noindent The scope of the book, the repository it is the companion to, and the reader it assumes. The outline of the book: what each of the eight chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the subject of this chapter, which is the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
+
+\medskip
+
+\noindent The outline of the book closes the chapter: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on; Chapter 5, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 6, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 7, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 8, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case; and Chapter 9, the search for a trading strategy with a language model used as the operator that proposes structure, which is the one position for such a model that the measurements of Chapter 7 admit.
+
+\bigskip\noindent\textit{16,000 words, of which 2,000 are the scope, the reader and the outline. Sources within the repository: \texttt{README.md}, \texttt{FILE\_STRUCTURE.md}, \texttt{ACTORS\_INVENTORY.md}, \texttt{STRATEGY\_SIMULATOR\_GUIDE.md}, \texttt{actors/README.md} and \texttt{actors/cpp/BUILD.md}, \texttt{frame\_kaspr/src/OB\_SIMULATION.md}, \texttt{light/README.md} and \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{sim/README.md}, \texttt{sim/BINANCE.md}, \texttt{sim/CRYPTO.md}, \texttt{ilink/README.md}, \texttt{ttom/README.md}, \texttt{positionman/README.md}, \texttt{db/README.md}, \texttt{mq0/MQ0\_CLIENT\_GUIDE.md}, \texttt{mtd/README.md}, \texttt{mdp3/README.md}, \texttt{genschema/README.md}, \texttt{unit\_test/README.md}, `kaspr/perf/}
+
+\chapter{The actor model adapted for high-frequency trading}
+\noindent\textit{Source: arXiv:2609.21173, 34 pages.}
+
+\bigskip
+\noindent The origins of the model and the implementations of it, with what each binds into the type of a receiver. The case for actors in this application and its cost. The requirements an HFT data path places on a runtime. The four adaptations: synchronous delivery, with receiver transparency and the detection of cyclic invocation; actor groups; selectable mailbox queues; the per-type memory pool. A representative architecture built on them. The microbenchmarks, and the selection of a mailbox. The socket-to-book study on live CME data: the setup, the per-message model, the distribution and its tail, latency against queue occupancy, the cost of a hand-off, and the limits of the measurement. The duality that makes one group serve both production and simulation. The limitations the paper states.
+
+\bigskip\noindent\textit{17,000 words. Supplemented by the five short articles on the mailbox, the allocator, lock-free queues, sharding and batching, and by \texttt{actors/cpp/CLAUDE\_AGENT\_GUIDE.md} and `tech\_reports/articles/queue\_types/}
+
+\chapter{The actor model on an FPGA}
+\noindent\textit{Source: Zenodo 24573048, 45 pages.}
+
+\bigskip
+\noindent High-level synthesis and what it compiles. Why the card answers a problem a thread cannot. The requirements of a hybrid data path. The model on the card: processes as free-running tasks, wiring without stored pointers, delivery through hardware queues, groups and inline calls, actors on raw streams, pipelining of the process step, and one message format for both sides. Communication between host and card: moving data across PCIe, the links, the addressing, the representation of a message on each side, the transport, the path end to end, a mailbox that polls without a routing thread, receiver transparency across the link, non-blocking communication, where the boundary is placed, and how a hybrid system is tested. Verification from a C++ model to register-transfer level. The performance of the framework on the card. The market-data handler as the case: the tail of the software handler, the five actors on the card and the one on the host, the clock-by-clock model, the agreement with the venue's codec, the synthesis result, and what is not built.
+
+\bigskip\noindent\textit{16,000 words. Supplemented by the three FPGA articles, \texttt{mdp3\_fpga/DESIGN.md} and \texttt{MDP3\_PLAN.md}, `actors/fpga/}
+
+\chapter{The formal semantics of synchronous delivery}
+\noindent\textit{Source: Zenodo 24572807, 34 pages.}
+
+\bigskip
+\noindent The extension of the active-object calculus. The three properties proved of it: isolation, determinism relative to replies, and conditional liveness under fair scheduling. Why a send followed by a wait is not the same operation when caller and callee share a thread. The soundness of executing every actor from one queue, and what that buys for deterministic replay and for debugging. The mapping of the extended model onto its substrates: CPU threads, a second language, the FPGA, and a proposed form on a graphics processor.
+
+\bigskip\noindent\textit{9,000 words, of which the calculus and the proofs are set as an appendix to the chapter.}
+
+\chapter{Passive execution without a model}
+\noindent\textit{Source: arXiv:2609.18019, 29 pages.}
+
+\bigskip
+\noindent The execution methods in use: scheduled slicing, percentage of volume and its control loop, smart order routing, liquidity seeking, quote matching. The related literature and the prior patents. The method: the message model; shadowing a participant by the venue's identifier; the placement rate; the quantity; the information the method retains; cancellation driven by the identifier; venue selection inherited from the flow. The reference implementation: the simulation facilities, the passive arm and the aggressive arm in one actor class. The evaluation: what the experiment is, what is measured, the results, the sensitivity to delay, the control on information thirty seconds old, and the threats to validity. Participation rate against parent-order size. The method as the floor that a placement model must clear.
+
+\bigskip\noindent\textit{15,000 words. Supplemented by \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{sim/README.md} and the patent specifications.}
+
+\chapter{Packets, transactions and queues}
+\noindent\textit{Source: arXiv:2609.32848, 125 pages.}
+
+\bigskip
+\noindent The analytical framework: the burst-limit throughput result and the exact reduction of a tandem to one server. The measurement: the corpus, the clustering of arrivals, and the simulator. The empirical results: the tails of one thread against a tandem, the effect of grouping packets, and the design equation. The feed itself: the two exchange timestamps, the transactions of the matching engine, and the publisher with its period. The validation of the framework against simulation, and the cross-validation against a live receiver. The rules: where a boundary is made asynchronous, where a stage is cut, where a stateless stage is pooled, and what a cut costs when it does not shorten the slowest stage. Pre-spinning and pre-warming, and why they are not applied. The recommendations the paper closes with.
+
+\bigskip\noindent\textit{18,000 words, compressed from 125 pages: the theory stated with its results and not its derivations, and about ten of the paper's thirty-six figures. Supplemented by the design-principles article and by `kaspr/perf/}
+
+\chapter{Order-book models, simulators and hardware}
+\noindent\textit{Source: Zenodo 24782532, 291 pages.}
+
+\bigskip
+\noindent What the book of orders carries, and what the models extract from it: imbalance and the micro-price; the queue and first-passage models, which give the probability that a resting order is executed; the self-exciting point processes; the models learned from the book, and the generative models that are the only learned models answering the question a resting order asks. What a simulator must capture: queue position, adverse selection conditional on the execution, and the delay between a forecast and an order. The simulators in use and how each places an order in a queue. The hardware: where the time goes in a model-driven path, why recurrence and attention are expensive per event, the published inference times, the audited benchmarks, and the classes of hardware. What the evidence leaves open.
+
+\bigskip\noindent\textit{17,000 words, compressed from 291 pages by a factor of seventeen: the models stated by what each reads and produces and what the system must supply it, with the survey named as the place to read the literature itself.}
+
+\chapter{Kaspar-HFT architecture and agentic software engineering}
+\noindent\textit{Source: the architecture article; "Don't Vibe Code. Vibe Architect and Design."; the Binance simulator and global connectivity case studies; and the remaining articles in \texttt{substack/}.}
+
+\bigskip
+\noindent Five sections and twenty-four subsections, as set out in \texttt{CHAPTER\_PROPOSAL.md}: the architecture; the systems assembled from it, including the live CME trader, replay, and the live simulator on cryptocurrency data; agentic software engineering; venue connectivity for nineteen venues as the case; and what is unresolved in both subjects.
+
+\bigskip\noindent\textit{14,000 words.}
+
+\chapter{Strategy search with a language model}
+\noindent\textit{Source: the LATSS paper, 11 pages, with its Substack article.}
+
+\bigskip
+\noindent Why a language model asked for a trading strategy returns a fluent answer that fails under backtest, which the paper attributes to structure rather than to scale: the model has no access to ground truth while it reasons, cannot run a backtest, and cannot separate a durable effect from a pattern that fits the history by chance. The method, which does not ask the model what to trade but uses it as the mutation operator in an evolutionary search over programs. The representation: structure as code over a fixed vocabulary of causal indicators, declared separately from the parameters and their ranges. The vocabulary. The fitting of the parameters. The population and the feedback the model receives. The design of the evaluation, and the adjustment for the breadth of the search, since the best of many trials looks better than it is. The rationale for each choice. Two cases: one in which the holdout detected overfitting, and one in which an in-sample edge did not persist. What the cases establish. The limitations the paper states.
+
+\bigskip\noindent\textit{9,000 words. The method is off the trading path entirely, which is the one position for a language model that the measurements of Chapter 7 admit.}
+
+\appendix
+\chapter{Building and running the system.}
+\noindent The clone, the build, the tests, and the configurations used in Chapters 1 and 8.
+
+\chapter{The calculus and the proofs.}
+\noindent From Chapter 4.
+
+\chapter{What the repository implements.}
+\noindent One table, and the only statement of implementation status in the book.
+
+\chapter{The actor inventory and the message catalogue.}
+
+\chapter{Notation and glossary.}
+
+\backmatter
+\chapter{Word budget}
+\noindent\begin{tabular}{lr}\toprule Chapter & Words \\ \midrule
+1. The system, with the outline of the book & 16,000 \\
+2. The actor model adapted for HFT & 17,000 \\
+3. The actor model on an FPGA & 16,000 \\
+4. The formal semantics & 9,000 \\
+5. Passive execution without a model & 15,000 \\
+6. Packets, transactions and queues & 18,000 \\
+7. Order-book models, simulators and hardware & 17,000 \\
+8. Architecture and agentic software engineering & 14,000 \\
+9. Strategy search with a language model & 9,000 \\
+Appendices & 10,000 \\
+Total & 141,000 \\
+\bottomrule\end{tabular}
+\end{document}
