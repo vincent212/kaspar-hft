@@ -4,7 +4,7 @@
 
 Vincent Maciejewski (Mayeski), M2 Tech, Montreal
 
-Revision 7, 2026-12-04. One chapter per source. The seven publications are seven chapters; the articles are the eighth. Each chapter's sections are the source's own, and the repository is read in every chapter that describes code.
+Revision 7, 2026-12-04. One chapter per source, and Chapter 1 carries the outline of the book. The seven publications are seven chapters; the articles are the eighth. Each chapter's sections are the source's own, and the repository is read in every chapter that describes code.
 
 ## Scope
 
@@ -14,11 +14,13 @@ This book is about implementing high-frequency trading systems and their archite
 
 ### 1. The system
 
-*Source: the repository, `github.com/vincent212/kaspar-hft`, and its seventy-five documents.*
+*Source: the repository, `github.com/vincent212/kaspar-hft`, and its seventy-five documents, with the abstracts of the six publications for the closing section.*
 
-What the system is and how it is run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
+The scope of the book, the repository it is the companion to, and the reader it assumes. The outline of the book: what each of the seven chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the subject of this chapter, which is the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
 
-*Length: 14,000 words. Sources within the repository: `README.md`, `FILE_STRUCTURE.md`, `ACTORS_INVENTORY.md`, `STRATEGY_SIMULATOR_GUIDE.md`, `actors/README.md` and `actors/cpp/BUILD.md`, `frame_kaspr/src/OB_SIMULATION.md`, `light/README.md` and `light/SHADOW_ALGORITHM.md`, `sim/README.md`, `sim/BINANCE.md`, `sim/CRYPTO.md`, `ilink/README.md`, `ttom/README.md`, `positionman/README.md`, `db/README.md`, `mq0/MQ0_CLIENT_GUIDE.md`, `mtd/README.md`, `mdp3/README.md`, `genschema/README.md`, `unit_test/README.md`, `kaspr/perf/*`, `mk_kaspr/*`.*
+The outline of the book closes the chapter: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on; Chapter 5, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 6, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 7, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 8, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case.
+
+*Length: 16,000 words, of which 2,000 are the scope, the reader and the outline. Sources within the repository: `README.md`, `FILE_STRUCTURE.md`, `ACTORS_INVENTORY.md`, `STRATEGY_SIMULATOR_GUIDE.md`, `actors/README.md` and `actors/cpp/BUILD.md`, `frame_kaspr/src/OB_SIMULATION.md`, `light/README.md` and `light/SHADOW_ALGORITHM.md`, `sim/README.md`, `sim/BINANCE.md`, `sim/CRYPTO.md`, `ilink/README.md`, `ttom/README.md`, `positionman/README.md`, `db/README.md`, `mq0/MQ0_CLIENT_GUIDE.md`, `mtd/README.md`, `mdp3/README.md`, `genschema/README.md`, `unit_test/README.md`, `kaspr/perf/*`, `mk_kaspr/*`.*
 
 ### 2. The actor model adapted for high-frequency trading
 
@@ -88,7 +90,7 @@ Five sections and twenty-four subsections, as set out in `CHAPTER_PROPOSAL.md`: 
 
 | Chapter | Words |
 |---|---|
-| 1. The system | 14,000 |
+| 1. The system, with the outline of the book | 16,000 |
 | 2. The actor model adapted for HFT | 17,000 |
 | 3. The actor model on an FPGA | 16,000 |
 | 4. The formal semantics | 9,000 |
@@ -97,7 +99,7 @@ Five sections and twenty-four subsections, as set out in `CHAPTER_PROPOSAL.md`: 
 | 7. Order-book models, simulators and hardware | 17,000 |
 | 8. Architecture and agentic software engineering | 14,000 |
 | Appendices | 10,000 |
-| Total | 130,000 |
+| Total | 132,000 |
 
 ## Production notes
 
