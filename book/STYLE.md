@@ -1,0 +1,86 @@
+# Style guide
+
+Derived from the author's sources: the system-architecture article (`arch_substack/draft_v2.md`), the four papers, the survey, and the connectivity and design-audit articles. The Substack essays (mailbox, allocator, FPGA series) are sources of fact, not of register; their second person, rhetorical questions and emphasis are removed when their content enters the book. Every rule below is illustrated with a sentence taken from the sources.
+
+## 1. Register
+
+The book is a scientific monograph. Each sentence states a fact, a definition, a result, a design decision or a limitation. No sentence persuades, reassures or entertains.
+
+> "A trading system built on the actor model consists of components that own private state and communicate only by messages. In Kaspar-HFT this discipline is total: the socket reader, the feed arbitrator, the decoder, each order book, each execution light, the order manager, the exchange session and the strategy are actors."
+
+Compare the Substack register, which does not enter the book: "It's a small class. It's also the most load-bearing data structure in the system." The fact survives as: "The mailbox is the only channel through which a message reaches an actor."
+
+## 2. Sentence form
+
+Declarative. Subject, verb, object; subordinate clauses carry conditions, not emphasis. Long sentences are permitted when every clause carries information; the test is that removing any clause loses a fact.
+
+> "Each `SocketReader` stamps every datagram with a receive time and delivers it to `MsgBuf` by asynchronous `send`, because a reader blocked on its callee drops packets under a burst."
+
+No rhetorical questions. No second person outside the runnable case studies (Chapters 22–24), where imperative instructions are permitted ("Build the libraries. Download a recording."). No first person plural except the survey's conventions in Reviewed chapters ("we found no measured FPGA implementation of ..."), used only to mark the limit of a literature search.
+
+## 3. Vocabulary
+
+Technical nouns with their exact names. Component names in code font with the file that defines them on first use. Terms are defined at first appearance, in italics, in one sentence, and recorded in `TERMS.md`.
+
+> "This property, receiver transparency [1], makes the delivery-mode choice a sender-side decision."
+
+Banned: intensifiers and evaluatives (very, highly, extremely, powerful, elegant, simple, simply, just, remarkable, compelling, robust as praise, seamless, leverage, cutting-edge, state-of-the-art, game-changing); hedges without content (arguably, somewhat, it is worth noting); announcements (in this section we will, it is important to note, let us). Where the source hedges, the book hedges with the same words and the same reason: "in our view", "we found no", "the figure is an estimate until the MAC and PCIe DMA are built."
+
+## 4. Numbers
+
+Every number carries its unit, its source and its conditions, and appears in `NUMBERS.csv` before it appears in the text. Numbers are stated once in full in the owning chapter and referred to elsewhere by chapter.
+
+> "A dispatch costs 9.1 ns against 1.6 ns for a non-inlined direct call; a round trip with reply costs approximately 30 ns. The measurements cited are from that paper, taken on an AMD EPYC 9374F."
+
+A comparison names what differs: "They are not comparable across rows: devices, software and batch sizes differ." Percentiles are named (median, p99, p99.9), never "typical" or "fast". A median without its tail is not reported.
+
+## 5. Equations
+
+Displayed, numbered, followed by a gloss beginning "In words:" as in the survey.
+
+> "E[Z 1_A] = P(A) E[Z | A]. In words: the average profit of a passive order equals the chance it is filled times the average profit when it is."
+
+Notation is fixed in Appendix E and not redefined per chapter.
+
+## 6. Claims and their status
+
+Every result sentence can be traced to a table, a section or a file. Every design sentence is in a section tagged [Designed] and contains no number. Limitations are stated where the result is stated, not deferred.
+
+> "The simulator does not model market impact, and the corpus is a single instrument; both limitations are stated in [3, §8.6]."
+
+> "The Ethernet MAC and PCIe DMA are not yet built; the estimated wire-to-book latency of approximately 1.5 µs is unmeasured until they are."
+
+## 7. Structure
+
+Numbered sections and subsections. A chapter opens with its status tag and a paragraph stating what it establishes; it closes with a numbered list of the results it established, as the architecture article's Summary does, not with a recapitulation.
+
+> "1. Correctness is established before topology. ... 2. The strategy is one actor with two handlers. ... 3. Replay, simulation on live data, and live trading are one graph ..."
+
+Lists are numbered when order or count matters, bulleted otherwise; each item is a complete sentence or a parallel noun phrase. Tables carry a caption above ("Table 4. Passive and aggressive execution at nearly matched participation, zero simulated latency. Cost in ticks per contract (ES tick 0.25 points, USD 12.50). Intervals 95%, clustered by session."); figures carry a caption below beginning "Figure N." and stating what the figure shows, not what it means.
+
+## 8. Code
+
+Code blocks are taken from the reference release `book-1.0` and cite the file. They are shortened by elision marked `// ...`, never by paraphrase. Configuration blocks and command lines are quoted exactly. Expected output is quoted, not described.
+
+## 9. Citations
+
+Numbered references per chapter in the papers' form, with arXiv identifiers and DOIs; Zenodo and arXiv records cited by section and table ("[3, §8]", "[2, Table 8]"). The author's own work is cited as any other work. Repository files are cited by path at the tag.
+
+## 10. Spelling and punctuation
+
+British/Canadian spelling as in the sources: summarise, realisation, licence (noun), quantisation, behaviour, centre. Serial comma not used. No em dashes; a colon or a new sentence. Units with a space and SI symbols: 7.5 µs, 250 MHz, 64-byte. Percentages as "about 20%". Thousands with commas: 30,044,560.
+
+## 11. Reuse of the author's prose
+
+Where the author has already written the sentence, the book uses it, re-sequenced and de-duplicated, with the citation to the source kept in the drafting notes. New prose is written to match the sentence immediately before and after it. A paragraph is finished when a reader cannot tell which sentences were reused.
+
+## 12. Mechanical checks (run by `tools/lint.py` on every chapter before a PR)
+
+- second person outside Chapters 22–24
+- question marks outside quoted material
+- banned words (section 3)
+- a number with no `NUMBERS.csv` row
+- a code-font path that does not exist at `book-1.0`
+- a term in `TERMS.md` used before its defining chapter
+- a number inside a section tagged [Designed]
+- word count against the chapter's share of the part budget
