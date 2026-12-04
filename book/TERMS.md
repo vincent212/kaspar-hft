@@ -6,7 +6,7 @@ One row per term or repeated fact. Chapter numbers are revision 3. "First use" i
 |---|---|---|---|---|
 | implementation shortfall | 1 | 1 | | yes |
 | signal value / execution value | 2 | 2 | | yes |
-| publisher period | 2 | 3 | | yes |
+| publisher period | 1 | 3 | | yes |
 | publisher | 3 | 3 | | yes |
 | burst | 3 | 3 | | yes |
 | end-of-burst | 3 | 14 | | yes |
@@ -18,8 +18,8 @@ One row per term or repeated fact. Chapter numbers are revision 3. "First use" i
 | the `last` flag | 11 | 11 | | no |
 | the six rules | 12 | 12 | | no |
 | hop | 12 | 13 | | yes |
-| stage | 12 | 13 | | yes |
-| service time | 12 | 13 | | yes |
+| stage | 1 | 13 | | yes |
+| service time | 1 | 13 | | yes |
 | queueing wait | 13 | 13 | | yes |
 | tach book | 14 | 14 | | no |
 | light | 14 | 18 | | yes |

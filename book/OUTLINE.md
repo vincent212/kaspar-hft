@@ -55,9 +55,9 @@ Preface, nine parts, thirty chapters, seven appendices. Target length 160,000 to
 
 ## Part I. Traders, models and feeds
 
-### Chapter 1. Types of traders and their requirements [Reviewed]
+### Chapter 1. Introduction [Reviewed]
 
-The three types of traders that operate low-latency systems, the quantity each optimises, and what each requires of the system.
+Seven sections. The task of a high-frequency trading system and the three constraints under which it is performed: the budget set by the interval between the exchange's packets, the exactness required of the reconstructed book, and the dependence of a resting order's value on its queue position. The three types of traders that operate such systems, the quantity each optimises, and what each requires of the system. The requirement common to the three, an order-level book, against the strategy interface in which they differ. Kaspar-HFT: the actor model, the three operating modes, the order-level reconstruction, the configurable topology, and the four studies that measure the system. The plan of the book, part by part, with the chapters named.
 
 **Market makers.** Continuously quoting both sides to earn the spread against adverse selection and inventory risk. The largest share of HFT volume (63–72%) and of limit-order traffic (81–86%), with the highest order-to-trade ratios and the lowest latency (Hagströmer and Nordén 2013). Menkveld's (2013) case study: passive in about four of five trades, earning the spread, losing on inventory. Relative latency rank explains large differences in performance, and colocation upgrades change it (Baron, Brogaard, Hagströmer and Kirilenko 2019). What a market maker needs from the system: queue position, fill probability, a skew signal, inventory control, cancel latency, and a risk layer that cannot be bypassed.
 

@@ -49,3 +49,22 @@ value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
 86,%,upper bound of market makers' share of high-frequency limit-order traffic,Hagströmer and Nordén 2013,abstract,as above,1,1
 4,trades in five,share of one market maker's trades executed passively,Menkveld 2013,via Zenodo 24782532 §13.1,"one firm; figure taken from the survey, Menkveld not obtained",1,1
 25,stocks,Swedish stocks in the latency sample,Baron Brogaard Hagströmer Kirilenko 2019,§2,largest by market capitalisation; January 2010 to December 2014,1,1
+7.5,µs,publisher period of the CME market-data publisher,arXiv:2609.32848,abstract and §5.4,"NQ front month; measured as the inverse of the maximum send rate",3,"1,3,12,26"
+9,ns,cost of a fast_send dispatch,arXiv:2609.21173,abstract and §9.1,AMD EPYC 9374F,10,"1,10"
+90,ns,round trip between two actors sharing a thread in a group,arXiv:2609.21173,§9.2 and Table 5,AMD EPYC 9374F,11,"1,11"
+3.4,µs,round trip between two actors on separate cores by asynchronous send,arXiv:2609.21173,§9.2 and Table 5,"AMD EPYC 9374F; condition-variable wake",11,"1,11"
+0.8,µs,lower bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,"live CME MDP3; ES, NQ and ZN; decode and book update on the socket-reader thread",21,"1,21"
+1.1,µs,upper bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,as above,21,"1,21"
+16,µs,service time up to which a single thread shows no queueing tail at p99 on this feed,arXiv:2609.32848,§4 and Corollary 2,"NQ packet arrivals; constant-service queue",12,"1,12"
+32,µs,service time at which the p99.99 wait reaches four to five times the service time,arXiv:2609.32848,§4,as above,12,"1,12"
+246,sessions,ES sessions replayed in the execution evaluation,arXiv:2609.18019,§8 and Table 3,calendar 2025; regular sessions,18,"1,18"
+9592,windows,completed ten-minute windows in the passive arm,arXiv:2609.18019,Table 3,"100 contracts each side per window, 09:29 to 16:00 ET",18,"1,18"
+0.0955,ticks per contract,relative slippage of the passive arm at zero simulated latency,arXiv:2609.18019,Table 3,"ES; 95% intervals clustered by session; ±0.0130",18,"1,18"
+0.0952,ticks per contract,relative slippage of the aggressive arm at zero simulated latency,arXiv:2609.18019,Table 3,"as above; ±0.0135",18,"1,18"
+0.011,ticks per contract per ms,rate at which passive cost rises with delay,arXiv:2609.18019,§9 and Table 5,"same delay on order, cancel and feed, 0 to 5 ms",18,"1,18"
+0.042,ticks per contract per ms,rate at which aggressive cost rises with delay,arXiv:2609.18019,§9 and Table 5,as above,18,"1,18"
+20,ns,actor-to-actor round trip on the card,Zenodo 24573048,abstract and Table 7,"RTL co-simulation on a KU5P at 250 MHz; 5 cycles",25,"1,25"
+250,MHz,clock at which the FPGA design was placed and routed,Zenodo 24573048,§9,Kintex UltraScale+ KU5P; critical path 3.47 ns,25,"1,25"
+30044560,packets,packets of a CME session run through the clock-by-clock model,Zenodo 24573048,abstract and Table 9,one session,25,"1,25"
+8,clocks,maximum work after a packet's last byte in the clock-by-clock model,Zenodo 24573048,Table 9,"mean 5.2 clocks over 30,044,560 packets",25,"1,25"
+19,venues,venues for which gateway software was generated,substack/kaspar_global_connectivity.md,"Status of the generated handlers",development branch; none certified,24,"1,24"

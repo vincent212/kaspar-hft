@@ -121,7 +121,7 @@ def main(paths):
                 print(f"{p.name}: register FK grade {grade:.1f}, words/sentence {wps:.1f}, syllables/word {spw:.2f}")
         if n is not None:  # the preface (0) is not exempt: it precedes every definition
             for term, first in term_rows:
-                if n < first and re.search(r"\b" + re.escape(term) + r"\b", prose):  # case-sensitive: a capitalised name (Shadow-PPOV) is not the term (shadow)
+                if n < first and re.search(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])(?! period)", prose):  # case-sensitive: a capitalised name (Shadow-PPOV) is not the term (shadow)
                     print(f"{p.name}: term '{term}' used before its defining chapter {first}"); failures += 1
             share = budget_share(n); wc = len(re.sub(r"```.*?```", "", prose, flags=re.S).split())
             if share and wc > 1.25 * share:

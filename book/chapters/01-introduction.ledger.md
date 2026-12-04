@@ -1,4 +1,6 @@
-# Sentence ledger: Chapter 1, draft 1
+# Sentence ledger: Chapter 1, draft 2
+
+Sections 1.0 (the task and its constraints), 1.6 (Kaspar-HFT) and 1.7 (the plan of the book) were added in draft 2. Their rows follow the three trader sections.
 
 Grades follow the survey's four: established result (E), empirical synthesis (S), methodological recommendation (M), open hypothesis (H). A row marked "abstract" or "via survey" names a source read at second hand.
 
@@ -51,3 +53,35 @@ Grades follow the survey's four: established result (E), empirical synthesis (S)
 | 23 | All three require an order book holding individual orders, because fill probability, adverse selection and a cost benchmark are each a function of the position of an order in its queue | Zenodo 24782532 §13.2, §14.1; Chapter 15 | E | order book, queue (1) |
 | 24 | The three differ in what the strategy sends to the order-management components: a pair of quotes and an inventory bound, a signed order on a forecast, or a position target and a participation rate | Chapter 20; arXiv:2609.18019 §7 for the target form | S | position target, participation rate (1) |
 | 25 | Latency enters the three objectives differently, and the difference decides which parts of the book serve which reader | sentences 8, 15 and 20; the figure | S | none |
+
+## 1.0 The task and its constraints
+
+| # | Asserts | Source | Grade | Noun phrases (class) |
+|---|---|---|---|---|
+| 26 | What such a system does: receives the publication stream, reconstructs books, decides, sends orders, records executions and positions | arch_substack/draft_v2.md §1; ACTORS_INVENTORY.md | E | order book, execution, position (1) |
+| 27 | A stage whose service time exceeds the interval between messages accumulates a queue bounded only by the arrival sequence | arXiv:2609.32848 §2 (burst-limit throughput), §4 | E | stage, service time (2, defined here) |
+| 28 | The matching engine processes consecutive transactions within fractions of a microsecond; the publishing process emits at most one packet per publisher period, about 7.5 µs on the instrument measured | arXiv:2609.32848 abstract, §5.4 | E | publisher period (2, defined here) |
+| 29 | A stage below the period never queues on arrivals; above it the wait at p99.99 is about twice the service time at 16 µs and four to five times at 32 µs | arXiv:2609.32848 §4, Corollary 2 | E | none |
+| 30 | A book built from incremental messages is wrong in every subsequent level if one message is lost or misordered, with no error raised | arch_substack/draft_v2.md §4; sources/substack/high-performance-mailbox.md | E | none |
+| 31 | The value of a resting order is a function of its queue position | Zenodo 24782532 §13.2 | E | queue position (2, defined here) |
+
+## 1.6 Kaspar-HFT
+
+| # | Asserts | Source | Grade | Noun phrases (class) |
+|---|---|---|---|---|
+| 32 | Language and licence | README.md and LICENSE in the repository | I | none |
+| 33 | Every component is an actor in Hewitt's sense, with the definition | Hewitt Bishop Steiger 1973; arch_substack/draft_v2.md §1 | E | actor (1) |
+| 34 | A strategy runs unchanged in replay, simulation on live data and live execution; the modes differ in the actors at the two edges of the graph | arch_substack/draft_v2.md §7, Table 3 | I | actor graph (1) |
+| 35 | Books are reconstructed order by order; a simulated order is executed when recorded executions reach an order behind it | frame_kaspr/src/OB_SIMULATION.md §3.4 | I | none |
+| 36 | Thread mapping and per-boundary delivery mode are configuration | arch_substack/draft_v2.md §3 | I | none |
+| 37 | Synchronous dispatch about 9 ns; grouped round trip about 90 ns; cross-core round trip about 3.4 µs, on an AMD EPYC 9374F | arXiv:2609.21173 §9, Table 5 | E | none |
+| 38 | Socket-to-book median 0.8 to 1.1 µs on ES, NQ and ZN with decode and book update on the reader thread | arXiv:2609.21173 §10, Table 8 | E | none |
+| 39 | 246 ES sessions of 2025; passive +0.0955 and aggressive +0.0952 ticks per contract at zero latency; 0.011 and 0.042 ticks per contract per millisecond of delay | arXiv:2609.18019 Table 3, Table 5 | E | none |
+| 40 | KU5P placed and routed at 250 MHz; 20 ns on-card round trip in RTL co-simulation; work after a packet's last byte never above 8 clocks in the clock-by-clock model | Zenodo 24573048 abstract, Table 7, Table 9 | E | none |
+| 41 | Gateways for 19 venues generated; Appendix B records what the repository contains | substack/kaspar_global_connectivity.md; Appendix B | I | none |
+
+## 1.7 Plan of the book
+
+| # | Asserts | Source | Grade | Noun phrases (class) |
+|---|---|---|---|---|
+| 42-50 | The subject of each part and chapter | OUTLINE.md revision 3, part and chapter briefs | M | the terms of each chapter's own subject, each used here only where TERMS.md permits |
