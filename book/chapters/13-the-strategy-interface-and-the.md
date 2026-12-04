@@ -1,4 +1,4 @@
-# Chapter 13. The strategy interface and the operating modes.
+# Chapter 13. The strategy interface and the operating modes
 
 ## Brief
 

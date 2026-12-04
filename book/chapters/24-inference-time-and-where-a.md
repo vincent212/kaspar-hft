@@ -1,4 +1,4 @@
-# Chapter 24. Inference time and where a model can run.
+# Chapter 24. Inference time and where a model can run
 
 ## Brief
 

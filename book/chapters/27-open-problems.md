@@ -1,4 +1,4 @@
-# Chapter 27. Open problems.
+# Chapter 27. Open problems
 
 ## Brief
 

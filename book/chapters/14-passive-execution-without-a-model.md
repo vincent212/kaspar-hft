@@ -1,4 +1,4 @@
-# Chapter 14. Passive execution without a model.
+# Chapter 14. Passive execution without a model
 
 ## Brief
 

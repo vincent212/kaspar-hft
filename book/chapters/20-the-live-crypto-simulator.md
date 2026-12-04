@@ -1,4 +1,4 @@
-# Chapter 20. The live crypto simulator.
+# Chapter 20. The live crypto simulator
 
 ## Brief
 

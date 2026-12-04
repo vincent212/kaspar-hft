@@ -1,4 +1,4 @@
-# Chapter 5. Groups, mailboxes and memory.
+# Chapter 5. Groups, mailboxes and memory
 
 ## Brief
 

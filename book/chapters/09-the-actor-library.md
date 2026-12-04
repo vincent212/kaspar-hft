@@ -1,4 +1,4 @@
-# Chapter 9. The actor library.
+# Chapter 9. The actor library
 
 ## Brief
 

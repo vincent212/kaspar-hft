@@ -1,4 +1,4 @@
-# Chapter 23. The market-data handler on the card.
+# Chapter 23. The market-data handler on the card
 
 ## Brief
 

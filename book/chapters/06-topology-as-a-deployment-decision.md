@@ -1,4 +1,4 @@
-# Chapter 6. Topology as a deployment decision.
+# Chapter 6. Topology as a deployment decision
 
 ## Brief
 

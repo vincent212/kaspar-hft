@@ -1,4 +1,4 @@
-# Chapter 21. Venue gateways generated from a specification.
+# Chapter 21. Venue gateways generated from a specification
 
 ## Brief
 

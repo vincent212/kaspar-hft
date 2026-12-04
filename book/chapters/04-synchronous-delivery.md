@@ -1,4 +1,4 @@
-# Chapter 4. Synchronous delivery.
+# Chapter 4. Synchronous delivery
 
 ## Brief
 

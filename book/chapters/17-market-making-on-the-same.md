@@ -1,4 +1,4 @@
-# Chapter 17. Market making on the same actors.
+# Chapter 17. Market making on the same actors
 
 ## Brief
 

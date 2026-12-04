@@ -1,4 +1,4 @@
-# Chapter 22. Actors on an FPGA.
+# Chapter 22. Actors on an FPGA
 
 ## Brief
 

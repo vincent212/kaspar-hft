@@ -1,4 +1,4 @@
-# Chapter 19. Replay: a week of ZN.
+# Chapter 19. Replay: a week of ZN
 
 ## Brief
 

@@ -1,4 +1,4 @@
-# Chapter 11. Market data in: readers, arbitration, decode and recovery.
+# Chapter 11. Market data in: readers, arbitration, decode and recovery
 
 ## Brief
 

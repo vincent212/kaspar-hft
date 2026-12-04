@@ -1,4 +1,4 @@
-# Chapter 8. Measuring a path.
+# Chapter 8. Measuring a path
 
 ## Brief
 

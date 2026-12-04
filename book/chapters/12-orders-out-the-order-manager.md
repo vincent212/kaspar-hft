@@ -1,4 +1,4 @@
-# Chapter 12. Orders out: the order manager, the sessions, positions and risk.
+# Chapter 12. Orders out: the order manager, the sessions, positions and risk
 
 ## Brief
 

@@ -1,4 +1,4 @@
-# Chapter 10. The order book and the queue.
+# Chapter 10. The order book and the queue
 
 ## Brief
 

@@ -1,4 +1,4 @@
-# Chapter 26. An agent that measures a path and proposes a topology.
+# Chapter 26. An agent that measures a path and proposes a topology
 
 ## Brief
 

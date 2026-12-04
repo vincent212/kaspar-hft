@@ -1,4 +1,4 @@
-# Chapter 25. Constraints and verification when the code is generated.
+# Chapter 25. Constraints and verification when the code is generated
 
 ## Brief
 

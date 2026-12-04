@@ -1,4 +1,4 @@
-# Chapter 3. Actors, and the requirements of an HFT data path.
+# Chapter 3. Actors, and the requirements of an HFT data path
 
 ## Brief
 

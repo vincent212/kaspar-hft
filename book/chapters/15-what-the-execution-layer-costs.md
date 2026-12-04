@@ -1,4 +1,4 @@
-# Chapter 15. What the execution layer costs: a year of ES.
+# Chapter 15. What the execution layer costs: a year of ES
 
 ## Brief
 

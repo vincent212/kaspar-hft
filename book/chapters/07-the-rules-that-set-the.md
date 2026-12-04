@@ -1,4 +1,4 @@
-# Chapter 7. The rules that set the topology, and the procedure that applies them.
+# Chapter 7. The rules that set the topology, and the procedure that applies them
 
 ## Brief
 

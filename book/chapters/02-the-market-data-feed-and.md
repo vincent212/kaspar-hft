@@ -1,4 +1,4 @@
-# Chapter 2. The market-data feed and the budget it sets.
+# Chapter 2. The market-data feed and the budget it sets
 
 ## Brief
 

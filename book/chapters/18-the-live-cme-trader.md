@@ -1,4 +1,4 @@
-# Chapter 18. The live CME trader.
+# Chapter 18. The live CME trader
 
 ## Brief
 

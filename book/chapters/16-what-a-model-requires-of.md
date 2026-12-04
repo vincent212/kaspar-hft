@@ -1,4 +1,4 @@
-# Chapter 16. What a model requires of the system.
+# Chapter 16. What a model requires of the system
 
 ## Brief
 
