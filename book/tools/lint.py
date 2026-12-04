@@ -3,6 +3,7 @@
 import csv, re, sys, pathlib, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANNED = r"\b(very|highly|extremely|powerful|elegant|simple|simply|just|remarkable|remarkably|compelling|seamless|seamlessly|leverage|leverages|cutting-edge|state-of-the-art|game-changing|arguably|somewhat|worth noting|it is important to note|in this section we|let us)\b"
+FIGURATIVE = r"\b(worth only|is worth what|are worth what|survives the chain|survive the chain|earns? (?:its|their) place|buys you|buys them|pays for itself|the race to|wins\b|the whole point|at the end of the day|under the hood|holy grail|silver bullet|the market (?:punishes|rewards|knows|wants))"
 CASE_STUDY = {22, 23, 24}
 def chapter_num(p): 
     m = re.match(r"(\d+)-", p.name); return int(m.group(1)) if m else None
@@ -44,6 +45,8 @@ def main(paths):
                 report("question", i, line)
             if re.search(BANNED, line, re.I):
                 report("banned word", i, line)
+            if re.search(FIGURATIVE, line, re.I):
+                print(f"{p.name}:{i}: warn, figurative (rule 1a), human check: {line.strip()[:120]}")
             scrubbed = re.sub(r"\b(Chapters?|Sections?|Tables?|Figures?|Parts?|Appendix|Equation|eq\.)\s+[\d.,\s–to-]+", " ", line)
             scrubbed = re.sub(r"\((\d+\.\d+)\)", " ", scrubbed)
             for num in re.findall(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+\.\d+|\d+)(?=\s*(?:ns|µs|us|ms|s\b|%|MHz|GHz|×|ticks?|bytes?|contracts?|sessions?|windows?|clocks?|cycles?|packets?|lines|M\b|million|billion|bp|basis))", scrubbed):

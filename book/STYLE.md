@@ -10,6 +10,23 @@ The book is a scientific monograph. Each sentence states a fact, a definition, a
 
 Compare the Substack register, which does not enter the book: "It's a small class. It's also the most load-bearing data structure in the system." The fact survives as: "The mailbox is the only channel through which a message reaches an actor."
 
+## 1a. No figurative statements; every claim is a checkable condition or quantity
+
+A sentence that states a claim must be rewritable, without loss, as a condition on defined terms or as a quantity with a definition. If it cannot be, it is a figure of speech and does not enter the book. Metaphors of value and survival ("is worth", "survives", "earns its place", "buys", "pays for"), of competition ("race", "arms race" outside its cited economic sense, "wins", "beats" except of a benchmark), and of agency given to inanimate things ("the market punishes", "the model knows") are the usual carriers.
+
+The sentence that produced this rule: "A trading signal is worth only what survives the chain from the exchange's packet to a filled order." It fails three ways. "Worth what survives" names no quantity. The subject, a signal, is not the thing the condition is about, which is the information a model extracts. And the chain it names ends at the fill, while the chapter it opens establishes that the fill is not the payoff: the chain of equation (2.1) ends at profit and loss. The sentence contradicts the chapter it introduces.
+
+The source states the same claim as a condition, and the book uses the source's sentence:
+
+> "A model is useful only if the information it extracts survives every link of the chain, from the book's state through representation, prediction, decision, queue position and execution, to positive out-of-sample profit."
+
+Four checks apply to every opening sentence, every summary sentence and every sentence carried from the outline into the manuscript:
+
+1. **Quantity or condition.** Name what the sentence asserts as a measurable quantity or a condition on defined terms. If nothing can be named, rewrite or delete.
+2. **Subject.** The grammatical subject is the defined object the claim is about (the model, the information, the order, the stage), not a loose practitioner's word for it ("signal", "alpha", "edge", "the system").
+3. **Endpoints.** A sentence that names a chain, a path or a range names the same endpoints as the equation or figure that defines it. The chain of Chapter 2 starts at the book state and ends at profit and loss; the data path of Part III starts at the socket and ends at the handler's return; they are not interchanged.
+4. **Provenance.** A sentence written for the outline, a summary, a pitch or a review is not copied into the manuscript. Outline prose is written to persuade a reader to read; manuscript prose is written to state. Where the source has the sentence, the source's sentence is used (rule 11).
+
 ## 2. Sentence form
 
 Declarative. Subject, verb, object; subordinate clauses carry conditions, not emphasis. Long sentences are permitted when every clause carries information; the test is that removing any clause loses a fact.
@@ -77,6 +94,7 @@ Where the author has already written the sentence, the book uses it, re-sequence
 ## 12. Mechanical checks (run by `tools/lint.py` on every chapter before a PR)
 
 - second person outside Chapters 22–24
+- figurative carriers from rule 1a (worth only, is worth what, survives the chain, earns its place, buys you, pays for itself, the race to, wins, the whole point, under the hood, market personification), printed as warnings for a human check and not counted as failures; a quantitative "is worth" followed by a defined quantity is not a carrier
 - question marks outside quoted material
 - banned words (section 3)
 - a number with no `NUMBERS.csv` row
