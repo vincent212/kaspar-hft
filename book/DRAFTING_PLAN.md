@@ -24,7 +24,7 @@ Each chapter goes through the same seven steps and ships as one pull request to 
 4. **Compose.** Write the connective prose, the worked-example return, the design sections, and whatever the sources do not cover, to `STYLE.md`. Remove the source comments only when the paragraph reads as one.
 5. **Verify.** Every number against its ledger row and source table; every path against the tag; every figure caption against the figure; every [Designed] section free of numbers; every limitation stated where its result is.
 6. **Lint and budget.** `tools/lint.py` and `tools/budget.py` clean; the chapter within its share of the part budget, or the excess cut, not carried.
-7. **Review and PR.** Branch, commit, PR to `main`, `/code-review` on the diff, then the author reads the chapter as the operator reads a design: against the outline's brief and the claims it was to establish. Merge on the author's approval only.
+7. **Review and PR.** Branch, commit, PR to `main`. The reviewer, human or agent, works through `REVIEW.md`, forty-two items keyed to the rules of `STYLE.md`, and rejects the chapter rather than annotating it when three or more fail. The author then reads the chapter against the outline's brief and the claims it was to establish. Merge on the author's approval only.
 
 ## 4. Order of drafting
 

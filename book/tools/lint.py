@@ -9,6 +9,7 @@ TUTORIAL = r"(In words:|What it means:|In plain terms|Think of |Imagine |put sim
 COLLOQUIAL = r"\b(get|gets|got|getting|make sure|deal with|deals with|look at|looks at|come up with|end up|ends up|a lot|lots of|basically|kind of|sort of|pretty|huge|tiny|really|stuff|things?\b(?! the)|ok|okay|isn't|doesn't|don't|can't|won't|it's|that's|there's|we're|they're)\b"
 PROCESS = r"\b(annotated tag|in this draft|in the first draft|pending extraction|to be replaced|pull request|the branch|commit [0-9a-f]{6,}|pushed|the ledger|NUMBERS\.csv|TERMS\.md|the lint|production text)\b"
 RELVERB = r"\b(fixes|fixed|drives|driven by|shapes|shaped|informs|informed by|underpins|underpinned|grounds|grounded in|anchors|anchored|(?<!packet )captures|captured|enables|enabled|allows|allowed|ensures|ensured|supports|supported by|reflects|reflected|speaks to|addresses|leverages|leveraged)\b"
+PLACEVERB = r"\b(placed by|placed in the|situated in|located in|positioned as|framed as|framed by|cast as|set against the backdrop)\b"
 UNIVERSAL = r"\b(each|every|all|no|always|never)\b"
 ABOUT_BOOK = r"\b(this book|the book (?:describes|presents|covers|argues|treats|follows|shows|is about)|in this book|this chapter (?:describes|presents|covers|argues|treats|shows|states)|in this chapter)\b"
 WRITER_FACING = r"(owning chapter|owns it|at first use|first use|the ledger|stated once|referred to elsewhere|sentence ledger)"
@@ -74,6 +75,8 @@ def main(paths):
                 report("writer-facing text (rule 1g)", i, line)
             if re.search(ABOUT_BOOK, line, re.I) and "author's statement" not in text.split("\n")[i-1]:
                 report("sentence about the book (rule 1f)", i, line)
+            if re.search(PLACEVERB, line, re.I):
+                report("verb of position without a position (rule 1e)", i, line)
             if re.search(RELVERB, line, re.I):
                 report("banned relation verb (rule 1e)", i, line)
             if re.search(UNIVERSAL, line, re.I) and not re.match(r"^#", line):
