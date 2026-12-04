@@ -1,12 +1,12 @@
-# One chapter from the articles: Kaspar-HFT
+# One chapter from the articles: Kaspar-HFT architecture and agentic software engineering
 
-The proposals are merged into one chapter with five sections. Section lists are the articles' own, and each section names the repository documents and source files behind it, because the articles describe the system and the repository is the system: a section written from an article alone summarises an account of the code, while a section written against the code describes something a reader can open at the same time as the book. The articles total 21,150 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
+The proposals are merged into one chapter with two subjects and five sections: the architecture and the systems assembled from it, then the method by which the system's code is generated and the nineteen venues it produced. Section lists are the articles' own, and each section names the repository documents and source files behind it, because the articles describe the system and the repository is the system: a section written from an article alone summarises an account of the code, while a section written against the code describes something a reader can open at the same time as the book. The articles total 21,150 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
 
 The table at the end lists the chapters that the remaining articles give, which stay separate.
 
 ---
 
-# Chapter N. Kaspar-HFT: the architecture, the systems built on it, and the generation of its code
+# Chapter N. Kaspar-HFT architecture and agentic software engineering
 
 ## N.1 The architecture
 
