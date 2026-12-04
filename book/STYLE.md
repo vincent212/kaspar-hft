@@ -170,6 +170,10 @@ The case: "A number is stated once in full, with its unit, source and conditions
 
 **The deletion test of rule 1b is passed only if the reader would act differently without the sentence.** A sentence that states a convention, a policy, an intention or a method is kept only if a reader who had not read it would misread something later; otherwise it is deleted. "A convention" is not by itself a condition, step or decision in the sense of rule 1b.
 
+**No statement about the writer's access to a source.** That a paper is paywalled, was not obtained, could not be read, is unavailable, or was consulted only at second hand is a fact about the writing and not about the subject, and it is false as a general claim, since the source is available to other readers. Where a figure reached the book through an intermediary, the citation names the intermediary, which is the scholarly form and carries the same information without the note: "Menkveld (2013), as reported in [@Maciejewski2026survey, §13.1]". Which sources were read in full is recorded in the sentence ledger. The case: "the figure is taken here from the survey that reproduces it, the original being unavailable to this author".
+
+Stating the kind of a source is not the same thing and is required where it bears on the claim: that a number is from an abstract, a vendor's datasheet, source code or an audited benchmark qualifies the evidence and stays in the text (rule 6).
+
 The lint fails a sentence containing "owning chapter", "owns it", "first use", "the ledger", "stated once", "referred to elsewhere" outside Appendix A; the ledger check fails a row whose source column names `STYLE.md`, `DRAFTING_PLAN.md`, `TERMS.md` or `NUMBERS.csv`.
 
 ## 1h. No statement that a future event would falsify
@@ -279,6 +283,7 @@ A reused sentence is not exempt from rule 3: its nouns are classified at the pos
 
 - second person outside Chapters 22–24
 - time- and version-dependent statements from rule 1h (book-1.0 and any tag, branch or commit name outside Appendix A; currently, at present, to date, as of this writing, the newest), reported as failures
+- statements about the writer's access to a source from rule 1g (unavailable to, not obtained, could not be obtained, paywalled, at second hand, this author), reported as failures
 - writer-facing text from rule 1g (owning chapter, owns it, first use, the ledger, stated once, referred to elsewhere), reported as failures; a ledger row whose source is a writer-facing file, reported as a failure
 - sentences about the book from rule 1f ("This book", "this chapter", "the book describes/presents/covers/argues", "in this book"), reported as failures; figures of dependence (rest on, build on, hinge on, turn on, stem from, flow from) added to the rule 1a carriers
 - verbs of position without a position from rule 1e (placed by, situated in, located in, positioned as, framed as, cast as), reported as failures

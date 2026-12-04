@@ -14,6 +14,7 @@ COINED = r"\bthe (?:measured|shipped|generated|designed|stated|assembled|observe
 PLACEVERB = r"\b(placed by|placed in the|situated in|located in|positioned as|framed as|framed by|cast as|set against the backdrop)\b"
 UNIVERSAL = r"\b(each|every|all|no|always|never)\b"
 ABOUT_BOOK = r"\b(this book|the book (?:describes|presents|covers|argues|treats|follows|shows|is about)|in this book|this chapter (?:describes|presents|covers|argues|treats|shows|states)|in this chapter)\b"
+ACCESS = r"\b(unavailable to|not obtained|could not be obtained|was not available|paywalled|at second hand|this author|the present author|we could not read)\b"
 WRITER_FACING = r"(owning chapter|owns it|at first use|first use|the ledger|stated once|referred to elsewhere|sentence ledger)"
 PERISHABLE = r"(book-1\.\d+|\bat present\b|\bcurrently\b|\bto date\b|as of this writing|\bthe newest\b|\bso far\b|\brecently\b)"
 CASE_STUDY = {22, 23, 24}
@@ -73,6 +74,8 @@ def main(paths):
                 report("banned word", i, line)
             if re.search(PERISHABLE, line, re.I) and "Appendix A" not in section_head:
                 report("time- or version-dependent statement (rule 1h)", i, line)
+            if re.search(ACCESS, line, re.I):
+                report("statement about the writer's access to a source (rule 1g)", i, line)
             if re.search(WRITER_FACING, line, re.I) and "Appendix A" not in section_head:
                 report("writer-facing text (rule 1g)", i, line)
             if re.search(ABOUT_BOOK, line, re.I) and "author's statement" not in text.split("\n")[i-1]:

@@ -80,4 +80,5 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 39. No statement about the book that the author did not make. The preface's statements come from the author and from `OUTLINE.md`; a conversational statement by the author is rendered into print register and shown back for approval, not set verbatim (rule 1f).
 40. No process residue: no tag, branch, commit, draft state, ledger or tool named in the text outside Appendix A (rules 1d, 1h).
 41. No statement a future event would falsify: no impermanent repository state, no growing count outside a dated section, no claim of currency (rule 1h).
+41a. No statement about the writer's access to a source: unavailable, not obtained, paywalled, at second hand, this author. An intermediary is named in the citation; the kind of a source (abstract, datasheet, code, audited benchmark) stays in the text where it qualifies the evidence (rules 1g, 6).
 42. No sentence from a writer-facing file, and no convention stated except as the fact the reader acts on (rule 1g).
