@@ -1,52 +1,41 @@
 # Preface
 
-> Status tag: none; front matter. Draft 1, 2026-12-04.
+> Front matter. Draft 8.
 
-## What this book is about
+This book is about implementing high-frequency trading systems and their architecture: how to do it. <!-- author's statement, 2026-12-04, verbatim; rule 1f --> It is the companion to Kaspar-HFT [@KasparHFT], an open-source trading system and order-book simulator written in C++ and released under the MIT licence at github.com/vincent212/kaspar-hft. Chapters tagged [Implemented] describe code in that repository; chapters tagged [Designed] describe architectures that are not in it.
 
-A model is useful only if the information it extracts from the limit order book survives every link of the chain, from the book's state through representation, prediction, decision, queue position and execution, to positive out-of-sample profit. Latency acts between the prediction and the execution, and every link can lose information or add uncertainty. The book follows that chain end to end on one open-source system, Kaspar-HFT [@KasparHFT], and backs every design decision with a measurement.
+Part I states which businesses operate systems of this kind, electronic market makers, proprietary traders and institutional execution desks, and what each requires of such a system; the criterion by which an order-book model is evaluated, fill probability and mark-out conditional on queue position; and the arrival process of the CME market-data feed, measured over a year of NQ packet captures. Part II states what the system is built to compute: the order-book models, from order-flow imbalance and the micro-price through queue and Hawkes models to learned models, each placed by the decision in which it is used, in execution, market making or simulation. Part III gives the computational model: an actor framework with four adaptations for latency, the formal semantics of its synchronous delivery, the rules for assigning actors to threads derived from the measured feed, and the method by which a path through the system is measured. Part IV gives the components of the market-data and order paths: the market-by-order book and the rule by which it decides a simulated order's fills from recorded executions, feed arbitration and recovery, the order lifecycle and venue sessions, and a risk layer as a design. Part V gives the execution algorithm the system ships, Shadow-PPOV, with its evaluation on a year of ES in replay; a market maker designed on the same actors and not built; and the strategy interface. Part VI assembles the actors as a live CME trader, a replay simulator, a live Binance simulator and a generator of venue gateways, each as a case study the reader can run. Part VII carries the actor model onto an FPGA by high-level synthesis and places the inference times of order-book models against the time between consecutive packets of the feed. Part VIII states the constraints under which the system's code is generated and the checks by which it is verified. Part IX lists what remains open.
 
-One question organises every chapter: what happens between observing an event in the market and getting a fill. The order-book models of Part II say what can be inferred from the event. The actor model of Part III says how the computation that acts on it is organised, and the threading rules of Chapter 12 say how that computation meets the exchange's timing. The order book of Chapter 15 says whether the order would have filled. Shadow-PPOV, in Chapter 18, is a concrete execution algorithm with a measured answer on a year of data. The market maker of Chapter 19 shows the same architecture serving a different business. The hardware chapters of Part VII show how far the architecture carries onto a card, and where a model is too slow to be on the path at all. Part VIII says how such a system is built and verified when the code is generated rather than written.
+## Readers
 
-## Who it is for
+Quantitative developers, systems engineers and graduate students who can read C++ and have met a limit order book. The actor model, Hawkes processes, stochastic control and high-level synthesis are introduced where the text requires them.
 
-The book is written for quantitative developers, systems engineers and graduate students who can read C++ and have met a limit order book. No prior exposure to the actor model, Hawkes processes, stochastic control or high-level synthesis is assumed; each is introduced where it is first needed, and Appendix E collects the terms. Chapter 1 names the three businesses that run systems of this kind, market makers, proprietary traders and execution desks, and says what each needs from the system. The three recur through the book, and the reading paths below are keyed to them.
+## The repository
 
-## The reference release
+Appendix A gives the clone, the build, the test suite, the configurations used in Part VI, and the release against which the commands of Part VI were run.
 
-Every path, component, number and command that refers to the repository refers to the tag `book-1.0` of Kaspar-HFT. The tag is fixed; the repository is not. Fixes that the text requires are made on the main branch by pull request, and when enough have accumulated the book re-tags and every reference is checked again. Appendix A gives the tag, the clone and the build. A reader who checks out the tag has the system the book describes.
+## Status of statements
 
-## Status of what is said
+Each chapter carries one or more of four *status tags* in its title and first paragraph; a section whose status differs from its chapter's repeats the tag.
 
-The book contains measured results, descriptions of running code, designs that have not been built, and reviews of published work, and it does not let a reader confuse them. Every chapter carries one or more of four tags in its title and its first paragraph, and any section whose status differs from its chapter's repeats the tag.
+- **[Measured]** Numbers from the papers or from the repository, with source, section or table, and the conditions of measurement.
+- **[Implemented]** Code present in the repository; numbers, where given, are the repository's own.
+- **[Designed]** An architecture proposed on the shipped components and not built; no section so tagged contains a measurement.
+- **[Reviewed]** Published work, each claim graded as established result, empirical synthesis, methodological recommendation or open hypothesis [@Maciejewski2026survey, §2.3].
 
-- **[Measured]** The chapter reports numbers from the papers or from the repository, with the source, the section or table, and the conditions under which they were taken.
-- **[Implemented]** The code exists at `book-1.0` and runs. The chapter describes it, and the numbers it gives, where it gives any, are the repository's own.
-- **[Designed]** The chapter proposes an architecture on the shipped components, written as a design artifact in the form of Chapter 28. Nothing in it is measured, and its first paragraph says so.
-- **[Reviewed]** The chapter reviews published work and states, for each claim, the strength of the evidence behind it, in the four grades the survey uses [@Maciejewski2026survey, §2.3]: an established result, supported directly by a cited study or true by mathematics; an empirical synthesis, drawn by comparing studies none of which tested it directly; a methodological recommendation, argued for rather than proved; and an open hypothesis, plausible on incomplete or conflicting evidence.
+Italics mark a term at its definition; Appendix E lists the defined terms.
 
-Two conventions follow. Every number carries its unit, its source and the conditions that bear on comparing it with another; a number is stated in full once, in the chapter that owns it, and referred to elsewhere by chapter. Every term is defined in one sentence at its first appearance in the book, not in the source it came from; the definition is set in italics and the term is listed in Appendix E.
+## Reading paths
 
-## A worked example that recurs
-
-One event is followed through the book and made more exact at each return. It is a resting buy order in the E-mini S&P 500 future: the book state when the order is decided, the imbalance and the micro-price read from that state, the prediction they support, the queue position the order takes, the next events in the market, whether the order fills, and what the fill is worth a moment later. Chapter 2 states it first. Chapter 3 shows the packets that carried the events. Chapters 4 and 5 recompute the signal and the fill probability. Chapter 12 times the packet through each topology of the receiving system. Chapter 15 shows the simulator's fill inference on the same order. Chapters 18 and 19 show what a shadow and what the designed market maker would have done at the same moment. Chapter 26 shows how late a model that takes two milliseconds answers relative to the fill. The example is one figure, redrawn in each chapter that returns to it. In the first draft of the book the example uses the stylised values of the survey's running example [@Maciejewski2026survey, §1.2], chosen so that the arithmetic is visible; the production text replaces them with one recorded event from the 2025 ES corpus, extracted once from the replay and used in every return.
-
-## How to read this book
-
-Few readers need all thirty chapters. Four paths through the book serve the three businesses of Chapter 1 and the two kinds of reader. Each path lists its chapters in order; a chapter not on a path is not needed to follow the ones that are.
-
-**The quant path.** Chapters 1, 2, 3, 4 to 8, 15, 18, 19, 20, 26, 27, 30. The reader on this path wants to know what the book tells a model, what the model's output is worth once the order is in a queue, and whether the model can run in time. Chapter 12 is read for its six rules only.
-
-**The systems path.** Chapters 1, 3, 9 to 17, 20, 21, 25, 26, 27, 29, 30. The reader on this path wants the actor model, the measurement method, the threading rules, the market-data and order paths, the live assembly and the card. Chapter 18 is read for the actor structure of the execution layer, and Chapter 5 for what queue position means to the book.
-
-**The execution-desk path.** Chapters 1, 2, 5, 15, 16, 17, 18, 20, 22, 23, 24, 30. The minimum needed to run Shadow-PPOV on a venue, read its slippage report, and connect a new venue.
-
-**Builders of the system.** Everything, in order, with Part VIII last.
+- **Quantitative.** Chapters 1–8, 15, 18–20, 26, 27, 30; Chapter 12 for its six rules.
+- **Systems.** Chapters 1, 3, 9–17, 20, 21, 25–27, 29, 30; Chapter 18 for the actor structure of the execution layer; Chapter 5 for the models of queue position.
+- **Execution.** Chapters 1, 2, 5, 15–18, 20, 22–24, 30.
+- **Complete.** All chapters in order, Part VIII last.
 
 ## Sources
 
-The book is assembled from the author's publications on the system and the measurements behind it: the actor-model paper and its tick-to-book study [@Maciejewski2026actor]; the formal semantics of synchronous delivery [@Maciejewski2026fastsend]; the measurement study of a year of CME market data and the design principles drawn from it [@Maciejewski2026packets]; the execution paper [@Maciejewski2026shadow]; the hybrid CPU/FPGA paper [@Maciejewski2026fpga]; the survey of order-book models, simulators and hardware [@Maciejewski2026survey]; the repository's documentation at `book-1.0`; and the author's shorter articles on the architecture, on venue connectivity, on the latency-audit agent and on development with generated code. Where a chapter rests on one of these, its first page says which. Numbers and claims that come from other authors' work are cited where they appear, with the strength of their evidence.
+The actor-model paper and its tick-to-book study [@Maciejewski2026actor]; the formal semantics of synchronous delivery [@Maciejewski2026fastsend]; the measurement study of CME NQ market data [@Maciejewski2026packets]; the execution paper [@Maciejewski2026shadow]; the hybrid CPU/FPGA paper [@Maciejewski2026fpga]; the survey of order-book models, simulators and hardware [@Maciejewski2026survey]; the repository's documentation; and the author's articles on the architecture, venue connectivity, the latency-audit agent and development with generated code. Each chapter names its sources on its first page; results of other authors are cited where they appear, with the grade of their evidence.
 
-## A note on the author's name
+## The author's name
 
-The author's name is Maciejewski, pronounced *mah-cheh-YEF-skee*. He writes as Vincent Mayeski on Substack and in the repository's licence, and the cover carries both. The bibliography uses Maciejewski, which is the name on the papers.
+Maciejewski, pronounced *mah-cheh-YEF-skee*. The author publishes as Vincent Mayeski on Substack and in the repository licence; the bibliography uses Maciejewski, the name on the papers.
