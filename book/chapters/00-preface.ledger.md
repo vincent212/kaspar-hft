@@ -1,8 +1,8 @@
-# Sentence ledger: Preface, draft 7
+# Sentence ledger: Preface, draft 9
 
 | # | Sentence asserts | Source | Terms used (class) |
 |---|---|---|---|
-| 1 | Scope statement | the author, 2026-12-04, verbatim | none |
+| 1 | Scope statement | the author, 2026-12-04, rendered into print register; the author's words in a comment in the source | none |
 | 2 | Companion to the repository; URL; MIT licence; tag | OUTLINE.md subtitle and production notes; README.md at book-1.0 (licence) | none |
 | 3 | Contents of Parts I–IX, one sentence per part | OUTLINE.md, revision 3, part and chapter titles and briefs | actor framework (1), order book (1), market-by-order (1), execution algorithm (1), market maker (1), FPGA (1), high-level synthesis (1); Shadow-PPOV, Kaspar-HFT are names |
 | 4 | Readership | OUTLINE.md, "Audience and prerequisites" | none |
