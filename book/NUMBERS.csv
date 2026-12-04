@@ -68,3 +68,15 @@ value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
 30044560,packets,packets of a CME session run through the clock-by-clock model,Zenodo 24573048,abstract and Table 9,one session,25,"1,25"
 8,clocks,maximum work after a packet's last byte in the clock-by-clock model,Zenodo 24573048,Table 9,"mean 5.2 clocks over 30,044,560 packets",25,"1,25"
 19,venues,venues for which gateway software was generated,substack/kaspar_global_connectivity.md,"Status of the generated handlers",development branch; none certified,24,"1,24"
+0.5,ticks,half spread earned by a filled passive order in the decomposition table,Zenodo 24782532,Example 13.2,"stylised; one-tick spread, no rebate",2,2
+0.20,ticks,adverse selection at the front of the queue in the decomposition table,Zenodo 24782532,Example 13.2,stylised,2,2
+0.45,ticks,adverse selection at the back of the queue in the decomposition table,Zenodo 24782532,Example 13.2,stylised,2,2
+0.30,ticks,expected profit given a fill at the front of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+0.05,ticks,expected profit given a fill at the back of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+0.24,ticks,unconditional expected profit at the front of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+0.0125,ticks,unconditional expected profit at the back of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
+80,%,share of samples in the majority class of a three-class target on a large-tick instrument,Zenodo 24782532,Example 2.1,"stylised; short horizon",2,2
+75,%,accuracy of a model that is useful while scoring below the majority-class rate,Zenodo 24782532,Example 2.1,stylised,2,2
+65,%,out-of-sample R-squared of the same-period regression on the best queues,Zenodo 24782532,§4.2 citing Cont Kukanov Stoikov 2014,large US stocks,4,"2,4"
+84,%,out-of-sample R-squared when imbalance is integrated over deeper levels,Zenodo 24782532,§4.2,large US stocks,4,"2,4"
+441,works,works cited by the survey,Zenodo 24782532,§2.2,"294 peer-reviewed, 69 preprints, 13 books, 65 other",2,2
