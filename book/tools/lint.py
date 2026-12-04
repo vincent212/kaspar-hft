@@ -40,7 +40,7 @@ def strip_code(text):
 def numbers_in_ledger():
     rows = list(csv.DictReader(open(ROOT/"NUMBERS.csv")))
     return {r["value"] for r in rows}
-GROUPS = [(1,2,9000),(3,5,18000),(6,7,14000),(8,8,14000),(9,12,26000),(13,15,20000),(16,17,7000)]
+GROUPS = [(1,1,14000),(2,2,17000),(3,3,16000),(4,4,9000),(5,5,15000),(6,6,18000),(7,7,17000),(8,8,14000)]
 def terms():
     """(term, first-use chapter) rows from TERMS.md; rows without a numeric chapter are skipped."""
     out = []

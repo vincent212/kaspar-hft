@@ -4,7 +4,7 @@
 
 Vincent Maciejewski (Mayeski), M2 Tech, Montreal
 
-Revision 6, 2026-12-04. The chapters are the sources. Each article that has no paper behind it is a chapter; each paper supplies the chapters whose subject it treats in depth; the repository is read throughout. There is no preface: the introduction states the scope, names the repository and outlines the book.
+Revision 7, 2026-12-04. One chapter per source. The seven publications are seven chapters; the articles are the eighth. Each chapter's sections are the source's own, and the repository is read in every chapter that describes code.
 
 ## Scope
 
@@ -12,84 +12,98 @@ This book is about implementing high-frequency trading systems and their archite
 
 ## Chapters
 
-**1. Introduction** What such a system does and the constraints under which it does it. The three types of traders that operate one and what each requires. Kaspar-HFT and the studies that measure it. The outline of the book.
-*Sources: `arch_substack/draft_v2.md` §1, §13; the papers' abstracts; `sources/industry-and-market-making-literature.md`.*
+### 1. The system
 
-**2. The market-data feed and the budget it sets** The two exchange timestamps; the transactions of the matching engine and their spacing; the publisher and its period; the trains of packets a dense arrival sequence produces; the clustering of arrivals and what the mean interval does not describe; the cross-validation against a live receiver.
-*Sources: arXiv:2609.32848 §1, §3, §5, §7, Appendices A–B; `~/rules/design-principles-for-hft-systems.md`.*
+*Source: the repository, `github.com/vincent212/kaspar-hft`, and its seventy-five documents.*
 
-**3. The actor model and the requirements of an HFT data path** Hewitt's model; the implementations and what each binds into the type of a receiver; the case for actors in this application and its cost; the requirements of the data path, and where a mailbox at every boundary fails them.
-*Sources: arXiv:2609.21173 §2–6; `arch_substack/draft_v2.md` §2.1; `actors/README.md`.*
+What the system is and how it is run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
 
-**4. Synchronous delivery** The primitive; receiver transparency; detection of cyclic invocation; the family of delivery operations; the three properties proved of the extended model, with the calculus in Appendix B; why a send followed by a wait is a different operation when caller and callee share a thread.
-*Sources: arXiv:2609.21173 §7.1–7.4; Zenodo 24572807; `actors/cpp/CLAUDE_AGENT_GUIDE.md`.*
+*Length: 14,000 words. Sources within the repository: `README.md`, `FILE_STRUCTURE.md`, `ACTORS_INVENTORY.md`, `STRATEGY_SIMULATOR_GUIDE.md`, `actors/README.md` and `actors/cpp/BUILD.md`, `frame_kaspr/src/OB_SIMULATION.md`, `light/README.md` and `light/SHADOW_ALGORITHM.md`, `sim/README.md`, `sim/BINANCE.md`, `sim/CRYPTO.md`, `ilink/README.md`, `ttom/README.md`, `positionman/README.md`, `db/README.md`, `mq0/MQ0_CLIENT_GUIDE.md`, `mtd/README.md`, `mdp3/README.md`, `genschema/README.md`, `unit_test/README.md`, `kaspr/perf/*`, `mk_kaspr/*`.*
 
-**5. Mailboxes, groups and memory** Actor groups and the cost of a round trip within one against one across cores. The mailbox: the ring buffer with an ordered overflow, the flag that reports an empty queue, the five implementations and the conditions for each, why the default blocks, and what contention does to a lock-free queue. Batching on the drain side. The memory pool: what a compile-time size removes from an allocator, the three tiers, and the asymmetry between a thread that allocates and one that frees. The microbenchmarks.
-*Sources: arXiv:2609.21173 §7.5–7.7, §9; `sources/substack/high-performance-mailbox.md`; `sources/substack/custom-memory-allocator.md`; `~/update_kaspar/ARTICLE_lockfree_tradeoffs.md`; `~/data_between_threads/batching-article.md`, `microsecond-tails-article.md`, `jitter-article.md`; `tech_reports/articles/queue_types/*`.*
+### 2. The actor model adapted for high-frequency trading
 
-**6. Topology and the rules that set it** Why the assignment of actors to threads and the delivery mode at each boundary cannot be deduced from the source. The burst-limit result and the reduction of a tandem to one server. Single thread against tandem under the measured arrivals. The six rules, each with its measurement. Where a stage is cut, where a stateless stage is pooled, and what a cut costs when it does not shorten the slowest stage. Pre-spinning and pre-warming. The procedure that applies the rules.
-*Sources: arXiv:2609.32848 §2, §4, §6, §10–13; `arch_substack/draft_v2.md` §3; `~/rules/design-principles-for-hft-systems.md`.*
+*Source: arXiv:2609.21173, 34 pages.*
 
-**7. Measuring a path** The quantities and how each is computed; the probe, attached to the framework and not to any actor, with a trace identifier that follows causation; what the clocks can measure. The tick-to-book study as the worked instance. What the measurement must become to serve any path, the criteria that compare the quantities, and the forms a proposed change takes.
-*Sources: arXiv:2609.21173 §10; `substack/kaspar_design_audit_agent.md`; `kaspr/perf/*`.*
+The origins of the model and the implementations of it, with what each binds into the type of a receiver. The case for actors in this application and its cost. The requirements an HFT data path places on a runtime. The four adaptations: synchronous delivery, with receiver transparency and the detection of cyclic invocation; actor groups; selectable mailbox queues; the per-type memory pool. A representative architecture built on them. The microbenchmarks, and the selection of a mailbox. The socket-to-book study on live CME data: the setup, the per-message model, the distribution and its tail, latency against queue occupancy, the cost of a hand-off, and the limits of the measurement. The duality that makes one group serve both production and simulation. The limitations the paper states.
 
-**8. Kaspar-HFT architecture and agentic software engineering** The architecture: actors throughout, the framework, the four adaptations, the deferral of the topology decision, the actor library, the execution layer and the strategy, the three operating modes. The systems assembled from it: the live CME trader, replay, the live simulator on cryptocurrency data. Agentic software engineering: generation at the design stage, context against constraints, the actor model as the constraints, what a design is, the lifecycle and the roles. The case: venue connectivity for nineteen venues. What is unresolved in both.
-*Sources: `CHAPTER_PROPOSAL.md`, which gives the five sections and their twenty-four subsections, from `arch_substack/draft_v2.md`, `substack/agentic_sdlc.md`, `substack/kaspar_global_connectivity.md` and `binance_sim_article/article_substack.md`, with the repository documents named per section.*
+*Length: 17,000 words. Supplemented by the five short articles on the mailbox, the allocator, lock-free queues, sharding and batching, and by `actors/cpp/CLAUDE_AGENT_GUIDE.md` and `tech_reports/articles/queue_types/*`.*
 
-**9. The order book and the execution of a simulated order** The book as a queue of individual orders at each price. The three cases in which a simulated order is executed, and why only one of them is an execution. What the simulator knows, infers and does not model. The delay model. Feeds that publish totals, and the division of a level into orders of fixed size. The invariants a handler must preserve. Why a backtest that executes an order when the price reaches its level reports what the market would not have given.
-*Sources: `frame_kaspr/src/OB_SIMULATION.md`; Zenodo 24782532 §13.2–13.3, §14.1–14.2; `arch_substack/draft_v2.md` §4; `sim/BINANCE.md`.*
+### 3. The actor model on an FPGA
 
-**10. Passive execution without a model** The methods in use and the prior patents. The method: on a qualifying addition by another participant, place at that price and venue, bind by the venue's identifier, cancel when the followed order leaves, hold through a grace interval when it is executed. The placement rate, the quantity, the information retained. Its realisation as actors and the guards the implementation adds.
-*Sources: arXiv:2609.18019 §2–4, §6, §7; `light/SHADOW_ALGORITHM.md`; `arch_substack/draft_v2.md` §5.1–5.2; `~/Downloads/patents/`.*
+*Source: Zenodo 24573048, 45 pages.*
 
-**11. What the execution layer costs: a year of ES** The design of the evaluation; the results at zero delay and the agreement between the two arms; the mark-outs; the sensitivity to delay and the difference in the two rates; the control on information thirty seconds old; participation and parent-order size; what the evaluation establishes and what it does not.
-*Sources: arXiv:2609.18019 §8–10; `arch_substack/draft_v2.md` §5.3; `sim/README.md`.*
+High-level synthesis and what it compiles. Why the card answers a problem a thread cannot. The requirements of a hybrid data path. The model on the card: processes as free-running tasks, wiring without stored pointers, delivery through hardware queues, groups and inline calls, actors on raw streams, pipelining of the process step, and one message format for both sides. Communication between host and card: moving data across PCIe, the links, the addressing, the representation of a message on each side, the transport, the path end to end, a mailbox that polls without a routing thread, receiver transparency across the link, non-blocking communication, where the boundary is placed, and how a hybrid system is tested. Verification from a C++ model to register-transfer level. The performance of the framework on the card. The market-data handler as the case: the tail of the software handler, the five actors on the card and the one on the host, the clock-by-clock model, the agreement with the venue's codec, the synthesis result, and what is not built.
 
-**12. Order-book models and what the system must provide them** The models, by what each reads and what it produces: imbalance and the micro-price; the queue and first-passage models; the self-exciting point processes; the discriminative networks; the generative models. For each, what the system must supply: the representation, the state carried between events, and the time available. The criterion by which any is judged, and the floor set by Chapter 10. How a model enters the system as one more actor. The conditions under which two published figures may be compared.
-*Sources: Zenodo 24782532 §4–11, §13.1, §15.6, §2.4; `substack/lob_survey_review.md`.*
+*Length: 16,000 words. Supplemented by the three FPGA articles, `mdp3_fpga/DESIGN.md` and `MDP3_PLAN.md`, `actors/fpga/*`, and `docs/ILINK_FPGA_PLAN.md`.*
 
-**13. Actors on an FPGA** High-level synthesis and what it compiles. The requirements of a hybrid data path. The model on the card: processes as free-running tasks, wiring without stored pointers, delivery through hardware queues, groups and inline calls, actors on raw streams, pipelining, one message format for both sides. Communication across PCIe: the rings, the addressing, the transport, the path end to end, the mailbox that polls without a routing thread, receiver transparency across the link, and where the boundary is placed. Verification from a C++ model to register-transfer level. The measured performance on the card.
-*Sources: Zenodo 24573048 §2, §4–9; `actors/fpga/*`; `~/fpga_actors_article/article_substack.md`; `~/fpga_cpu_article/article_substack.md`.*
+### 4. The formal semantics of synchronous delivery
 
-**14. The market-data handler on the card** The tail of the software handler and its cause. The five actors on the card and the one on the host. Decoding as bytes arrive, the filter, and the packing of events into lines. The clock-by-clock model and what it measured. The agreement with the venue's own codec. The synthesis result. What is not built, and what the estimate rests on.
-*Sources: Zenodo 24573048 §10; `mdp3_fpga/DESIGN.md`, `MDP3_PLAN.md`; `~/fpga-actors-articles/mdp3.md`.*
+*Source: Zenodo 24572807, 34 pages.*
 
-**15. Inference time and where a model can run** The published inference times and their relation to the period of Chapter 2. The three costs of a model that is too slow. Why recurrence and attention are expensive per event. The audited benchmarks. The placements of a model, with what each costs. The specification a model must satisfy to occupy a given position.
-*Sources: Zenodo 24782532 §16; `sources/inference-hardware-literature.md`; arXiv:2609.32848 for the period; arXiv:2609.18019 §9 for the cost of delay.*
+The extension of the active-object calculus. The three properties proved of it: isolation, determinism relative to replies, and conditional liveness under fair scheduling. Why a send followed by a wait is not the same operation when caller and callee share a thread. The soundness of executing every actor from one queue, and what that buys for deterministic replay and for debugging. The mapping of the extended model onto its substrates: CPU threads, a second language, the FPGA, and a proposed form on a graphics processor.
 
-**16. Strategy search with a language model** A language model off the hot path: what it is given, what it returns, and how the result is scored. The adjustment for the breadth of the search. What the method produced and what it did not.
-*Sources: `sources/papers/latss.pdf`; `sources/substack/latss.md`.*
+*Length: 9,000 words, of which the calculus and the proofs are set as an appendix to the chapter.*
 
-**17. Open problems** What the measurements do not settle, what the designs leave unbuilt, and what the literature of Chapter 12 leaves open.
-*Sources: the chapters' open items; Zenodo 24782532 §18; arXiv:2609.18019 §8.6, §11; arXiv:2609.32848 §14; Zenodo 24573048 §11.*
+### 5. Passive execution without a model
+
+*Source: arXiv:2609.18019, 29 pages.*
+
+The execution methods in use: scheduled slicing, percentage of volume and its control loop, smart order routing, liquidity seeking, quote matching. The related literature and the prior patents. The method: the message model; shadowing a participant by the venue's identifier; the placement rate; the quantity; the information the method retains; cancellation driven by the identifier; venue selection inherited from the flow. The reference implementation: the simulation facilities, the passive arm and the aggressive arm in one actor class. The evaluation: what the experiment is, what is measured, the results, the sensitivity to delay, the control on information thirty seconds old, and the threats to validity. Participation rate against parent-order size. The method as the floor that a placement model must clear.
+
+*Length: 15,000 words. Supplemented by `light/SHADOW_ALGORITHM.md`, `sim/README.md` and the patent specifications.*
+
+### 6. Packets, transactions and queues
+
+*Source: arXiv:2609.32848, 125 pages.*
+
+The analytical framework: the burst-limit throughput result and the exact reduction of a tandem to one server. The measurement: the corpus, the clustering of arrivals, and the simulator. The empirical results: the tails of one thread against a tandem, the effect of grouping packets, and the design equation. The feed itself: the two exchange timestamps, the transactions of the matching engine, and the publisher with its period. The validation of the framework against simulation, and the cross-validation against a live receiver. The rules: where a boundary is made asynchronous, where a stage is cut, where a stateless stage is pooled, and what a cut costs when it does not shorten the slowest stage. Pre-spinning and pre-warming, and why they are not applied. The recommendations the paper closes with.
+
+*Length: 18,000 words, compressed from 125 pages: the theory stated with its results and not its derivations, and about ten of the paper's thirty-six figures. Supplemented by the design-principles article and by `kaspr/perf/*`.*
+
+### 7. Order-book models, simulators and hardware
+
+*Source: Zenodo 24782532, 291 pages.*
+
+What the book of orders carries, and what the models extract from it: imbalance and the micro-price; the queue and first-passage models, which give the probability that a resting order is executed; the self-exciting point processes; the models learned from the book, and the generative models that are the only learned models answering the question a resting order asks. What a simulator must capture: queue position, adverse selection conditional on the execution, and the delay between a forecast and an order. The simulators in use and how each places an order in a queue. The hardware: where the time goes in a model-driven path, why recurrence and attention are expensive per event, the published inference times, the audited benchmarks, and the classes of hardware. What the evidence leaves open.
+
+*Length: 17,000 words, compressed from 291 pages by a factor of seventeen: the models stated by what each reads and produces and what the system must supply it, with the survey named as the place to read the literature itself.*
+
+### 8. Kaspar-HFT architecture and agentic software engineering
+
+*Sources: the architecture article; "Don't Vibe Code. Vibe Architect and Design."; the Binance simulator and global connectivity case studies; and the remaining articles in `substack/`.*
+
+Five sections and twenty-four subsections, as set out in `CHAPTER_PROPOSAL.md`: the architecture; the systems assembled from it, including the live CME trader, replay, and the live simulator on cryptocurrency data; agentic software engineering; venue connectivity for nineteen venues as the case; and what is unresolved in both subjects.
+
+*Length: 14,000 words.*
 
 ## Appendices
 
-- **A. The repository.** The clone, the build, the test suite, and the configurations with which the systems of Chapter 8 are run.
-- **B. The formal semantics of synchronous delivery.** The calculus, the three properties and their proofs.
-- **C. What the repository implements.** One table: for each component the book describes, whether the repository contains it; for each design, that it does not. The only page that states implementation status.
+- **A. Building and running the system.** The clone, the build, the tests, and the configurations used in Chapters 1 and 8.
+- **B. The calculus and the proofs.** From Chapter 4.
+- **C. What the repository implements.** One table, and the only statement of implementation status in the book.
 - **D. The actor inventory and the message catalogue.**
-- **E. The venue contract and the field-table format.**
-- **F. Notation and glossary.**
+- **E. Notation and glossary.**
 
 ## Word budget
 
-| Chapters | Words |
+| Chapter | Words |
 |---|---|
-| 1–2 | 9,000 |
-| 3–5 | 18,000 |
-| 6–7 | 14,000 |
-| 8 | 14,000 |
-| 9–12 | 26,000 |
-| 13–15 | 20,000 |
-| 16–17 | 7,000 |
-| A–F | 10,000 |
-| target | 118,000 |
+| 1. The system | 14,000 |
+| 2. The actor model adapted for HFT | 17,000 |
+| 3. The actor model on an FPGA | 16,000 |
+| 4. The formal semantics | 9,000 |
+| 5. Passive execution without a model | 15,000 |
+| 6. Packets, transactions and queues | 18,000 |
+| 7. Order-book models, simulators and hardware | 17,000 |
+| 8. Architecture and agentic software engineering | 14,000 |
+| Appendices | 10,000 |
+| Total | 130,000 |
 
 ## Production notes
 
 - **Register and rules.** `STYLE.md` and `REVIEW.md`.
 - **Ledgers.** `NUMBERS.csv`, `TERMS.md`, and a sentence ledger per chapter.
-- **The repository.** Code references are checked against a fixed tag, which is named only in Appendix A.
+- **The repository.** Code references are checked against a fixed tag, named only in Appendix A.
+- **Compression.** Chapters 6 and 7 are the two that compress a long source. Each states its results and its measurements and names the paper as the place to read the derivations.
 - **Author name.** Cover and title page: Vincent Maciejewski (Mayeski).
-- **Superseded.** Earlier revisions and the chapters written under them are in `superseded/`.
+- **Superseded.** Earlier revisions are in `superseded/`.
