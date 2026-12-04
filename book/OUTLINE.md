@@ -283,7 +283,7 @@ The chapter reviews the published inference times of order-book models and the m
 
 **Placement for the market maker, the proprietary trader and the execution desk.** The market maker's skew must be on the path or incremental. The prop trader's signal is the one case where hardware inference may pay, and the chapter says what evidence would show it. The execution desk's participation model runs beside the path, and Shadow needs none.
 
-Sources: Zenodo 24782532 §16 (all subsections, Tables 58–60); arXiv:2609.32848 (publisher period, queueing tail); arXiv:2609.18019 §9 (latency curve); `sources/inference-hardware-literature.md`; Substack "Why LLMs Can't Trade" and "LLM-Assisted Trading Strategy Search (LATSS)" (author's copies to locate).
+Sources: Zenodo 24782532 §16 (all subsections, Tables 58–60); arXiv:2609.32848 (publisher period, queueing tail); arXiv:2609.18019 §9 (latency curve); `sources/inference-hardware-literature.md`; `sources/papers/latss.pdf` and `sources/substack/latss.md` for the strategy-search use of a language model off the path; the Substack article "Why LLMs Can't Trade" is not in the local sources.
 
 ## Chapter 27. The model specification: latency budgets and placement [Reviewed]
 
