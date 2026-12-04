@@ -26,6 +26,8 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 15. **One source.** The sentence comes from one place in one source, with the anchor it had there, or is written from one definition; it is not assembled from two, and no sentence is written from another sentence of the manuscript (rule 1b.1, mark 8).
 16. **Nothing that could be wrong.** The sentence names a symbol, number, component, condition, file or source, unless it is a definition. No paragraph lacks all of these (rule 1b.1, mark 7).
 
+17a. Where a word has been replaced across files, every occurrence is read in place and the sentence rewritten where the new word does not carry the old sense (rule 1e).
+
 ## 2. Each paragraph
 
 17. **No connective sentence.** Nothing introduces, connects, frames, transitions, or fills the space left by a deleted sentence. A list is stated, not led into (rule 1e).
