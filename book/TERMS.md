@@ -37,4 +37,3 @@ One row per term or repeated fact. Chapter numbers are revision 3. "First use" i
 | paced replay | 29 | 29 | | no |
 | half-life | 26 | 26 | | yes |
 | batch one | 26 | 26 | | yes |
-| status tags | preface | preface | | no |

@@ -25,7 +25,7 @@ Quantitative developers, systems engineers and graduate students who can read C+
 
 ## Status legend
 
-Every chapter carries one of four tags, repeated in its first paragraph, so that a reader never mistakes a design for a result.
+Every chapter file carries one of four tags in its title, for the writer and the reviewer. The tags are not printed: a chapter that describes an architecture the repository does not contain, or a result whose conditions limit it, says so in a sentence of its first paragraph.
 
 - **[Measured]** The chapter reports numbers from the papers or the repository, with the source and conditions stated.
 - **[Implemented]** The code exists in the reference release and runs; the chapter describes it; numbers, where given, are the repository's own.

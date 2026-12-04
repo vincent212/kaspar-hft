@@ -11,7 +11,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 3. `python3 tools/budget.py` shows the chapter within its share of the part's budget.
 4. The sentence ledger `chapters/NN-*.ledger.md` exists, has one row per sentence of the chapter, and no row is empty in the source column or the terms column (rule 1e).
 5. No ledger row names `STYLE.md`, `DRAFTING_PLAN.md`, `TERMS.md` or `NUMBERS.csv` as its source (rule 1g).
-6. The chapter's status tag is in its title and first paragraph, and any section of different status repeats it (preface, status of statements).
+6. The chapter file's status tag is in its title, and any section of different status repeats it. The tag is a device of the chapter file and is not printed; a chapter that describes something the repository does not contain says so in a sentence of its first paragraph (rules 1c.1, 1c.2).
 
 ## 1. Each sentence
 
@@ -52,6 +52,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 28. Every number has a row in `NUMBERS.csv` with unit, source, locator and conditions, and the text agrees with the row (rule 4).
 29. No number appears in a section tagged [Designed] (rule 6).
 30. A limitation is stated where its result is stated, in the source's own terms (rule 6).
+29a. The front matter carries no evidence taxonomy, legend, typographic convention or prose restatement of the table of contents (rule 1c.2).
 30a. Provenance appears once, beside the claim it qualifies; no status tag is repeated in prose, and no summary or front matter carries an evidence qualifier (rule 1c.1).
 31. A [Reviewed] claim carries its grade: established result, empirical synthesis, methodological recommendation, open hypothesis (rule 6).
 32. An [Implemented] claim names a path that exists at the book tag, and a quoted command's output is quoted, not described (rules 8, 1h).
