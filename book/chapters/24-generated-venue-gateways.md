@@ -1,6 +1,6 @@
 # Chapter 24. Generated venue gateways
 
-> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented -->
 
 ## Brief
 

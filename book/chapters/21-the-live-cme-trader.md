@@ -1,6 +1,6 @@
 # Chapter 21. The live CME trader
 
-> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented, Measured -->
 
 ## Brief
 

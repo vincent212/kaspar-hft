@@ -1,6 +1,6 @@
 # Chapter 17. The order lifecycle, positions and risk
 
-> Status tag: [Implemented, Designed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented, Designed -->
 
 ## Brief
 

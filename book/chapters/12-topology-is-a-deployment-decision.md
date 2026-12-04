@@ -1,6 +1,6 @@
 # Chapter 12. Topology is a deployment decision
 
-> Status tag: [Measured]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Measured -->
 
 ## Brief
 

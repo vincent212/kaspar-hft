@@ -1,6 +1,6 @@
 # Chapter 13. Measurement of a path through the system
 
-> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented, Measured -->
 
 ## Brief
 

@@ -1,6 +1,6 @@
 # Chapter 19. Design of a market maker on the actor library
 
-> Status tag: [Reviewed, Designed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed, Designed -->
 
 ## Brief
 

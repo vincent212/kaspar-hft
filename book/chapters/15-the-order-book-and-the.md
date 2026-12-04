@@ -1,6 +1,6 @@
 # Chapter 15. The order book and the queue
 
-> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented -->
 
 ## Brief
 

@@ -1,6 +1,6 @@
 # Chapter 3. Packets, transactions and queues in a CME market-data feed
 
-> Status tag: [Measured]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Measured -->
 
 ## Brief
 

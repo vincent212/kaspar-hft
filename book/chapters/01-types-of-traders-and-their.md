@@ -1,6 +1,6 @@
 # Chapter 1. Types of traders and their requirements
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Draft 1.
+<!-- status: Reviewed -->
 
 Three types of traders operate systems whose response to a market event is measured in microseconds. An electronic market maker quotes continuously on both sides of a book and earns the difference between its two quotes. A proprietary trader takes positions on short-horizon forecasts, or on differences between the prices of related instruments, with its own capital. An execution desk completes a client's order over minutes or hours and is paid for completing it cheaply. The three maximise different quantities, and the requirements each places on the system that executes for it follow from the quantity rather than from a common preference for speed. The division is not exclusive: the classification of Hagströmer and Nordén [-@Hagstromer2013] is of firms rather than of strategies, and firms appear in it that both quote and take positions.
 
@@ -42,4 +42,6 @@ One requirement is common to the three. The market maker's probability of execut
 
 The divergent requirement is the interface between the strategy and the components that manage orders. A market maker hands the system a pair of quotes and a bound on the inventory it may accumulate. A proprietary trader hands it a signed order to be executed immediately. A desk hands it a quantity to be completed and a rate at which to participate, and leaves the placement of individual orders to the execution layer. The three are not variants of one instruction, and Chapter 20 gives the interface that admits all three.
 
-**Figure 1.1.** The three types of traders, the quantity each maximises, the properties of the system each requires, and the chapters in which those properties are described. *To draw.*
+**Figure 1.1.** The three types of traders, the quantity each maximises, the properties of the system each requires, and the chapters in which those properties are described.
+
+<!-- figure not drawn -->

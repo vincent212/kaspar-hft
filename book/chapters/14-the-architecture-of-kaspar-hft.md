@@ -1,6 +1,6 @@
 # Chapter 14. The architecture of Kaspar-HFT
 
-> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented -->
 
 ## Brief
 

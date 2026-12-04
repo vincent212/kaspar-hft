@@ -1,6 +1,6 @@
 # Chapter 7. Deep networks and structural hybrids
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed -->
 
 ## Brief
 

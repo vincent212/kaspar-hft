@@ -1,6 +1,6 @@
 # Chapter 23. The live Binance simulator
 
-> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented -->
 
 ## Brief
 

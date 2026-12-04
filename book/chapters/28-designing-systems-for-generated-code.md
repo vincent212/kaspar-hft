@@ -1,6 +1,6 @@
 # Chapter 28. Designing systems for generated code
 
-> Status tag: [Reviewed, Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed, Implemented -->
 
 ## Brief
 

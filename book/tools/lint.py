@@ -7,6 +7,7 @@ FIGURATIVE = r"\b(worth only|is worth what|are worth what|survives? (?:the chain
 SLOP = r"\b(importantly|notably|crucially|fundamentally|at its core|it is worth noting|the key insight|the point is|it should be noted|needless to say|as one would expect|of course|insights?|landscape|journey|foundation(?:al)?|paradigm|ecosystem|lens|narrative|takeaways?|learnings|nuanced|sophisticated|rigorous(?:ly)?|robustly|this chapter (?:establishes|explores|examines|discusses|covers|introduces|lays)|in this chapter we|the (?:architecture|system|design|framework) (?:allows|enables|ensures|empowers)|the model captures)\b"
 TUTORIAL = r"(In words:|What it means:|In plain terms|Think of |Imagine |put simply|in other words|that is to say|a first course|like a Boolean|weather simulator)"
 COLLOQUIAL = r"\b(get|gets|got|getting|make sure|deal with|deals with|look at|looks at|come up with|end up|ends up|a lot|lots of|basically|kind of|sort of|pretty|huge|tiny|really|stuff|things?\b(?! the)|ok|okay|isn't|doesn't|don't|can't|won't|it's|that's|there's|we're|they're)\b"
+VISIBLE_NOTE = r"^\s*(?:>\s*)?(?:Status tag|Draft \d|Front matter|Stub, not drafted|To draw|TODO|FIXME|\*To draw)"
 PROCESS = r"\b(annotated tag|in this draft|in the first draft|pending extraction|to be replaced|pull request|the branch|commit [0-9a-f]{6,}|pushed|the ledger|NUMBERS\.csv|TERMS\.md|the lint|production text)\b"
 RELVERB = r"\b(fixes|fixed|drives|driven by|shapes|shaped|informs|informed by|underpins|underpinned|grounds|grounded in|anchors|anchored|(?<!packet )captures|captured|enables|enabled|allows|allowed|ensures|ensured|supports|supported by|reflects|reflected|speaks to|addresses|leverages|leveraged)\b"
 DEICTIC = r"\b(of this kind|such a system|such systems|these systems|the latter|the former|as above|this approach|the aforementioned|said system)\b"
@@ -92,6 +93,8 @@ def main(paths):
                 print(f"{p.name}:{i}: warn, universal (rule 1e), enumerate the set: {line.strip()[:120]}")
             if re.search(r"C\+\+\s?(?:0x|1[147]|2[036])\b", line):
                 report("C++ with standard suffix (rule 10)", i, line)
+            if re.match(VISIBLE_NOTE, line):
+                report("writer's note as visible text (rule 1d)", i, line)
             if re.search(PROCESS, line) and not re.search(r"^#+ .*(reference release|Appendix A)", section_head):
                 report("process residue (rule 1d)", i, line)
             if re.search(TUTORIAL, line):

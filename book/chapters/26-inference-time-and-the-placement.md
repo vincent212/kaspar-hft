@@ -1,6 +1,6 @@
 # Chapter 26. Inference time and the placement of a model
 
-> Status tag: [Reviewed, Designed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed, Designed -->
 
 ## Brief
 

@@ -1,6 +1,6 @@
 # Chapter 2. Evaluation of an order-book model
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed -->
 
 ## Brief
 

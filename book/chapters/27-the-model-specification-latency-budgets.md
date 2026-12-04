@@ -1,6 +1,6 @@
 # Chapter 27. The model specification: latency budgets and placement
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed -->
 
 ## Brief
 

@@ -1,6 +1,6 @@
 # Chapter 9. The actor model and the requirements of a trading system
 
-> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented -->
 
 ## Brief
 

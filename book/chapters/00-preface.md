@@ -1,6 +1,6 @@
 # Preface
 
-> Front matter. Draft 17.
+<!-- front matter -->
 
 This book is about implementing high-frequency trading systems and their architecture. <!-- author's statement of scope, 2026-12-04, set in print register per rule 1f; the author's words were "implementing HFT systems and their architecture, how to do it" --> It is the companion to Kaspar-HFT [@KasparHFT], an open-source trading system and order-book simulator written in C++ and released under the MIT licence at github.com/vincent212/kaspar-hft. Appendix A gives the clone, the build, the test suite and the configurations with which the systems of Part VI are run.
 

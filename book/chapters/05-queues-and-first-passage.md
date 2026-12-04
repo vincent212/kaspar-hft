@@ -1,6 +1,6 @@
 # Chapter 5. Queues and first passage
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed -->
 
 ## Brief
 

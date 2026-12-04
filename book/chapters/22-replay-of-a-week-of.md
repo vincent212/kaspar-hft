@@ -1,6 +1,6 @@
 # Chapter 22. Replay of a week of ZN in the simulator
 
-> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented -->
 
 ## Brief
 

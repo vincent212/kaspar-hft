@@ -1,6 +1,6 @@
 # Chapter 4. Imbalance and the micro-price
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed -->
 
 ## Brief
 

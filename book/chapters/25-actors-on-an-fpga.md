@@ -1,6 +1,6 @@
 # Chapter 25. Actors on an FPGA
 
-> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented, Measured -->
 
 ## Brief
 

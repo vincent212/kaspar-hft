@@ -1,6 +1,6 @@
 # Chapter 11. Asynchronous delivery: groups, mailboxes, batching and memory pools
 
-> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented, Measured -->
 
 ## Brief
 

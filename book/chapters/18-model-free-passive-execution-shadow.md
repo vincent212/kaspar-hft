@@ -1,6 +1,6 @@
 # Chapter 18. Model-free passive execution: Shadow-PPOV
 
-> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Implemented, Measured -->
 
 ## Brief
 

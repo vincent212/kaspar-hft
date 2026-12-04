@@ -1,6 +1,6 @@
 # Chapter 8. Generative models and learned policies
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed -->
 
 ## Brief
 

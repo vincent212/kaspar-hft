@@ -1,6 +1,6 @@
 # Chapter 30. Open problems
 
-> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
+<!-- status: Reviewed -->
 
 ## Brief
 
