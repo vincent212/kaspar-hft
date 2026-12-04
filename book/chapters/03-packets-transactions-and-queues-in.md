@@ -8,15 +8,15 @@ How a CME feed reaches a receiver. The two exchange timestamps and what each mea
 
 ## Sources
 
-Sources: arXiv:2609.32848 (§1, Chapters 4 to 8 §3–5, §7, Appendices A–B); `~/rules/design-principles-for-hft-systems.md`.
+Sources: arXiv:2609.32848 (§1, its Part II §3–5, §7, Appendices A–B); `~/rules/design-principles-for-hft-systems.md`.
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

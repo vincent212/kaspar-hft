@@ -14,11 +14,11 @@ Sources: Zenodo 24782532 §3–5; Lehalle and Mounjid (2017); literature file.
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

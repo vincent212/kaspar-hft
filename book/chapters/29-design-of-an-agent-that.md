@@ -12,11 +12,11 @@ Sources: `substack/kaspar_design_audit_agent.md`; figures in `figures/design-aud
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

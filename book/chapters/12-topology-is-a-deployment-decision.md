@@ -8,15 +8,15 @@ A centrepiece chapter. The statement: actor-to-thread mapping and per-boundary d
 
 ## Sources
 
-Sources: arXiv:2609.32848 (Chapters 1 to 3 §2, Chapters 4 to 8 §4, §6, Chapters 9 to 13 §9–12, §13); `arch_substack/draft_v2.md` §3; arXiv:2609.21173 §10–11; `~/rules/design-principles-for-hft-systems.md`; `kaspr/perf/*`.
+Sources: arXiv:2609.32848 (its Part I §2, its Part II §4 and §6, its Part III §9–12, and §13); `arch_substack/draft_v2.md` §3; arXiv:2609.21173 §10–11; `~/rules/design-principles-for-hft-systems.md`; `kaspr/perf/*`.
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

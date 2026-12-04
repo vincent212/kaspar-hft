@@ -12,11 +12,11 @@ Sources: arXiv:2609.18019 (all); `light/SHADOW_ALGORITHM.md`; `arch_substack/dra
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

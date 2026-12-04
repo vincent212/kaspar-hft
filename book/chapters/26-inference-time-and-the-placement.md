@@ -22,15 +22,15 @@ The chapter reviews the published inference times of order-book models and the m
 
 ## Sources
 
-Sources: Zenodo 24782532 §16 (all subsections, Tables 58–60); arXiv:2609.32848 (publisher period, queueing tail); arXiv:2609.18019 §9 (latency curve); `sources/inference-hardware-literature.md`; Substack "Why LLMs Can't Trade" and "LLM-Assisted Trading Strategy Search (LATSS)" (author's copies to locate).
+Sources: Zenodo 24782532 §16 (all subsections, Tables 58–60); arXiv:2609.32848 (publisher period, queueing tail); arXiv:2609.18019 §9 (latency curve); `sources/inference-hardware-literature.md`; `sources/papers/latss.pdf` and `sources/substack/latss.md` for the strategy-search use of a language model off the path; the Substack article "Why LLMs Can't Trade" is not in the local sources.
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

@@ -12,11 +12,11 @@ Sources: arXiv:2609.21173 (§7.5–7.7, §9); `sources/substack/high-performance
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

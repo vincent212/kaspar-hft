@@ -14,11 +14,11 @@ Sources: Zenodo 24573048; `mdp3_fpga/DESIGN.md`, `MDP3_PLAN.md`; `actors/fpga/*`
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

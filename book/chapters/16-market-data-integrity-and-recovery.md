@@ -12,11 +12,11 @@ Sources: `arch_substack/draft_v2.md` §4, §8; `kaspr/README.md`; `mdp3/README.m
 
 ## Sections
 
-<!-- Draft the section list from the brief. -->
+<!-- draft the section list from the brief -->
 
 ## Figures
 
-<!-- List figures by file under ../figures/ or mark "to draw". -->
+<!-- list figures by file under ../figures/, or note which are not drawn -->
 
 ## Open items
 

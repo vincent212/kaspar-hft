@@ -73,13 +73,13 @@ Sources: `sources/industry-and-market-making-literature.md`; Zenodo 24782532 §1
 
 The chain: book state, representation, prediction, decision, queue, execution, out-of-sample P&L, with latency acting between prediction and execution. The three problems (prediction, simulation, execution) and the three principles the book applies: the market is observed, not generated; complexity must earn its place by out-of-sample economic value; representations are compared before architectures. Signal value against execution value: the expected profit of a passive order is the probability of a fill times the expected profit given the fill, and a forecast is most confident exactly when a fill is most likely to be adverse. **The worked example, first statement**: one ES book state, an imbalance, a prediction, a resting buy, its queue position, the next event, the fill, the P&L. Why fill probability at a queue position is the question a trader asks. The reader's checklist for comparing two order-book studies. Position relative to the prior surveys.
 
-Sources: Zenodo 24782532 (§1–3, §13.1, Chapters 14 to 17); `substack/lob_survey_review.md`.
+Sources: Zenodo 24782532 (§1–3, §13.1 and its Part IV); `substack/lob_survey_review.md`.
 
 ## Chapter 3. Packets, transactions and queues in a CME market-data feed [Measured]
 
 How a CME feed reaches a receiver. The two exchange timestamps and what each measures. Matching-engine bursts at sub-microsecond spacing; the publisher that emits at most one packet per period, about 7.5 µs on NQ; a burst arriving as a train of one-message packets one period apart. The Hawkes-clustered arrival process, its branching ratio, and why the mean gap says nothing about the load under which a tail forms. The burst-limit throughput theorem and the exact reduction of a tandem to one server, stated informally here and proved in Chapter 12. Cross-validation of the corpus against a live production receiver. **Stated as a property of this feed and this corpus**: the publisher period is a measured property of CME's MDP3 publisher on NQ in the year studied, not a law of matching engines; the chapter says what would have to be re-measured on another venue, and Chapter 16 says how. The worked example's packets.
 
-Sources: arXiv:2609.32848 (§1, Chapters 4 to 8 §3–5, §7, Appendices A–B); `~/rules/design-principles-for-hft-systems.md`.
+Sources: arXiv:2609.32848 (§1, its Part II §3–5, §7, Appendices A–B); `~/rules/design-principles-for-hft-systems.md`.
 
 ---
 
@@ -149,7 +149,7 @@ Sources: arXiv:2609.21173 (§7.5–7.7, §9); `sources/substack/high-performance
 
 A centrepiece chapter. The statement: actor-to-thread mapping and per-boundary delivery mode are properties of the deployment, not the code. The theory: burst-limit throughput, tandem-to-one-server reduction, single thread against tandem under Poisson and under Hawkes arrivals (p99.99 about 2× service at 16 µs, 4–5× at 32 µs). The six rules. **The numerical example**: a measured five-stage pipeline (socket read, decode, book update, strategy, order generation) with its service-time distributions from the repository's probe; then the same pipeline as one thread, as a tandem cut at each of the four boundaries, and with grouped actors; median, p99, p99.9 and throughput for each, from the measurement study's simulator driven by the recorded arrivals. The table is large and self-contained, with the rules restated beside it, so the reader applies the six rules to it without turning back and gets the paper's answer. The design flow: write actors, test by message, wire conveniently, measure, flip one boundary, keep it if the pair improves. Why frameworks that bind delivery mode into the receiver's type push operators to commit early. The worked example's packet timed through each topology.
 
-Sources: arXiv:2609.32848 (Chapters 1 to 3 §2, Chapters 4 to 8 §4, §6, Chapters 9 to 13 §9–12, §13); `arch_substack/draft_v2.md` §3; arXiv:2609.21173 §10–11; `~/rules/design-principles-for-hft-systems.md`; `kaspr/perf/*`.
+Sources: arXiv:2609.32848 (its Part I §2, its Part II §4 and §6, its Part III §9–12, and §13); `arch_substack/draft_v2.md` §3; arXiv:2609.21173 §10–11; `~/rules/design-principles-for-hft-systems.md`; `kaspr/perf/*`.
 
 ## Chapter 13. Measurement of a path through the system [Implemented, Measured]
 
@@ -187,7 +187,7 @@ Sources: `substack/kaspar_global_connectivity.md` (order-entry requirements and 
 
 ---
 
-This part is where the models of Chapters 4 to 8 meet the system of Chapters 14 to 17. Chapter 18 is the execution algorithm the system ships, built for the execution-desk type of trader of Chapter 1, with a measured evaluation. Chapter 19 is a market maker the system does not ship, designed on paper from the literature of Chapters 4 to 8 on the same actors. Chapter 20 is the interface both use.
+This part is where the models of Chapters 4 to 8 meet the components of Chapters 14 to 17. Chapter 18 is the execution algorithm the system ships, built for the execution-desk type of trader of Chapter 1, with a measured evaluation. Chapter 19 is a market maker the system does not ship, designed on paper from the literature of Chapters 4 to 8 on the same actors. Chapter 20 is the interface both use.
 
 ## Chapter 18. Model-free passive execution: Shadow-PPOV [Implemented, Measured]
 
@@ -207,7 +207,7 @@ The chapter reviews the literature of market making and then designs a market ma
 
 **The reinforcement-learning literature.** Spooner et al. (2018); the 22-paper survey; Hawkes-driven environments; multi-level and non-stationary RL market makers; the deep Hawkes market maker. What every one of them assumed about fills.
 
-**The inputs a market maker takes from Chapters 4 to 8.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
+**The inputs a market maker takes from the models.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
 
 **Differences between a market maker and Shadow-PPOV.** Both quote passively; they solve different problems. Shadow follows displayed liquidity and inherits price, venue and lifecycle from a followed order; it has no view of its own and no two-sided inventory to manage. A market maker chooses its own quote prices from a reservation price and a skew, manages two-sided inventory, and must reprice when the book moves rather than when a followed order leaves. This is why `QuoteLight` is a second class and not a parameter of `light22`.
 
@@ -317,7 +317,7 @@ Sources: `substack/kaspar_design_audit_agent.md`; figures in `figures/design-aud
 
 A research and engineering agenda, not a summary. From the survey: execution-aware objectives in place of direction labels; queue position as a first-class state variable; no published comparison of replay simulators against live fills; machine learning models on near-critical, long-memory flow; a structural hybrid evaluated on price direction; marked against unmarked Hawkes out of sample. From inference: no measured FPGA implementation of an order-book transformer; no published trading result for any accelerated deep model; whether distillation preserves the little a transformer adds. From market making: no published market maker evaluated on a queue-position replay of a full year; the evaluation protocol of Chapter 19. From the system: the `QCoord`/`PCoord` correction; the risk layer of Chapter 17; the Ethernet MAC and PCIe DMA of the card; certification of the generated venues; the design role that does not yet exist; the skill as a maintained process document; independence of review. Market impact and the single-instrument corpus in the execution study.
 
-Sources: Zenodo 24782532 Chapters 14 to 17, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609.32848 §14; Zenodo 24573048 status; `substack/agentic_sdlc.md` §11; `arch_substack/draft_v2.md` §4, §12.
+Sources: Zenodo 24782532 (its Part IV, §16.9); arXiv:2609.18019 §9, §12; arXiv:2609.32848 §14; Zenodo 24573048 status; `substack/agentic_sdlc.md` §11; `arch_substack/draft_v2.md` §4, §12.
 
 ---
 
