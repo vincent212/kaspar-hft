@@ -32,3 +32,20 @@ value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
 0.4,s,time to fill in the example,survey §1.2 (Fills),survey §1.2,stylised,2,"2,5,15"
 4999.875,price,mid one second after the fill,survey §1.2 (Profit),survey §1.2,stylised,2,2
 -0.125,points,mark-out of the example buy at h = 1 s,survey §1.2 (Profit),survey §1.2,stylised,2,"2,5,15"
+537,races per day,latency-arbitrage races per FTSE 100 symbol,Aquilina Budish O'Neill 2022,§IV.A ("Races per Day"),"FTSE 100 symbols, 8.5-hour day, LSE message data",1,1
+20,%,share of trading volume accounted for by race trades,Aquilina Budish O'Neill 2022,abstract,FTSE 100,1,1
+5,µs,lower bound of the modal race duration,Aquilina Budish O'Neill 2022,abstract,modal race 5-10 millionths of a second,1,1
+10,µs,upper bound of the modal race duration,Aquilina Budish O'Neill 2022,abstract,as above,1,1
+0.5,basis points,tax on trading volume attributed to latency arbitrage,Aquilina Budish O'Neill 2022,abstract,main estimates,1,1
+17,%,reduction in the cost of liquidity from a market design eliminating latency arbitrage,Aquilina Budish O'Neill 2022,abstract,main estimates,1,1
+5,billion USD per year,sums at stake in global equity markets,Aquilina Budish O'Neill 2022,abstract,global equities alone,1,1
+80,%,share of race wins and losses taken by the top six firms,Aquilina Budish O'Neill 2022,abstract,FTSE 100,1,1
+1.7,trillion USD,live institutional executions measured,Frazzini Israel Moskowitz 2018,abstract and §1,"one money manager, Aug 1998 to Jun 2016",1,1
+21,developed equity markets,markets covered by the execution sample,Frazzini Israel Moskowitz 2018,abstract,as above,1,1
+19,years,span of the execution sample,Frazzini Israel Moskowitz 2018,abstract,as above,1,1
+63,%,lower bound of market makers' share of high-frequency volume,Hagströmer and Nordén 2013,abstract,"abstract only; paper not obtained; Swedish equities per Baron et al. 2019 footnote 3",1,1
+72,%,upper bound of market makers' share of high-frequency volume,Hagströmer and Nordén 2013,abstract,as above,1,1
+81,%,lower bound of market makers' share of high-frequency limit-order traffic,Hagströmer and Nordén 2013,abstract,as above,1,1
+86,%,upper bound of market makers' share of high-frequency limit-order traffic,Hagströmer and Nordén 2013,abstract,as above,1,1
+4,trades in five,share of one market maker's trades executed passively,Menkveld 2013,via Zenodo 24782532 §13.1,"one firm; figure taken from the survey, Menkveld not obtained",1,1
+25,stocks,Swedish stocks in the latency sample,Baron Brogaard Hagströmer Kirilenko 2019,§2,largest by market capitalisation; January 2010 to December 2014,1,1
