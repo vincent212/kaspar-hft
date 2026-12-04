@@ -37,7 +37,8 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 
 ## 3. Terms and names
 
-23. Every noun is classified in the ledger as standard, a term of the book, or neither; nothing of the third kind appears (rule 3).
+23. Every noun phrase is listed in the ledger with its class, standard, a term of the book, or neither; nothing of the third kind appears. The classification is read before the prose, because a label the writer coined reads to him as a description (rule 3).
+23a. No definite article with a participle and a noun that compresses a stated fact into a label: the measured feed, the shipped actors, the generated handlers, the designed market maker. Either the phrase is in `TERMS.md` and defined, or the full phrase is repeated, or the sentence is rewritten (rule 3).
 24. A term of the book appears no earlier than the chapter `TERMS.md` gives for it, and is defined there in one sentence in italics (rule 3).
 25. Front matter contains no term of the book (rule 3).
 26. Code identifiers are in code font, introduced with their role and the file that defines them, and are not treated as terms (rule 3).

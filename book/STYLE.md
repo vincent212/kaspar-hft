@@ -176,6 +176,10 @@ Technical nouns with their exact names. Before a sentence is kept, every noun in
 2. a term of the book, that is, the project's own vocabulary or a term the literature uses inconsistently: admitted only where `TERMS.md` shows it defined at or before the position of use, in italics, in one sentence. The project's jargon from the sources is in this class: light, execution light, shadow, shadow order, end-of-burst, publisher period, receiver transparency, actor group, tach book, slippage probe, position target, chunk, paced replay, hop, stage, service time;
 3. neither: not admitted.
 
+**A noun phrase that compresses a stated fact into a label is a coined term.** "The measured feed", "the shipped actors", "the generated handlers", "the designed market maker": each is a definite reference to something the reader has not been given under that name, and each is imprecise, because the compression drops what was measured, shipped, generated or designed. Either the phrase is entered in `TERMS.md` and defined at first use, or the full phrase is repeated, or the sentence is rewritten to carry the fact. The construction to watch is a definite article with a participle and a noun; the lint reports it for classification.
+
+The classification of rule 3 is positive, not a lookup. A term invented while writing is absent from `TERMS.md` by construction, so the lint's check on listed terms is blind to it, and the writer's own reading cannot be relied on, because a phrase he coined reads to him as a description. Every noun phrase of the chapter is therefore listed in the sentence ledger with its class before the chapter is shown; a phrase whose class cannot be named is the third kind and is deleted.
+
 Names fixed for the book, which are used and for which no synonym is admitted. Each is a standard term of its own literature and therefore class 1, needing no definition; what the rule fixes is which of several available names is used. *Machine learning models* for the models of Chapters 7 and 8, never "learned models", which is the survey's category name and not the literature's, and which does not distinguish those chapters from Chapters 4 to 6, every model of which is also fitted to data; *deep networks* where the subject is the network architectures of Chapter 7; *learned policies* where the subject is the reinforcement-learning policies of Chapter 8, that term being standard in its own literature.
 
 A code identifier (`light22`, `OB`, `SOM`, `MsgBuf`) is a name, not a term; it is introduced at first mention in code font with its role in one clause and the file that defines it. The preface and any other front matter precede every definition and therefore contain no term of class 2. The case: "each execution light" stood in the first sentence of the preface, copied from the architecture article, where its readers had met lights in earlier posts; the book's reader had met nothing.
@@ -251,5 +255,6 @@ A reused sentence is not exempt from rule 3: its nouns are classified at the pos
 - a number with no `NUMBERS.csv` row
 - a code-font path that does not exist at `book-1.0`
 - a term in `TERMS.md` used before its defining chapter, the preface included
+- definite article with a participle and a noun (rule 3: the measured feed, the shipped actors), reported for classification
 - a number inside a section tagged [Designed]
 - word count against the chapter's share of the part budget

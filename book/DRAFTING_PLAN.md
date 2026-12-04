@@ -33,7 +33,7 @@ The order follows dependencies, not chapter numbers: the worked example must exi
 | Step | Chapters | Reason |
 |---|---|---|
 | 1 | Preface, 2 | The preface fixes the status legend and reading paths; Chapter 2 defines the worked example every later chapter redraws. |
-| 2 | 1, 3 | The three businesses and the measured feed; both are referred to by every later part. |
+| 2 | 1, 3 | The three businesses and the arrival process of the feed; both are referred to by every later part. |
 | 3 | 13, 12 | Measuring a hot path, then topology; 12 uses 13's quantities and the paper's simulator. |
 | 4 | 15, 18 | The order book and Shadow-PPOV: the two chapters every other part cites for fills and for the floor. |
 | 5 | 21, 26 | The live trader and inference on the hot path; the remaining centrepieces. |
