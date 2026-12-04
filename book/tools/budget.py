@@ -2,7 +2,7 @@
 """Words per chapter against the part budget in OUTLINE.md."""
 import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GROUPS = [(1,2,9000),(3,5,18000),(6,8,17000),(9,13,27000),(14,17,24000),(18,21,22000),(22,24,20000),(25,26,12000),(27,27,3000)]
+GROUPS = [(1,2,9000),(3,5,18000),(6,7,14000),(8,8,14000),(9,12,26000),(13,15,20000),(16,17,7000)]
 def words(p):
     t = p.read_text(); t = re.sub(r"<!--.*?-->","",t,flags=re.S); t = re.sub(r"```.*?```","",t,flags=re.S)
     return len(t.split())

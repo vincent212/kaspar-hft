@@ -2,7 +2,7 @@
 
 ## Brief
 
-How a CME feed reaches a receiver: the two exchange timestamps, the transactions of the matching engine and their sub-microsecond spacing, the publisher and its period, and the trains of packets a burst produces. The arrival process: clustering, the branching ratio, and why the mean interval between packets describes no load under which a queue forms. What the period implies for every stage downstream, and the cross-validation of the corpus against a live receiver.
+The two exchange timestamps; the transactions of the matching engine and their spacing; the publisher and its period; the trains of packets a dense arrival sequence produces; the clustering of arrivals and what the mean interval does not describe; the cross-validation against a live receiver.
 
 ## Sources
 

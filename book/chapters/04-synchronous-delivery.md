@@ -2,7 +2,7 @@
 
 ## Brief
 
-The primitive: the sender's thread takes the receiver's lock, executes the handler inline and takes the reply as a value. Receiver transparency, and what it permits that a typed asynchronous interface does not. Detection of cyclic invocation. The family of delivery operations. The three properties proved of the extended model, isolation, determinism relative to replies and conditional liveness, with the calculus in Appendix C. Why a send followed by a wait is not the same operation when caller and callee share a thread.
+The primitive; receiver transparency; detection of cyclic invocation; the family of delivery operations; the three properties proved of the extended model, with the calculus in Appendix B; why a send followed by a wait is a different operation when caller and callee share a thread.
 
 ## Sources
 
