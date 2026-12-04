@@ -145,3 +145,10 @@ kaspr/perf/__pycache__/
 
 # The book keeps its numbers ledger under version control.
 !book/NUMBERS.csv
+
+# LaTeX build products
+book/latex/*.aux
+book/latex/*.log
+book/latex/*.out
+book/latex/*.toc
+book/latex/*.pdf
