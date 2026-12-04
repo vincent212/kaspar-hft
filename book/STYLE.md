@@ -186,6 +186,8 @@ Technical nouns with their exact names. Before a sentence is kept, every noun in
 2. a term of the book, that is, the project's own vocabulary or a term the literature uses inconsistently: admitted only where `TERMS.md` shows it defined at or before the position of use, in italics, in one sentence. The project's jargon from the sources is in this class: light, execution light, shadow, shadow order, end-of-burst, publisher period, receiver transparency, actor group, tach book, slippage probe, position target, chunk, paced replay, hop, stage, service time;
 3. neither: not admitted.
 
+**No deictic back-reference across a sentence or paragraph boundary.** "Of this kind", "such a system", "these systems", "the latter", "the former", "as above", "this approach", "the aforementioned": each replaces the name of a thing with a pointer to where the thing was named, and the reader must look back for an antecedent that is in another sentence or another paragraph. The thing is named, however often naming it repeats the name; repetition of a name is not a fault. Within one sentence a pronoun or a demonstrative whose antecedent is unambiguous is admitted. The case: "Part I states which businesses operate systems of this kind ... and what each requires of such a system" pointed twice at "high-frequency trading systems", which stood two sentences earlier in another paragraph.
+
 **A noun phrase that compresses a stated fact into a label is a coined term.** "The measured feed", "the shipped actors", "the generated handlers", "the designed market maker": each is a definite reference to something the reader has not been given under that name, and each is imprecise, because the compression drops what was measured, shipped, generated or designed. Either the phrase is entered in `TERMS.md` and defined at first use, or the full phrase is repeated, or the sentence is rewritten to carry the fact. The construction to watch is a definite article with a participle and a noun; the lint reports it for classification.
 
 The classification of rule 3 is positive, not a lookup. A term invented while writing is absent from `TERMS.md` by construction, so the lint's check on listed terms is blind to it, and the writer's own reading cannot be relied on, because a phrase he coined reads to him as a description. Every noun phrase of the chapter is therefore listed in the sentence ledger with its class before the chapter is shown; a phrase whose class cannot be named is the third kind and is deleted.
@@ -266,6 +268,7 @@ A reused sentence is not exempt from rule 3: its nouns are classified at the pos
 - a number with no `NUMBERS.csv` row
 - a code-font path that does not exist at `book-1.0`
 - a term in `TERMS.md` used before its defining chapter, the preface included
+- deictic back-references (rule 3: of this kind, such a system, these systems, the latter, the former, as above, this approach, the aforementioned), reported as failures
 - definite article with a participle and a noun (rule 3: the measured feed, the shipped actors), reported for classification
 - a number inside a section tagged [Designed]
 - word count against the chapter's share of the part budget

@@ -39,6 +39,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 ## 3. Terms and names
 
 23. Every noun phrase is listed in the ledger with its class, standard, a term of the book, or neither; nothing of the third kind appears. The classification is read before the prose, because a label the writer coined reads to him as a description (rule 3).
+23b. No deictic back-reference across a sentence or paragraph boundary: of this kind, such a system, these systems, the latter, the former, as above, this approach. The thing is named (rule 3).
 23a. No definite article with a participle and a noun that compresses a stated fact into a label: the measured feed, the shipped actors, the generated handlers, the designed market maker. Either the phrase is in `TERMS.md` and defined, or the full phrase is repeated, or the sentence is rewritten (rule 3).
 24. A term of the book appears no earlier than the chapter `TERMS.md` gives for it, and is defined there in one sentence in italics (rule 3).
 24a. No paraphrase stands in for a term that may not appear at this position; the fact that needs the term is stated in the term's own chapter (rules 3, 1e).

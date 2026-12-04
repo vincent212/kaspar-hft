@@ -9,6 +9,7 @@ TUTORIAL = r"(In words:|What it means:|In plain terms|Think of |Imagine |put sim
 COLLOQUIAL = r"\b(get|gets|got|getting|make sure|deal with|deals with|look at|looks at|come up with|end up|ends up|a lot|lots of|basically|kind of|sort of|pretty|huge|tiny|really|stuff|things?\b(?! the)|ok|okay|isn't|doesn't|don't|can't|won't|it's|that's|there's|we're|they're)\b"
 PROCESS = r"\b(annotated tag|in this draft|in the first draft|pending extraction|to be replaced|pull request|the branch|commit [0-9a-f]{6,}|pushed|the ledger|NUMBERS\.csv|TERMS\.md|the lint|production text)\b"
 RELVERB = r"\b(fixes|fixed|drives|driven by|shapes|shaped|informs|informed by|underpins|underpinned|grounds|grounded in|anchors|anchored|(?<!packet )captures|captured|enables|enabled|allows|allowed|ensures|ensured|supports|supported by|reflects|reflected|speaks to|addresses|leverages|leveraged)\b"
+DEICTIC = r"\b(of this kind|such a system|such systems|these systems|the latter|the former|as above|this approach|the aforementioned|said system)\b"
 COINED = r"\bthe (?:measured|shipped|generated|designed|stated|assembled|observed|recorded|configured|chosen|selected) (?:[a-z]+ )?(?:feed|actors?|handlers?|book|maker|system|path|rules?|components?|model|graph|layer|stage|order)\b"
 PLACEVERB = r"\b(placed by|placed in the|situated in|located in|positioned as|framed as|framed by|cast as|set against the backdrop)\b"
 UNIVERSAL = r"\b(each|every|all|no|always|never)\b"
@@ -76,6 +77,8 @@ def main(paths):
                 report("writer-facing text (rule 1g)", i, line)
             if re.search(ABOUT_BOOK, line, re.I) and "author's statement" not in text.split("\n")[i-1]:
                 report("sentence about the book (rule 1f)", i, line)
+            if re.search(DEICTIC, line, re.I):
+                report("deictic back-reference (rule 3)", i, line)
             if re.search(COINED, line):
                 print(f"{p.name}:{i}: warn, coined label (rule 3), classify or expand: {line.strip()[:120]}")
             if re.search(PLACEVERB, line, re.I):
