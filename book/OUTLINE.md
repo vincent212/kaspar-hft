@@ -5,8 +5,10 @@
 Vincent Maciejewski (Mayeski), M2 Tech, Montreal
 
 Revision 2, 2026-12-04: order-book models split into their own part; a chapter on who needs low-latency systems; a market-making design chapter; every model chapter ends by naming where the model is used.
-Revision 2.1, 2026-12-04, after two external reviews: title fixed; preface with reading paths; the active-object calculus moved to an appendix; Part VIII reframed around constraints and verification; editorial notes on voice and terminology.
-Revision 3, 2026-12-04, after a third review and the author's direction on hardware (a fourth review confirmed the structure; its three small notes are folded in): a status tag on every chapter; Chapter 7 split; new chapters on market-data integrity and recovery, on the order lifecycle and risk, and on measuring a hot path; Part VII expanded to three chapters with a new chapter on inference on the hot path (the transformer latency tension); the recurring worked example; a frozen reference release; a word budget per part; FPGA deployment language corrected throughout.
+Revision 2.1, 2026-12-04, after two external reviews: title fixed; preface with reading paths; the active-object calculus moved to an appendix; Chapters 28 and 29 reframed around constraints and verification; editorial notes on voice and terminology.
+Revision 3, 2026-12-04, after a third review and the author's direction on hardware (a fourth review confirmed the structure; its three small notes are folded in): a status tag on every chapter; Chapter 7 split; new chapters on market-data integrity and recovery, on the order lifecycle and risk, and on measuring a hot path; Chapters 25 to 27 expanded to three chapters with a new chapter on inference on the hot path (the transformer latency tension); the recurring worked example; a frozen reference release; a word budget per part; FPGA deployment language corrected throughout.
+Revision 4, 2026-12-04: the nine parts are dropped; the book is thirty chapters, and every reference to a part is now a range of chapters. The word budget is stated by group of chapters.
+
 
 ## The book in one paragraph
 
@@ -41,7 +43,7 @@ A short preface, before Chapter 1, with four reading paths keyed to the three ty
 - **The quant path.** Chapters 1, 2, 3, 4–8, 15, 18, 19, 20, 26, 27, 30. Reads Chapter 12 only for the six rules.
 - **The systems path.** Chapters 1, 3, 9–17, 20, 21, 25, 26, 27, 29, 30. Reads Chapter 18 for the execution layer's actor structure and Chapter 5 for what queue position means to the book.
 - **The execution-desk path.** Chapters 1, 2, 5, 15, 16, 17, 18, 20, 22, 23, 24, 30. The minimum needed to run Shadow-PPOV on a new venue and read its slippage report.
-- **Builders of the system.** Everything, in order; Part VIII last.
+- **Builders of the system.** Everything, in order; Chapters 28 and 29 last.
 
 ## The recurring worked example
 
@@ -49,13 +51,11 @@ One event, followed through the book and made more exact at each return. A parti
 
 ## Structure
 
-Preface, nine parts, thirty chapters, seven appendices. Target length 160,000 to 175,000 words plus about ninety figures. The word budget per part is in Production notes and is binding on the drafting.
+Preface, thirty chapters, seven appendices. Target length 160,000 to 175,000 words plus about ninety figures. The word budget per group of chapters is in Production notes and is binding on the drafting.
 
 ---
 
-## Part I. Traders, models and feeds
-
-### Chapter 1. Introduction [Reviewed]
+## Chapter 1. Introduction [Reviewed]
 
 Seven sections. The task of a high-frequency trading system and the three constraints under which it is performed: the budget set by the interval between the exchange's packets, the exactness required of the reconstructed book, and the dependence of a resting order's value on its queue position. The three types of traders that operate such systems, the quantity each optimises, and what each requires of the system. The requirement common to the three, an order-level book, against the strategy interface in which they differ. Kaspar-HFT: the actor model, the three operating modes, the order-level reconstruction, the configurable topology, and the four studies that measure the system. The plan of the book, part by part, with the chapters named.
 
@@ -69,25 +69,23 @@ A closing figure gives, for each of the three, the chapters that serve it. All t
 
 Sources: `sources/industry-and-market-making-literature.md`; Zenodo 24782532 §1.3, §13.1.
 
-### Chapter 2. Evaluation of an order-book model [Reviewed]
+## Chapter 2. Evaluation of an order-book model [Reviewed]
 
 The chain: book state, representation, prediction, decision, queue, execution, out-of-sample P&L, with latency acting between prediction and execution. The three problems (prediction, simulation, execution) and the three principles the book applies: the market is observed, not generated; complexity must earn its place by out-of-sample economic value; representations are compared before architectures. Signal value against execution value: the expected profit of a passive order is the probability of a fill times the expected profit given the fill, and a forecast is most confident exactly when a fill is most likely to be adverse. **The worked example, first statement**: one ES book state, an imbalance, a prediction, a resting buy, its queue position, the next event, the fill, the P&L. Why fill probability at a queue position is the question a trader asks. The reader's checklist for comparing two order-book studies. Position relative to the prior surveys.
 
-Sources: Zenodo 24782532 (§1–3, §13.1, Part IV); `substack/lob_survey_review.md`.
+Sources: Zenodo 24782532 (§1–3, §13.1, Chapters 14 to 17); `substack/lob_survey_review.md`.
 
-### Chapter 3. Packets, transactions and queues in a CME market-data feed [Measured]
+## Chapter 3. Packets, transactions and queues in a CME market-data feed [Measured]
 
 How a CME feed reaches a receiver. The two exchange timestamps and what each measures. Matching-engine bursts at sub-microsecond spacing; the publisher that emits at most one packet per period, about 7.5 µs on NQ; a burst arriving as a train of one-message packets one period apart. The Hawkes-clustered arrival process, its branching ratio, and why the mean gap says nothing about the load under which a tail forms. The burst-limit throughput theorem and the exact reduction of a tandem to one server, stated informally here and proved in Chapter 12. Cross-validation of the corpus against a live production receiver. **Stated as a property of this feed and this corpus**: the publisher period is a measured property of CME's MDP3 publisher on NQ in the year studied, not a law of matching engines; the chapter says what would have to be re-measured on another venue, and Chapter 16 says how. The worked example's packets.
 
-Sources: arXiv:2609.32848 (§1, Part II §3–5, §7, Appendices A–B); `~/rules/design-principles-for-hft-systems.md`.
+Sources: arXiv:2609.32848 (§1, Chapters 4 to 8 §3–5, §7, Appendices A–B); `~/rules/design-principles-for-hft-systems.md`.
 
 ---
 
-## Part II. Order-book models
+The survey is the source; the book is not the survey. Each chapter takes the models under the survey's questions (what the model reads, what it predicts, how it is fitted, what the evidence shows, what a trader does with it) but is organised around the **Where it is used** material: the chapter opens with the decision the model informs, reviews the model to the depth that decision needs, and closes by placing the model in execution (Chapter 18), market making (Chapter 19) and simulation (Chapters 15, 22, 23). Model cards from the survey appear as sidebars. Chapters 4 to 8 is budgeted at 26,000 words and the budget is binding.
 
-The survey is the source; the book is not the survey. Each chapter takes the models under the survey's questions (what the model reads, what it predicts, how it is fitted, what the evidence shows, what a trader does with it) but is organised around the **Where it is used** material: the chapter opens with the decision the model informs, reviews the model to the depth that decision needs, and closes by placing the model in execution (Chapter 18), market making (Chapter 19) and simulation (Chapters 15, 22, 23). Model cards from the survey appear as sidebars. Part II is budgeted at 26,000 words and the budget is binding.
-
-### Chapter 4. Imbalance and the micro-price [Reviewed]
+## Chapter 4. Imbalance and the micro-price [Reviewed]
 
 The decision: which side to lean on, and when to time a child order or skew a quote. Order-flow imbalance: the price change over an interval is roughly linear in the net change of the best queues, slope falling with depth (Cont, Kukanov and Stoikov 2014); depth-integrated imbalance raises out-of-sample R² from about 65% to about 84%. Queue imbalance and richer book features; the shape of the book; the micro-price. Order flow across instruments: nothing for the same-minute fit, help one minute ahead, decay within minutes; futures lead cash by milliseconds. Stylised facts a model should reproduce. The worked example's imbalance and micro-price recomputed from the levels.
 
@@ -95,7 +93,7 @@ The decision: which side to lean on, and when to time a child order or skew a qu
 
 Sources: Zenodo 24782532 §3–5; Lehalle and Mounjid (2017); literature file.
 
-### Chapter 5. Queues and first passage [Reviewed]
+## Chapter 5. Queues and first passage [Reviewed]
 
 The decision: whether a resting order will fill before the price moves, and what the fill means. The Cont–Stoikov–Talreja model and the three probabilities a trader needs; reduction to the two best queues; estimation; stylised facts; limitations and descendants. The Cont–de Larrard model. The queue-reactive model (Huang, Lehalle and Rosenbaum 2015) and its use as a simulator for mixed limit and market order tactics. The thin side breaks first; a fill and an adverse move are often the same event; a place at the front of the queue is worth an amount comparable to the spread on large-tick US stocks. The worked example's fill probability from the queue model against what happened.
 
@@ -103,7 +101,7 @@ The decision: whether a resting order will fill before the price moves, and what
 
 Sources: Zenodo 24782532 §6, §13.2–13.3; literature file.
 
-### Chapter 6. Hawkes processes [Reviewed]
+## Chapter 6. Hawkes processes [Reviewed]
 
 The decision: how much of the next second's flow is the market's reaction to itself, and what that does to arrival rates, fills and queues. Why Poisson order flow fails. One event type; the branching ratio; several types and the branching matrix. Connecting Hawkes models to the order-book models: intensities as the queue models' arrival rates; from events to prices; forecasting imbalance; execution and market making with exponential kernels and the Markov property; synthetic flow for testing and training; measuring the market by its branching ratio; what a Hawkes model does not answer. Fitting and findings: branching ratios on ES from about 0.7–0.8 to about 1, the background-rate confound, near-criticality. Extensions: state dependence, marks, regimes, kernels. Neural point processes, briefly; the rest in Chapter 8.
 
@@ -111,7 +109,7 @@ The decision: how much of the next second's flow is the market's reaction to its
 
 Sources: Zenodo 24782532 §7; arXiv:2609.32848 §3; literature file.
 
-### Chapter 7. Deep networks and structural hybrids [Reviewed]
+## Chapter 7. Deep networks and structural hybrids [Reviewed]
 
 The decision: whether a learned representation of the book predicts direction better than the signal models, and at what cost in latency (deferred to Chapter 26). Meta-models: learning on top of the classical models; inputs matter more than learners; simple averages are hard to beat. Structural hybrids: the deep queue-reactive model; the state-dependent parallel neural Hawkes process. Deep learning for the book: the three input formats; the measured effect of the input choice (Lucchese, Pakkanen and Veraart 2024); DeepLOB and its family; Transformers did not beat them in independent comparisons; scores fall on new data; label construction, horizon and split decide reported accuracy; tokenisation, state-space models, LOBERT. The synthesis: discriminative deep models are learned analogues of the signal models, working on the same information as imbalance.
 
@@ -119,7 +117,7 @@ The decision: whether a learned representation of the book predicts direction be
 
 Sources: Zenodo 24782532 §8–10, Table 58; literature file.
 
-### Chapter 8. Generative models and learned policies [Reviewed]
+## Chapter 8. Generative models and learned policies [Reviewed]
 
 The decision: whether a model can answer the fill question directly, and whether a policy learned in a simulator survives the market. Generative mechanisms (neural point processes, the deep queue-reactive model, message generators, the neural Hawkes simulator for market making) as the deep counterparts of the queue and Hawkes models, and the only deep models that can state the chance that an order at this queue position fills within the next second. Reinforcement learning for execution and market making: state, action and reward in each; the 22-paper survey in which 9 trained on one replayed path and only 4 of 13 simulators were calibrated; the five problems specific to order books (replay cannot react, agents fit the simulator, fills are estimated, reward design, non-stationarity); recent multi-level and non-stationary RL market makers.
 
@@ -129,33 +127,31 @@ Sources: Zenodo 24782532 §7.6, §9, §11–12, Table 50; literature file.
 
 ---
 
-## Part III. The actor model and the measurement of latency
-
-### Chapter 9. The actor model and the requirements of a trading system [Implemented]
+## Chapter 9. The actor model and the requirements of a trading system [Implemented]
 
 Hewitt's model of 1973; the implementations (Erlang, Akka, CAF, Orleans) and what each binds into the receiver's type; the requirements of an HFT data path and where a mailbox-per-hop runtime fails them. The Kaspar framework: `Actor`, `Manager`, `Group`, `Timer`, the console pair, the registry, the system messages. One handler per message type; dispatch by integer id. The minimal actor.
 
 Sources: arXiv:2609.21173 (§2–6, §8); `arch_substack/draft_v2.md` §2.1; `actors/cpp/CLAUDE_AGENT_GUIDE.md`; `ACTORS_INVENTORY.md`.
 
-### Chapter 10. Synchronous delivery: `fast_send` [Implemented, Measured]
+## Chapter 10. Synchronous delivery: `fast_send` [Implemented, Measured]
 
-The primitive: the sender's thread takes the receiver's lock, runs the handler inline, returns the reply as a value. Receiver transparency. Cyclic-invocation detection. The family of delivery operations. The three properties, stated and argued informally, proved in Appendix G: isolation, determinism relative to replies, conditional liveness under fair scheduling. The one argument that belongs in the chapter: why send-then-wait cannot replicate `fast_send` when caller and callee share a thread. Soundness of a single global queue, and what it buys for deterministic replay. Mapping onto CPU threads, Rust, FPGAs and (proposed) GPUs. Kept short so a systems reader reaches Part IV without a calculus in the way.
+The primitive: the sender's thread takes the receiver's lock, runs the handler inline, returns the reply as a value. Receiver transparency. Cyclic-invocation detection. The family of delivery operations. The three properties, stated and argued informally, proved in Appendix G: isolation, determinism relative to replies, conditional liveness under fair scheduling. The one argument that belongs in the chapter: why send-then-wait cannot replicate `fast_send` when caller and callee share a thread. Soundness of a single global queue, and what it buys for deterministic replay. Mapping onto CPU threads, Rust, FPGAs and (proposed) GPUs. Kept short so a systems reader reaches Chapters 14 to 17 without a calculus in the way.
 
 Sources: Zenodo 24572807; arXiv:2609.21173 (§7.1–7.4); `actors/cpp/CLAUDE_AGENT_GUIDE.md`; `actors/rust/README.md`.
 
-### Chapter 11. Asynchronous delivery: groups, mailboxes, batching and memory pools [Implemented, Measured]
+## Chapter 11. Asynchronous delivery: groups, mailboxes, batching and memory pools [Implemented, Measured]
 
 Actor groups: N actors, one thread, one mailbox; a round trip at about 90 ns against about 3.4 µs across threads. The mailbox: graceful degradation as the design goal; ring buffer with deque overflow; the ordering predicate; the `last` flag as batching under normal load and recovery under stress; the staleness responsibility split between queue, book and strategy. The mailbox family and the selection criteria; why Kaspar blocks by default; cache pollution and CAS storms; medians against tails. The memory pool: compile-time size deletes size classes, free-list search, splitting, coalescing and fragmentation; three tiers; cache-line alignment; LIFO; the `hasAllocated` asymmetry. Drain-side batching (1.63×) and the pool (2.46× combined; 13.6 M msg/s). The microbenchmark tables on the EPYC 9374F. The C++ and Rust ports and the bridge.
 
 Sources: arXiv:2609.21173 (§7.5–7.7, §9); `sources/substack/high-performance-mailbox.md`; `sources/substack/custom-memory-allocator.md`; `~/update_kaspar/ARTICLE_lockfree_tradeoffs.md`; `~/data_between_threads/*.md`; `~/update_kaspar/ARTICLE_actor_systems_cpp_and_rust.md`, `ARTICLE_actors_cpp_rust_merged.md`; `tech_reports/articles/queue_types/*`; `actors/cpp/perf/*`.
 
-### Chapter 12. Topology is a deployment decision [Measured]
+## Chapter 12. Topology is a deployment decision [Measured]
 
 A centrepiece chapter. The statement: actor-to-thread mapping and per-boundary delivery mode are properties of the deployment, not the code. The theory: burst-limit throughput, tandem-to-one-server reduction, single thread against tandem under Poisson and under Hawkes arrivals (p99.99 about 2× service at 16 µs, 4–5× at 32 µs). The six rules. **The numerical example**: a measured five-stage pipeline (socket read, decode, book update, strategy, order generation) with its service-time distributions from the repository's probe; then the same pipeline as one thread, as a tandem cut at each of the four boundaries, and with grouped actors; median, p99, p99.9 and throughput for each, from the measurement study's simulator driven by the recorded arrivals. The table is large and self-contained, with the rules restated beside it, so the reader applies the six rules to it without turning back and gets the paper's answer. The design flow: write actors, test by message, wire conveniently, measure, flip one boundary, keep it if the pair improves. Why frameworks that bind delivery mode into the receiver's type push operators to commit early. The worked example's packet timed through each topology.
 
-Sources: arXiv:2609.32848 (Part I §2, Part II §4, §6, Part III §9–12, §13); `arch_substack/draft_v2.md` §3; arXiv:2609.21173 §10–11; `~/rules/design-principles-for-hft-systems.md`; `kaspr/perf/*`.
+Sources: arXiv:2609.32848 (Chapters 1 to 3 §2, Chapters 4 to 8 §4, §6, Chapters 9 to 13 §9–12, §13); `arch_substack/draft_v2.md` §3; arXiv:2609.21173 §10–11; `~/rules/design-principles-for-hft-systems.md`; `kaspr/perf/*`.
 
-### Chapter 13. Measurement of a path through the system [Implemented, Measured]
+## Chapter 13. Measurement of a path through the system [Implemented, Measured]
 
 The methodology the rest of the book relies on, stated once so a reader can apply it to their own system. The quantities: arrival process at the source and its first percentile as the period; service time per stage by number of events per arrival; hop cost of a boundary measured on empty mailboxes; queueing wait regressed on depth as a second estimate of service; cost per event within an arrival; end-to-end median, p99, p99.9 and maximum; decomposition of the tail into service, hop and wait. What to exclude: warm-up, recovery windows. Clocks: the cycle counter, the exchange timestamps, and what each pair can and cannot measure. The probe: timestamps in framework code, not in handlers; a trace identifier that follows causation; compiled out in production; its own cost measured and reported. The present single-path probe in `kaspr/perf` and what it produced (per-message and queue-length results). Operating-system effects: context switches, interrupts, NUMA placement, cache behaviour, allocation, and how each shows up in the tail. Spinning and pinning: measured with and without on the same tape. Reporting: the two tables, and why a median without a tail is not a result.
 
@@ -163,27 +159,25 @@ Sources: `substack/kaspar_design_audit_agent.md` §3–4; arXiv:2609.32848 §3, 
 
 ---
 
-## Part IV. The market-data and order paths
-
-### Chapter 14. The architecture of Kaspar-HFT [Implemented]
+## Chapter 14. The architecture of Kaspar-HFT [Implemented]
 
 The map of the repository. One large diagram: ingestion, decoding, book construction, strategy, execution, order management, exchange connectivity, monitoring and recording, with every actor placed and every message named. The actor library by role. The ingest chain's two delivery modes by construction. Fan-out by subscription. The one shared-state defect, `QCoord` and `PCoord`, and its correction. Dynamic actors. What each of the three types of traders of Chapter 1 would add to or remove from this graph.
 
 Sources: `arch_substack/draft_v2.md` §1, §4, §11; `ACTORS_INVENTORY.md`; `README.md`; `FILE_STRUCTURE.md`.
 
-### Chapter 15. The order book and the queue [Implemented]
+## Chapter 15. The order book and the queue [Implemented]
 
 Market-by-order books: a FIFO of individual orders per price level. Queue position as a defined quantity, and the link to Chapter 5. Fill inference in simulation, with the worked example given room: the three cases, a simulated order arriving at a price, a real order trading at that price, and a real order behind the simulated order trading, and why only the third fills the simulated order. **What the simulator knows and what it infers**: known, every real order's position and every recorded execution; inferred, that the simulated order would have been ahead of the executed real order and that the aggressor would have continued into it; not modelled, the aggressor's reaction to the simulated order's presence. The latency model. Price-level feeds and `Mbp2Mbo`. The rules every handler must respect. Where Kaspar sits among replay simulators and why agent-based and generative simulators answer a different question. Market impact and what a replay can and cannot answer.
 
 Sources: `frame_kaspr/src/OB_SIMULATION.md`; `arch_substack/draft_v2.md` §4, §9; `sim/BINANCE.md`; Zenodo 24782532 §13–15; `substack/kaspar_global_connectivity.md`.
 
-### Chapter 16. Market-data integrity and recovery [Implemented]
+## Chapter 16. Market-data integrity and recovery [Implemented]
 
 A system that processes market data quickly but cannot recover from a missing message is not a trading system. The CME MDP3 path as the worked instance: two feeds (A and B), the `SocketReader` pair, `MsgBuf` as the merge point, arbitration and gap detection in `MessageProcessor`, `RecoveryProcessor`, the snapshot channel, and how a recovered book is timestamped before the live stream that follows it. Sequence numbers: what each counts (per channel, per instrument, per connection), and the venue differences the connectivity work catalogued. The rules the book enforces on every handler: recovery before live, reset before a second recovery, crossed-book checks on transaction time. Fault injection as the test: dropped, duplicated and reordered messages, restarts, joining mid-day; the recovered book must equal the uninterrupted book level by level and in queue order. Stale data: the mailbox's `last` flag and the strategy's clock check (Chapter 11) as the two halves of the answer. Recording and replay as the integrity check of last resort. What the FPGA handler changes and does not change about recovery (Chapter 25).
 
 Sources: `arch_substack/draft_v2.md` §4, §8; `kaspr/README.md`; `mdp3/README.md`; `substack/kaspar_global_connectivity.md` (sequence rules, translation rules, fault injection); `sources/substack/high-performance-mailbox.md`; `mdp3_fpga/DESIGN.md`.
 
-### Chapter 17. The order lifecycle, positions and risk [Implemented, Designed]
+## Chapter 17. The order lifecycle, positions and risk [Implemented, Designed]
 
 **The lifecycle [Implemented].** `SOM` and the venue order managers; the message set (`Order`, `Cancel` in; `Ack`, `Fill`, `Reject`, `CancAck`, `CancReject` out); client order identifiers unique for the day across restarts; every identifier an order has used; the state machine; partial fills and outstanding quantity. The races, each a scenario in the scripted session because an earlier venue produced it: a fill before its acknowledgement, a fill racing a cancel, a fill after the cancel was confirmed, a venue-initiated cancel, a replay of reports after reconnect, duplicate reports, reports for unknown orders. The iLink 3 and TT FIX sessions; sequence numbers and recovery on the order-entry side; drop copy and the idempotent trade ledger. Position: `PositionManager`, `AddToPos`, `PCoord`, and reconciliation between the internal position and the exchange's.
 
@@ -193,17 +187,15 @@ Sources: `substack/kaspar_global_connectivity.md` (order-entry requirements and 
 
 ---
 
-## Part V. Execution and market making
+This part is where the models of Chapters 4 to 8 meet the system of Chapters 14 to 17. Chapter 18 is the execution algorithm the system ships, built for the execution-desk type of trader of Chapter 1, with a measured evaluation. Chapter 19 is a market maker the system does not ship, designed on paper from the literature of Chapters 4 to 8 on the same actors. Chapter 20 is the interface both use.
 
-This part is where the models of Part II meet the system of Part IV. Chapter 18 is the execution algorithm the system ships, built for the execution-desk type of trader of Chapter 1, with a measured evaluation. Chapter 19 is a market maker the system does not ship, designed on paper from the literature of Part II on the same actors. Chapter 20 is the interface both use.
+## Chapter 18. Model-free passive execution: Shadow-PPOV [Implemented, Measured]
 
-### Chapter 18. Model-free passive execution: Shadow-PPOV [Implemented, Measured]
-
-Prior art: scheduled slicing, POV and its control loop, smart order routing, liquidity seeking, quote matching; optimal-execution theory; queue position and adverse selection; the patents. The method: on a qualifying third-party add, place at the same price and venue and bind by exchange identifier; rest just behind in FIFO; cancel on the followed order's delete; hold through a grace window of B end-of-burst events on a trade. Placement rate as a fixed probability or every N-th add over observed flow. Realisation as eight `light22` actors per instrument with the guards. **The evaluation, made independently reproducible**: parent-order and participation constraints; construction of the passive and aggressive arms in the same actor class; the three latency dials; fill inference (Chapter 15); the slippage definitions (relative to mid, relative to immediate execution, mark-outs); treatment of incomplete windows; clustering of intervals by session; sensitivity to placement probability; the stale-information control. The results: 246 ES sessions of 2025, 9,592 windows, passive and aggressive matched to the fourth decimal at zero latency (+0.0955 vs +0.0952 ticks), passive degrading at 0.011 ticks/ms against 0.042 for aggressive, the 30-second control (3.9× slippage, participation to a third). What the evaluation establishes and what it does not: no market impact, one instrument, one year. **Queue position against prediction**: a sophisticated predictive model is not necessarily a better execution algorithm than a simple rule that obtains good queue position; Shadow computes nothing, so it is the floor, and a placement model from Part II enters as one more actor that gates or skews the lights and must beat the floor out of sample. The worked example's add, shadowed.
+Prior art: scheduled slicing, POV and its control loop, smart order routing, liquidity seeking, quote matching; optimal-execution theory; queue position and adverse selection; the patents. The method: on a qualifying third-party add, place at the same price and venue and bind by exchange identifier; rest just behind in FIFO; cancel on the followed order's delete; hold through a grace window of B end-of-burst events on a trade. Placement rate as a fixed probability or every N-th add over observed flow. Realisation as eight `light22` actors per instrument with the guards. **The evaluation, made independently reproducible**: parent-order and participation constraints; construction of the passive and aggressive arms in the same actor class; the three latency dials; fill inference (Chapter 15); the slippage definitions (relative to mid, relative to immediate execution, mark-outs); treatment of incomplete windows; clustering of intervals by session; sensitivity to placement probability; the stale-information control. The results: 246 ES sessions of 2025, 9,592 windows, passive and aggressive matched to the fourth decimal at zero latency (+0.0955 vs +0.0952 ticks), passive degrading at 0.011 ticks/ms against 0.042 for aggressive, the 30-second control (3.9× slippage, participation to a third). What the evaluation establishes and what it does not: no market impact, one instrument, one year. **Queue position against prediction**: a sophisticated predictive model is not necessarily a better execution algorithm than a simple rule that obtains good queue position; Shadow computes nothing, so it is the floor, and a placement model from Chapters 4 to 8 enters as one more actor that gates or skews the lights and must beat the floor out of sample. The worked example's add, shadowed.
 
 Sources: arXiv:2609.18019 (all); `light/SHADOW_ALGORITHM.md`; `arch_substack/draft_v2.md` §5; `~/Downloads/patents/shadow algo/`, `~/Downloads/follow order patent/`.
 
-### Chapter 19. Design of a market maker on the actor library [Reviewed, Designed]
+## Chapter 19. Design of a market maker on the actor library [Reviewed, Designed]
 
 The chapter reviews the literature of market making and then designs a market maker on the actors of Chapter 14: the actors, their state, the messages they handle, the contracts on each handler, and the evaluation the design specifies. Appendix B records which of the components named here the repository contains.
 
@@ -215,7 +207,7 @@ The chapter reviews the literature of market making and then designs a market ma
 
 **The reinforcement-learning literature.** Spooner et al. (2018); the 22-paper survey; Hawkes-driven environments; multi-level and non-stationary RL market makers; the deep Hawkes market maker. What every one of them assumed about fills.
 
-**The inputs a market maker takes from Part II.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
+**The inputs a market maker takes from Chapters 4 to 8.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
 
 **Differences between a market maker and Shadow-PPOV.** Both quote passively; they solve different problems. Shadow follows displayed liquidity and inherits price, venue and lifecycle from a followed order; it has no view of its own and no two-sided inventory to manage. A market maker chooses its own quote prices from a reservation price and a skew, manages two-sided inventory, and must reprice when the book moves rather than when a followed order leaves. This is why `QuoteLight` is a second class and not a parameter of `light22`.
 
@@ -225,37 +217,35 @@ The chapter reviews the literature of market making and then designs a market ma
 
 Sources: `sources/industry-and-market-making-literature.md`; Zenodo 24782532 §6.1.4, §7.3.4, §9.5, §11, §13; arXiv:2609.18019 §8–9; `light/SHADOW_ALGORITHM.md`.
 
-### Chapter 20. The strategy interface and the three operating modes [Implemented]
+## Chapter 20. The strategy interface and the three operating modes [Implemented]
 
-A strategy is one actor per instrument: in, `EndOfBurst`, `Fill`, `Timeout`; out, a change to the position target, or a direct `Order` to cross the spread; registration by `Subscribe` and `FillSub`. The twenty-line strategy. The same actor in Rust. What each of the three types of traders puts in this actor: a target and a participation rate (desk), two targets and a skew (market maker), a signal and a direct order (prop). A model from Part II as one more actor that reads the book and sends predictions to the strategy, by `send` or by `fast_send` according to Chapter 26. The three placements of the strategy. Operating modes as one graph with substituted edges; the two choices are orthogonal; the clock is a property of the data source. **Parity** as a checkable property, stated here and used again in Chapters 22 and 23: the same tape through replay and through live-simulation yields the same fills. The console and monitoring over ZMQ.
+A strategy is one actor per instrument: in, `EndOfBurst`, `Fill`, `Timeout`; out, a change to the position target, or a direct `Order` to cross the spread; registration by `Subscribe` and `FillSub`. The twenty-line strategy. The same actor in Rust. What each of the three types of traders puts in this actor: a target and a participation rate (desk), two targets and a skew (market maker), a signal and a direct order (prop). A model from Chapters 4 to 8 as one more actor that reads the book and sends predictions to the strategy, by `send` or by `fast_send` according to Chapter 26. The three placements of the strategy. Operating modes as one graph with substituted edges; the two choices are orthogonal; the clock is a property of the data source. **Parity** as a checkable property, stated here and used again in Chapters 22 and 23: the same tape through replay and through live-simulation yields the same fills. The console and monitoring over ZMQ.
 
 Sources: `arch_substack/draft_v2.md` §6–7; `STRATEGY_SIMULATOR_GUIDE.md`; `README.md`; `mq0/MQ0_CLIENT_GUIDE.md`; `actors/rust/interop/README.md`.
 
 ---
 
-## Part VI. Assembled systems
-
 Every case-study chapter follows one template, so a reader can run it without reconstructing the author's environment: prerequisites; build at the reference release; configuration; execution; expected output, quoted; how to read the output; common failure modes.
 
-### Chapter 21. The live CME trader [Implemented, Measured]
+## Chapter 21. The live CME trader [Implemented, Measured]
 
 `kaspr::Kaspr`'s constructor in dependency order. The configuration block. The thread map read against Chapter 12: two asynchronous hops, everything between on the reader's thread. The tick-to-book study: 0.8–1.1 µs median socket-to-book on ES, NQ, ZN, with p99 and p99.9; the same path through a decoder thread at about 7 µs. iLink 3 and TT FIX sessions; what CME and TT certification covered. What the probe measured and what it could not see (the NIC, the kernel or Onload path, the wire).
 
 Sources: `arch_substack/draft_v2.md` §8; arXiv:2609.21173 §10; `README.md`; `kaspr/perf/*`; `tech_reports/articles/md_latency_article.md`; `ilink/README.md`; `ttom/README.md`.
 
-### Chapter 22. Replay of a week of ZN in the simulator [Implemented]
+## Chapter 22. Replay of a week of ZN in the simulator [Implemented]
 
 Template applied. Build, download a recording, extract the universe, run the week, read the slippage report. What a successful run prints. The deterministic sibling of the crypto simulator. How the Chapter 18 evaluation was run on this configuration. Parity check: the same day through replay twice. When it goes wrong.
 
 Sources: `sim/README.md`; `README.md`; `arch_substack/draft_v2.md` §9; `frame_kaspr/include/frame/mda/act/BFA_USAGE.md`.
 
-### Chapter 23. The live Binance simulator [Implemented]
+## Chapter 23. The live Binance simulator [Implemented]
 
 Template applied. The claim: most backtests fill a limit order when the market touches its price, ignoring the queue, and the queue is where adverse selection comes from. `BnSimKaspr`: one `Group`, the feed actor outside it, console actors for a Python client over ZMQ. Orders from Python. Chunks and the ladder. Sync and reconnects for Binance, Coinbase and Hyperliquid as instances of Chapter 16. Market time as the exchange's event time. What the slippage probe reports.
 
 Sources: `~/binance_sim_article/article_substack.md` (+ `images/`); `sim/BINANCE.md`; `sim/CRYPTO.md`; `arch_substack/draft_v2.md` §9.
 
-### Chapter 24. Generated venue gateways [Implemented]
+## Chapter 24. Generated venue gateways [Implemented]
 
 The chapter distinguishes four states of a generated handler in every table, generated, tested on sample data, blind-verified against an existing implementation, and certified by the venue, because generation is not verification. Appendix B records the state of each handler.
 
@@ -265,11 +255,9 @@ Sources: `substack/kaspar_global_connectivity.md`; `arch_substack/draft_v2.md` �
 
 ---
 
-## Part VII. Hardware acceleration
-
 Hardware is where the second principle of Chapter 2 becomes arithmetic: model complexity raises inference latency, and inference latency lowers the value of the signal at execution. This part carries the actor model onto a card, then confronts the fact that the models the field is moving toward, transformers and their relatives, evaluate in milliseconds while the path they would sit on is measured in microseconds, and says what the options are and how to choose among them. Budgeted at 24,000 words.
 
-### Chapter 25. Actors on an FPGA [Implemented, Measured]
+## Chapter 25. Actors on an FPGA [Implemented, Measured]
 
 The chapter gives the FPGA actor model, the PCIe transport and the MDP3 handler built on them, with the figures measured in RTL co-simulation, in synthesis and against CME's codec, and with the one figure that is an estimate marked as an estimate where it appears. Appendix B records the state of the data path.
 
@@ -277,7 +265,7 @@ The deferral at the hardware boundary. The FPGA model: an actor written in C++ a
 
 Sources: Zenodo 24573048; `mdp3_fpga/DESIGN.md`, `MDP3_PLAN.md`; `actors/fpga/*`; `docs/ILINK_FPGA_PLAN.md`; `~/fpga_actors_article/`, `~/fpga_cpu_article/`, `~/fpga-actors-articles/mdp3.md`; `arch_substack/draft_v2.md` §12.
 
-### Chapter 26. Inference time and the placement of a model [Reviewed, Designed]
+## Chapter 26. Inference time and the placement of a model [Reviewed, Designed]
 
 The chapter reviews the published inference times of order-book models and the methods by which they are reduced, and designs the placement of a model in the actor graph.
 
@@ -297,19 +285,17 @@ The chapter reviews the published inference times of order-book models and the m
 
 Sources: Zenodo 24782532 §16 (all subsections, Tables 58–60); arXiv:2609.32848 (publisher period, queueing tail); arXiv:2609.18019 §9 (latency curve); `sources/inference-hardware-literature.md`; Substack "Why LLMs Can't Trade" and "LLM-Assisted Trading Strategy Search (LATSS)" (author's copies to locate).
 
-### Chapter 27. The model specification: latency budgets and placement [Reviewed]
+## Chapter 27. The model specification: latency budgets and placement [Reviewed]
 
-The decision procedure, as arithmetic. Signal half-life against inference latency: the fraction of value remaining at the decision. The period against service time: whether the model may sit on the path at all (Chapter 12's rules applied to a model). The specification card from Chapter 26 filled in for each family of Part II: imbalance and micro-price (nanoseconds, on the path), queue models (microseconds, on the path), Hawkes intensities (incremental, on the path), tree models (microseconds on a card, tens on a CPU), small CNNs (tens of microseconds on a card), LSTMs (single-digit microseconds audited on FPGAs), DeepLOB-class and transformers (hundreds of microseconds to milliseconds; beside the path, distilled, or on hardware with unmeasured trading results). Hardware cannot extend a signal's lifetime: a faster evaluation recovers value only up to what the half-life allows. Which of the three types of traders can afford which row. What a reader measures on their own system before placing a model, with Chapter 13's method.
+The decision procedure, as arithmetic. Signal half-life against inference latency: the fraction of value remaining at the decision. The period against service time: whether the model may sit on the path at all (Chapter 12's rules applied to a model). The specification card from Chapter 26 filled in for each family of Chapters 4 to 8: imbalance and micro-price (nanoseconds, on the path), queue models (microseconds, on the path), Hawkes intensities (incremental, on the path), tree models (microseconds on a card, tens on a CPU), small CNNs (tens of microseconds on a card), LSTMs (single-digit microseconds audited on FPGAs), DeepLOB-class and transformers (hundreds of microseconds to milliseconds; beside the path, distilled, or on hardware with unmeasured trading results). Hardware cannot extend a signal's lifetime: a faster evaluation recovers value only up to what the half-life allows. Which of the three types of traders can afford which row. What a reader measures on their own system before placing a model, with Chapter 13's method.
 
 Sources: Zenodo 24782532 §13.4, §16.12–16.13, Tables 58–60; `substack/lob_survey_review.md`.
 
 ---
 
-## Part VIII. Generated code: constraints and verification
-
 The framing is structural, not tool-specific. Coding tools change every few months; the claim does not: generated code is safe in a low-latency system only when the architecture closes the paths a generator could take, and the checks that replace human reading of the code are mechanical. The actor model, typed messages, closure-checked designs, contracts compiled into handlers, and probes that attach to the framework are those constraints and checks. Current tools appear only in the prior-art and worked-example sections.
 
-### Chapter 28. Designing systems for generated code [Reviewed, Implemented]
+## Chapter 28. Designing systems for generated code [Reviewed, Implemented]
 
 The author's phrase "Don't vibe code. Vibe architect and design." stands as the chapter's epigraph.
 
@@ -319,7 +305,7 @@ The traditional lifecycle models and what they assumed about the people performi
 
 Sources: `substack/agentic_sdlc.md`; `substack/agentic_sdlc_outline.md`; `substack/agentic_sdlc_literature.md`; `~/update_kaspar/ARTICLE_ai_rust.md`; figures in `figures/sdlc/`.
 
-### Chapter 29. Design of an agent that measures and optimises a path [Designed]
+## Chapter 29. Design of an agent that measures and optimises a path [Designed]
 
 Chapter 28 is the methodology; this chapter applies it to one task. The path as the unit of work; four paths through the production system. The generic probe (Chapter 13's method made attachable to any path). The seven criteria, each a comparison between measured quantities. The ten things the framework lacks. The procedure: declare, inventory, probe, measure, compare, propose, trial, report. The proposal forms. Limitations. The chapter is a design; Appendix B records which of the ten framework changes the repository contains.
 
@@ -327,19 +313,17 @@ Sources: `substack/kaspar_design_audit_agent.md`; figures in `figures/design-aud
 
 ---
 
-## Part IX. Open problems
-
-### Chapter 30. Open problems [Reviewed]
+## Chapter 30. Open problems [Reviewed]
 
 A research and engineering agenda, not a summary. From the survey: execution-aware objectives in place of direction labels; queue position as a first-class state variable; no published comparison of replay simulators against live fills; machine learning models on near-critical, long-memory flow; a structural hybrid evaluated on price direction; marked against unmarked Hawkes out of sample. From inference: no measured FPGA implementation of an order-book transformer; no published trading result for any accelerated deep model; whether distillation preserves the little a transformer adds. From market making: no published market maker evaluated on a queue-position replay of a full year; the evaluation protocol of Chapter 19. From the system: the `QCoord`/`PCoord` correction; the risk layer of Chapter 17; the Ethernet MAC and PCIe DMA of the card; certification of the generated venues; the design role that does not yet exist; the skill as a maintained process document; independence of review. Market impact and the single-instrument corpus in the execution study.
 
-Sources: Zenodo 24782532 Part IV, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609.32848 §14; Zenodo 24573048 status; `substack/agentic_sdlc.md` §11; `arch_substack/draft_v2.md` §4, §12.
+Sources: Zenodo 24782532 Chapters 14 to 17, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609.32848 §14; Zenodo 24573048 status; `substack/agentic_sdlc.md` §11; `arch_substack/draft_v2.md` §4, §12.
 
 ---
 
 ## Appendices
 
-- **A. The repository.** The clone, the build, the test suite, the schema step, the simulator quickstart, the configurations with which the systems of Part VI are run, and the release on which the commands were run. From `README.md`, `actors/cpp/BUILD.md`, `mk_kaspr/*`.
+- **A. The repository.** The clone, the build, the test suite, the schema step, the simulator quickstart, the configurations with which the systems of Chapters 21 to 24 are run, and the release on which the commands were run. From `README.md`, `actors/cpp/BUILD.md`, `mk_kaspr/*`.
 - **B. What the repository implements.** One table: for each component the book treats, whether the repository contains it, and for each design the book gives, that the repository does not. The certification state of the venue handlers and the state of the FPGA data path belong here. This is the only place in the book where implementation status is stated, and the only page revised when the repository changes.
 - **C. The actor inventory.** From `ACTORS_INVENTORY.md`, `interface/README.md`.
 - **D. The message catalogue.** From `actors/cpp/include/actors/msg/README.md` and the frame headers.
@@ -350,7 +334,7 @@ Sources: Zenodo 24782532 Part IV, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609
 
 ## Figures
 
-About ninety. Already drawn: eleven architecture figures (`figures/arch/`), seven SDLC figures, seven design-audit figures, six connectivity figures plus four tables, the Binance and FPGA article images, the FPGA paper's figures, the measurement study's 36 figures and 31 tables (select about ten), the execution paper's six figures, the survey's figures, model cards and hardware tables (select about twenty for Parts II and VII). To draw: the three-types of traders map (Ch. 1); the recurring worked example in its first form (Ch. 2) and its redrawings; the publisher-period timeline (Ch. 3); the single-thread-versus-tandem schematic and the numerical-example table (Ch. 12); the probe record and the two tables (Ch. 13); the full-repository map (Ch. 14); the fill-inference worked example and the known/inferred/not-modelled diagram (Ch. 15); the A/B/recovery path (Ch. 16); the order state machine and the `RiskGate` design (Ch. 17); the market-maker design (Ch. 19); the inference-latency ladder against the period and the half-life curve, and the three placements of a `ModelActor` (Ch. 26); the specification card as a filled table (Ch. 27).
+About ninety. Already drawn: eleven architecture figures (`figures/arch/`), seven SDLC figures, seven design-audit figures, six connectivity figures plus four tables, the Binance and FPGA article images, the FPGA paper's figures, the measurement study's 36 figures and 31 tables (select about ten), the execution paper's six figures, the survey's figures, model cards and hardware tables (select about twenty for Chapters 4 to 27). To draw: the three-types of traders map (Ch. 1); the recurring worked example in its first form (Ch. 2) and its redrawings; the publisher-period timeline (Ch. 3); the single-thread-versus-tandem schematic and the numerical-example table (Ch. 12); the probe record and the two tables (Ch. 13); the full-repository map (Ch. 14); the fill-inference worked example and the known/inferred/not-modelled diagram (Ch. 15); the A/B/recovery path (Ch. 16); the order state machine and the `RiskGate` design (Ch. 17); the market-maker design (Ch. 19); the inference-latency ladder against the period and the half-life curve, and the three placements of a `ModelActor` (Ch. 26); the specification card as a filled table (Ch. 27).
 
 ## Next steps, in order
 
@@ -362,27 +346,29 @@ About ninety. Already drawn: eleven architecture figures (`figures/arch/`), seve
 
 ## Production notes
 
-- **Reference release, tagged.** `book-1.0` is an annotated tag on `main` at commit `ea7355fb` (the 2026-11-30 merge of PR #229), pushed to origin on 2026-12-04. Every code reference, path, number and command in the book is to that tag. No book branch: fixes the text needs go to `main` by pull request like any other change, and when enough have landed the book re-tags (`book-1.1`, and so on) and every reference is re-checked against the new tag. Example configurations and the runnable experiments of Part VI live under a `book/` directory on `main`, added by PR. The current tag is recorded in Appendix A and in `sources/kaspar-hft-docs/COMMIT.txt`.
-- **Word budget per part**, binding on the drafting:
+- **Reference release, tagged.** `book-1.0` is an annotated tag on `main` at commit `ea7355fb` (the 2026-11-30 merge of PR #229), pushed to origin on 2026-12-04. Every code reference, path, number and command in the book is to that tag. No book branch: fixes the text needs go to `main` by pull request like any other change, and when enough have landed the book re-tags (`book-1.1`, and so on) and every reference is re-checked against the new tag. Example configurations and the runnable experiments of Chapters 21 to 24 live under a `book/` directory on `main`, added by PR. The current tag is recorded in Appendix A and in `sources/kaspar-hft-docs/COMMIT.txt`.
+- **Word budget**, binding on the drafting, by group of chapters:
 
-  | Part | Words |
-  |---|---|
-  | I. The problem | 13,000 |
-  | II. Order-book models | 26,000 |
-  | III. Actor model and measurement | 28,000 |
-  | IV. The system | 24,000 |
-  | V. Execution and market making | 21,000 |
-  | VI. Assembly and case studies | 20,000 |
-  | VII. Hardware acceleration | 24,000 |
-  | VIII. Constraints and verification | 12,000 |
-  | IX. Closing | 3,000 |
-  | Appendices | 10,000 |
-  | Total | 181,000 ceiling; 165,000 target |
+  | Chapters | Subject | Words |
+  |---|---|---|
+  | 1–3 | introduction, the evaluation criterion, the feed | 13,000 |
+  | 4–8 | order-book models | 26,000 |
+  | 9–13 | the actor model and the measurement of latency | 28,000 |
+  | 14–17 | the market-data and order paths | 24,000 |
+  | 18–20 | execution and market making | 21,000 |
+  | 21–24 | the assembled systems | 20,000 |
+  | 25–27 | hardware acceleration | 24,000 |
+  | 28–29 | generated code | 12,000 |
+  | 30 | open problems | 3,000 |
+  | A–G | appendices | 10,000 |
+  | | ceiling | 181,000 |
+  | | target | 165,000 |
 
-  Chapters 12, 15, 18, 21 and 26 get the most room. Chapter 30 the least. Part II may not exceed its budget to make room for more survey material.
+  Chapters 12, 15, 18, 21 and 26 take the most room within their groups; Chapter 30 the least. The group of Chapters 4 to 8 may not exceed its budget to admit more of the survey.
 - **Status tags.** Every chapter file carries its tag from the legend, for the writer and the reviewer; the tags are not printed. The copy-edit checks that no number appears in a section tagged [Designed], and that no sentence of the body states whether something is implemented, built, shipped or certified, which Appendix B alone does.
 - **Voice.** The sources are papers, Substack essays and README guides. One editorial pass after the draft, chapter by chapter, for a single voice: declarative, no second person outside the case studies, no rhetorical questions, no marketing. The Substack essays (Chapters 11, 23, 25) need the most work; the papers (Chapters 3, 10, 12, 18) the least.
 - **Terminology and ownership.** Every term is defined at first appearance in the book. `TERMS.md` holds the ledger: term, chapter of first use, owning chapter for each repeated fact, one-line definition, glossary entry. Each fact is stated in full once, in its owning chapter, and referred to by chapter number elsewhere.
 - **Measured numbers.** Every number cites the paper, section and table or the repository file it comes from, and the conditions (host, batch size, data) where they bear on the comparison. The `[VERIFY]` items in `arch_substack/draft_v2.md` carry over.
 - **Author name, decided.** Cover and title page: **Vincent Maciejewski (Mayeski)**. The parenthesis is the pronunciation for English-speaking readers, and the front matter carries one line: "Maciejewski is pronounced *mah-cheh-YEF-skee*; the author writes as Vincent Mayeski on Substack and in the repository licence." The bibliography uses Maciejewski, matching arXiv and Zenodo; the bio states both forms.
 - Out of scope, from the local folders: the equity-valuation article, the gold/bitcoin sentiment note, and the Poland piece.
+Revision 4, 2026-12-04: the nine parts are dropped; the book is thirty chapters, and every reference to a part is now a range of chapters. The word budget is stated by group of chapters.

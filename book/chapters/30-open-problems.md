@@ -8,7 +8,7 @@ A research and engineering agenda, not a summary. From the survey: execution-awa
 
 ## Sources
 
-Sources: Zenodo 24782532 Part IV, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609.32848 §14; Zenodo 24573048 status; `substack/agentic_sdlc.md` §11; `arch_substack/draft_v2.md` §4, §12.
+Sources: Zenodo 24782532 Chapters 14 to 17, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609.32848 §14; Zenodo 24573048 status; `substack/agentic_sdlc.md` §11; `arch_substack/draft_v2.md` §4, §12.
 
 ## Sections
 

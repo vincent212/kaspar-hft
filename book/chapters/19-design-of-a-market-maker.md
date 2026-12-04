@@ -14,7 +14,7 @@ The chapter reviews the literature of market making and then designs a market ma
 
 **The reinforcement-learning literature.** Spooner et al. (2018); the 22-paper survey; Hawkes-driven environments; multi-level and non-stationary RL market makers; the deep Hawkes market maker. What every one of them assumed about fills.
 
-**The inputs a market maker takes from Part II.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
+**The inputs a market maker takes from Chapters 4 to 8.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
 
 **Differences between a market maker and Shadow-PPOV.** Both quote passively; they solve different problems. Shadow follows displayed liquidity and inherits price, venue and lifecycle from a followed order; it has no view of its own and no two-sided inventory to manage. A market maker chooses its own quote prices from a reservation price and a skew, manages two-sided inventory, and must reprice when the book moves rather than when a followed order leaves. This is why `QuoteLight` is a second class and not a parameter of `light22`.
 

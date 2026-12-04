@@ -8,7 +8,7 @@ The chain: book state, representation, prediction, decision, queue, execution, o
 
 ## Sources
 
-Sources: Zenodo 24782532 (§1–3, §13.1, Part IV); `substack/lob_survey_review.md`.
+Sources: Zenodo 24782532 (§1–3, §13.1, Chapters 14 to 17); `substack/lob_survey_review.md`.
 
 ## Sections
 

@@ -8,7 +8,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 
 1. `python3 tools/lint.py chapters/NN-*.md` reports no failures. Warnings are read, not ignored: each universal must be enumerated in the ledger, each figurative carrier judged.
 2. `sh tools/paths.sh chapters/NN-*.md` reports nothing missing.
-3. `python3 tools/budget.py` shows the chapter within its share of the part's budget.
+3. `python3 tools/budget.py` shows the chapter within its share of its group's budget.
 4. The sentence ledger `chapters/NN-*.ledger.md` exists, has one row per sentence of the chapter, and no row is empty in the source column or the terms column (rule 1e).
 5. No ledger row names `STYLE.md`, `DRAFTING_PLAN.md`, `TERMS.md` or `NUMBERS.csv` as its source (rule 1g).
 6. The chapter file's status tag is in its title, and any section of different status repeats it. The tag is a device of the chapter file and is not printed; a chapter that describes something the repository does not contain says so in a sentence of its first paragraph (rules 1c.1, 1c.2).

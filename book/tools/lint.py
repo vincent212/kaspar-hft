@@ -40,7 +40,7 @@ def strip_code(text):
 def numbers_in_ledger():
     rows = list(csv.DictReader(open(ROOT/"NUMBERS.csv")))
     return {r["value"] for r in rows}
-PARTS = {1:(1,3,13000),2:(4,8,26000),3:(9,13,28000),4:(14,17,24000),5:(18,20,21000),6:(21,24,20000),7:(25,27,24000),8:(28,29,12000),9:(30,30,3000)}
+GROUPS = [(1,3,13000),(4,8,26000),(9,13,28000),(14,17,24000),(18,20,21000),(21,24,20000),(25,27,24000),(28,29,12000),(30,30,3000)]
 def terms():
     """(term, first-use chapter) rows from TERMS.md; rows without a numeric chapter are skipped."""
     out = []
@@ -51,7 +51,7 @@ def terms():
             out.append((term, int(cells[1])))
     return out
 def budget_share(n):
-    for a, b, budget in PARTS.values():
+    for a, b, budget in GROUPS:
         if a <= n <= b: return budget / (b - a + 1)
     return None
 def main(paths):
@@ -125,7 +125,7 @@ def main(paths):
                     print(f"{p.name}: term '{term}' used before its defining chapter {first}"); failures += 1
             share = budget_share(n); wc = len(re.sub(r"```.*?```", "", prose, flags=re.S).split())
             if share and wc > 1.25 * share:
-                print(f"{p.name}: {wc} words exceeds 125% of the chapter's share ({share:.0f}) of the part budget"); failures += 1
+                print(f"{p.name}: {wc} words exceeds 125% of the chapter's share ({share:.0f}) of its group's budget"); failures += 1
         ledger_path = p.with_suffix(".ledger.md")
         if ledger_path.exists():
             for j, row in enumerate(ledger_path.read_text().split("\n"), 1):
