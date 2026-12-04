@@ -51,6 +51,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 28. Every number has a row in `NUMBERS.csv` with unit, source, locator and conditions, and the text agrees with the row (rule 4).
 29. No number appears in a section tagged [Designed] (rule 6).
 30. A limitation is stated where its result is stated, in the source's own terms (rule 6).
+30a. Provenance appears once, beside the claim it qualifies; no status tag is repeated in prose, and no summary or front matter carries an evidence qualifier (rule 1c.1).
 31. A [Reviewed] claim carries its grade: established result, empirical synthesis, methodological recommendation, open hypothesis (rule 6).
 32. An [Implemented] claim names a path that exists at the book tag, and a quoted command's output is quoted, not described (rules 8, 1h).
 

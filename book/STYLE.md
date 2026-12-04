@@ -138,6 +138,12 @@ The same claim in the register that is excluded and in the register that is requ
 
 > Under price–time priority a resting order executes only once the volume ahead of it at its price has been removed by executions or cancellations, so that its fill probability over a horizon is a function of its residual queue position rather than of the displayed size at its level, and two orders at one price carrying the same forecast can differ in that probability by an order of magnitude.
 
+## 1c.1 Provenance is stated once, with the claim it qualifies
+
+Provenance, which is the corpus, the instrument, the period, the host and the conditions of a measurement, appears once, beside the number or claim it qualifies, in the chapter that states it. A status tag declares a section's evidence and is not repeated in prose. No summary, no contents paragraph and no front matter carries an evidence qualifier: not "measured over a year of NQ packet captures", not "as a design", not "and not built", not "placed and routed". A reader meets the status of a chapter's content in its tag and the conditions of a number where the number is.
+
+The case: one paragraph of the preface carried five such qualifiers, and its Part I sentence read "the arrival process of the CME market-data feed, measured over a year of NQ packet captures", in which an arrival process is measured "over" packet captures rather than estimated from them, and duration, instrument and medium are compressed into one prepositional phrase. The four status tags were written so that the prose need not do this; writing both produces the register of a compliance document. The corpus belongs to Chapter 3, the execution evaluation to Chapter 18, the unbuilt hardware of the card to Chapter 25.
+
 ## 1d. No process residue
 
 Facts about how the book or the repository was produced are not content about the subject and do not appear in the body of the text. Excluded: the kind of git object a tag is ("annotated"), branch and pull-request mechanics, commit hashes, how or when the author made a decision, the state of the draft ("in this draft", "pending extraction", "to be replaced"), the existence of ledgers, tools or reviews, and any sentence whose subject is the writing rather than the system. The reference release is identified once, by its tag name and commit, in the preface's reference-release section and in Appendix A, and nowhere else; the stylised status of the worked example is stated once, in Chapter 2 where the example is first given, in one sentence. Drafting notes that must travel with the text are HTML comments, not prose.
@@ -252,6 +258,7 @@ A reused sentence is not exempt from rule 3: its nouns are classified at the pos
 - banned relation verbs from rule 1e (fix, drive, shape, inform, underpin, ground, anchor, capture, enable, allow, ensure, support, reflect, speak to, address, leverage) used as verbs, reported as failures; universals (each, every, all, no, always, never) reported as warnings for the enumeration check
 - "C++" followed by a standard number (rule 10), reported as a failure outside Appendix A
 - process residue from rule 1d (annotated tag, in this draft, pending, pull request, branch, commit hash, pushed, ledger, lint), reported as failures outside the preface's reference-release section and Appendix A
+- evidence qualifiers in a summary or in front matter from rule 1c.1 (measured over, as a design, and not built, placed and routed, in replay), reported as failures outside the chapter that states the claim
 - slop markers from rule 1b (the framing openers, abstract noun stack, hedge-and-reassure and evaluative glue lists), reported as failures; the three tests of rule 1b are applied by the writer and the reviewer, not the lint
 - figurative carriers from rule 1a (worth only, is worth what, survives, chain, link, earns its place, buys you, pays for itself, the race to, wins, the whole point, under the hood, market personification), printed as warnings for a human check and not counted as failures; a quantitative "is worth" followed by a defined quantity is not a carrier
 - question marks outside quoted material
