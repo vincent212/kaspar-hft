@@ -35,11 +35,11 @@ carries the plan of its content and the source it is drawn from.\par}
 \noindent\textit{Source: the repository, \texttt{github.com/vincent212/kaspar-hft}, and its seventy-five documents, with the abstracts of the six publications for the closing section.}
 
 \bigskip
-\noindent The scope of the book, the repository it is the companion to, and the reader it assumes. The outline of the book: what each of the seven chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the subject of this chapter, which is the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
+\noindent The scope of the book, the repository it is the companion to, and the reader it assumes. The outline of the book: what each of the eight chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the subject of this chapter, which is the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
 
 \medskip
 
-\noindent The outline of the book closes the chapter: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on; Chapter 5, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 6, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 7, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 8, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case.
+\noindent The outline of the book closes the chapter: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on; Chapter 5, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 6, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 7, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 8, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case; and Chapter 9, the search for a trading strategy with a language model used as the operator that proposes structure, which is the one position for such a model that the measurements of Chapter 7 admit.
 
 \bigskip\noindent\textit{16,000 words, of which 2,000 are the scope, the reader and the outline. Sources within the repository: \texttt{README.md}, \texttt{FILE\_STRUCTURE.md}, \texttt{ACTORS\_INVENTORY.md}, \texttt{STRATEGY\_SIMULATOR\_GUIDE.md}, \texttt{actors/README.md} and \texttt{actors/cpp/BUILD.md}, \texttt{frame\_kaspr/src/OB\_SIMULATION.md}, \texttt{light/README.md} and \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{sim/README.md}, \texttt{sim/BINANCE.md}, \texttt{sim/CRYPTO.md}, \texttt{ilink/README.md}, \texttt{ttom/README.md}, \texttt{positionman/README.md}, \texttt{db/README.md}, \texttt{mq0/MQ0\_CLIENT\_GUIDE.md}, \texttt{mtd/README.md}, \texttt{mdp3/README.md}, \texttt{genschema/README.md}, \texttt{unit\_test/README.md}, `kaspr/perf/}
 
@@ -99,6 +99,14 @@ carries the plan of its content and the source it is drawn from.\par}
 
 \bigskip\noindent\textit{14,000 words.}
 
+\chapter{Strategy search with a language model}
+\noindent\textit{Source: the LATSS paper, 11 pages, with its Substack article.}
+
+\bigskip
+\noindent Why a language model asked for a trading strategy returns a fluent answer that fails under backtest, which the paper attributes to structure rather than to scale: the model has no access to ground truth while it reasons, cannot run a backtest, and cannot separate a durable effect from a pattern that fits the history by chance. The method, which does not ask the model what to trade but uses it as the mutation operator in an evolutionary search over programs. The representation: structure as code over a fixed vocabulary of causal indicators, declared separately from the parameters and their ranges. The vocabulary. The fitting of the parameters. The population and the feedback the model receives. The design of the evaluation, and the adjustment for the breadth of the search, since the best of many trials looks better than it is. The rationale for each choice. Two cases: one in which the holdout detected overfitting, and one in which an in-sample edge did not persist. What the cases establish. The limitations the paper states.
+
+\bigskip\noindent\textit{9,000 words. The method is off the trading path entirely, which is the one position for a language model that the measurements of Chapter 7 admit.}
+
 \appendix
 \chapter{Building and running the system.}
 \noindent The clone, the build, the tests, and the configurations used in Chapters 1 and 8.
@@ -124,7 +132,8 @@ carries the plan of its content and the source it is drawn from.\par}
 6. Packets, transactions and queues & 18,000 \\
 7. Order-book models, simulators and hardware & 17,000 \\
 8. Architecture and agentic software engineering & 14,000 \\
+9. Strategy search with a language model & 9,000 \\
 Appendices & 10,000 \\
-Total & 132,000 \\
+Total & 141,000 \\
 \bottomrule\end{tabular}
 \end{document}
