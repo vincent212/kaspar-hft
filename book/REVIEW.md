@@ -64,6 +64,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 
 32a. The chapter title, every section heading and every figure and table caption is a noun phrase stating what the thing contains, and is informative read alone in a table of contents (rule 7.1).
 32b. No question, imperative, slogan, suspense, colon-and-reveal with an empty first part, journalistic appositive, positional label (Assembly I, Case study) or metaphor in a title or heading (rules 7.1, 1a).
+32c. No title counts its items or refers to one of them by position; each is named (rule 7.1).
 
 ## 5. Register
 
