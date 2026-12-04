@@ -34,7 +34,7 @@ Every chapter file carries one of four tags in its title, for the writer and the
 
 A chapter can carry two tags when its sections differ; the tag is then repeated per section.
 
-## Preface: how to read this book
+## Preface
 
 A short preface, before Chapter 1, with four reading paths keyed to the three types of traders of Chapter 1 and the two kinds of reader. Each path lists the chapters in order and names the chapters it skips and why. The preface also carries the status legend, the two conventions (every number cites its source and section; every term is defined at first appearance), and the recurring worked example's first statement.
 
@@ -53,7 +53,7 @@ Preface, nine parts, thirty chapters, seven appendices. Target length 160,000 to
 
 ---
 
-## Part I. The problem
+## Part I. Traders, models and feeds
 
 ### Chapter 1. Types of traders and their requirements [Reviewed]
 
@@ -69,13 +69,13 @@ The chapter closes with a map, drawn as a full-page figure rather than a list: w
 
 Sources: `sources/industry-and-market-making-literature.md`; Zenodo 24782532 §1.3, §13.1.
 
-### Chapter 2. From order-book model to live order [Reviewed]
+### Chapter 2. Evaluation of an order-book model [Reviewed]
 
 The chain: book state, representation, prediction, decision, queue, execution, out-of-sample P&L, with latency acting between prediction and execution. The three problems (prediction, simulation, execution) and the three principles the book applies: the market is observed, not generated; complexity must earn its place by out-of-sample economic value; representations are compared before architectures. Signal value against execution value: the expected profit of a passive order is the probability of a fill times the expected profit given the fill, and a forecast is most confident exactly when a fill is most likely to be adverse. **The worked example, first statement**: one ES book state, an imbalance, a prediction, a resting buy, its queue position, the next event, the fill, the P&L. Why fill probability at a queue position is the question a trader asks. The reader's checklist for comparing two order-book studies. Position relative to the prior surveys.
 
 Sources: Zenodo 24782532 (§1–3, §13.1, Part IV); `substack/lob_survey_review.md`.
 
-### Chapter 3. The market as it arrives: packets, transactions and queues [Measured]
+### Chapter 3. Packets, transactions and queues in a CME market-data feed [Measured]
 
 How a CME feed reaches a receiver. The two exchange timestamps and what each measures. Matching-engine bursts at sub-microsecond spacing; the publisher that emits at most one packet per period, about 7.5 µs on NQ; a burst arriving as a train of one-message packets one period apart. The Hawkes-clustered arrival process, its branching ratio, and why the mean gap says nothing about the load under which a tail forms. The burst-limit throughput theorem and the exact reduction of a tandem to one server, stated informally here and proved in Chapter 12. Cross-validation of the corpus against a live production receiver. **Stated as a property of this feed and this corpus**: the publisher period is a measured property of CME's MDP3 publisher on NQ in the year studied, not a law of matching engines; the chapter says what would have to be re-measured on another venue, and Chapter 16 says how. The worked example's packets.
 
@@ -83,7 +83,7 @@ Sources: arXiv:2609.32848 (§1, Part II §3–5, §7, Appendices A–B); `~/rule
 
 ---
 
-## Part II. What the order book tells you: order-book models
+## Part II. Order-book models
 
 The survey is the source; the book is not the survey. Each chapter takes the models under the survey's questions (what the model reads, what it predicts, how it is fitted, what the evidence shows, what a trader does with it) but is organised around the **Where it is used** material: the chapter opens with the decision the model informs, reviews the model to the depth that decision needs, and closes by placing the model in execution (Chapter 18), market making (Chapter 19) and simulation (Chapters 15, 22, 23). Model cards from the survey appear as sidebars. Part II is budgeted at 26,000 words and the budget is binding.
 
@@ -111,7 +111,7 @@ The decision: how much of the next second's flow is the market's reaction to its
 
 Sources: Zenodo 24782532 §7; arXiv:2609.32848 §3; literature file.
 
-### Chapter 7. Machine learning models of the book: deep networks and hybrids [Reviewed]
+### Chapter 7. Deep networks and structural hybrids [Reviewed]
 
 The decision: whether a learned representation of the book predicts direction better than the signal models, and at what cost in latency (deferred to Chapter 26). Meta-models: learning on top of the classical models; inputs matter more than learners; simple averages are hard to beat. Structural hybrids: the deep queue-reactive model; the state-dependent parallel neural Hawkes process. Deep learning for the book: the three input formats; the measured effect of the input choice (Lucchese, Pakkanen and Veraart 2024); DeepLOB and its family; Transformers did not beat them in independent comparisons; scores fall on new data; label construction, horizon and split decide reported accuracy; tokenisation, state-space models, LOBERT. The synthesis: discriminative deep models are learned analogues of the signal models, working on the same information as imbalance.
 
@@ -129,9 +129,9 @@ Sources: Zenodo 24782532 §7.6, §9, §11–12, Table 50; literature file.
 
 ---
 
-## Part III. The actor model for high-frequency trading
+## Part III. The actor model and the measurement of latency
 
-### Chapter 9. Actors, and why the conventional wisdom says no [Implemented]
+### Chapter 9. The actor model and the requirements of a trading system [Implemented]
 
 Hewitt's model of 1973; the implementations (Erlang, Akka, CAF, Orleans) and what each binds into the receiver's type; the requirements of an HFT data path and where a mailbox-per-hop runtime fails them. The Kaspar framework: `Actor`, `Manager`, `Group`, `Timer`, the console pair, the registry, the system messages. One handler per message type; dispatch by integer id. The minimal actor.
 
@@ -143,7 +143,7 @@ The primitive: the sender's thread takes the receiver's lock, runs the handler i
 
 Sources: Zenodo 24572807; arXiv:2609.21173 (§7.1–7.4); `actors/cpp/CLAUDE_AGENT_GUIDE.md`; `actors/rust/README.md`.
 
-### Chapter 11. The asynchronous path: groups, mailboxes, batching, pools [Implemented, Measured]
+### Chapter 11. Asynchronous delivery: groups, mailboxes, batching and memory pools [Implemented, Measured]
 
 Actor groups: N actors, one thread, one mailbox; a round trip at about 90 ns against about 3.4 µs across threads. The mailbox: graceful degradation as the design goal; ring buffer with deque overflow; the ordering predicate; the `last` flag as batching under normal load and recovery under stress; the staleness responsibility split between queue, book and strategy. The mailbox family and the selection criteria; why Kaspar blocks by default; cache pollution and CAS storms; medians against tails. The memory pool: compile-time size deletes size classes, free-list search, splitting, coalescing and fragmentation; three tiers; cache-line alignment; LIFO; the `hasAllocated` asymmetry. Drain-side batching (1.63×) and the pool (2.46× combined; 13.6 M msg/s). The microbenchmark tables on the EPYC 9374F. The C++ and Rust ports and the bridge.
 
@@ -155,7 +155,7 @@ A centrepiece chapter. The statement: actor-to-thread mapping and per-boundary d
 
 Sources: arXiv:2609.32848 (Part I §2, Part II §4, §6, Part III §9–12, §13); `arch_substack/draft_v2.md` §3; arXiv:2609.21173 §10–11; `~/rules/design-principles-for-hft-systems.md`; `kaspr/perf/*`.
 
-### Chapter 13. Measuring a hot path [Implemented, Measured]
+### Chapter 13. Measurement of a path through the system [Implemented, Measured]
 
 The methodology the rest of the book relies on, stated once so a reader can apply it to their own system. The quantities: arrival process at the source and its first percentile as the period; service time per stage by number of events per arrival; hop cost of a boundary measured on empty mailboxes; queueing wait regressed on depth as a second estimate of service; cost per event within an arrival; end-to-end median, p99, p99.9 and maximum; decomposition of the tail into service, hop and wait. What to exclude: warm-up, recovery windows. Clocks: the cycle counter, the exchange timestamps, and what each pair can and cannot measure. The probe: timestamps in framework code, not in handlers; a trace identifier that follows causation; compiled out in production; its own cost measured and reported. The present single-path probe in `kaspr/perf` and what it produced (per-message and queue-length results). Operating-system effects: context switches, interrupts, NUMA placement, cache behaviour, allocation, and how each shows up in the tail. Spinning and pinning: measured with and without on the same tape. Reporting: the two tables, and why a median without a tail is not a result.
 
@@ -163,7 +163,7 @@ Sources: `substack/kaspar_design_audit_agent.md` §3–4; arXiv:2609.32848 §3, 
 
 ---
 
-## Part IV. The system
+## Part IV. The market-data and order paths
 
 ### Chapter 14. The architecture of Kaspar-HFT [Implemented]
 
@@ -199,11 +199,11 @@ This part is where the models of Part II meet the system of Part IV. Chapter 18 
 
 ### Chapter 18. Model-free passive execution: Shadow-PPOV [Implemented, Measured]
 
-Prior art: scheduled slicing, POV and its control loop, smart order routing, liquidity seeking, quote matching; optimal-execution theory; queue position and adverse selection; the patents. The method: on a qualifying third-party add, place at the same price and venue and bind by exchange identifier; rest just behind in FIFO; cancel on the followed order's delete; hold through a grace window of B end-of-burst events on a trade. Placement rate as a fixed probability or every N-th add over observed flow. Realisation as eight `light22` actors per instrument with the guards. **The evaluation, made independently reproducible**: parent-order and participation constraints; construction of the passive and aggressive arms in the same actor class; the three latency dials; fill inference (Chapter 15); the slippage definitions (relative to mid, relative to immediate execution, mark-outs); treatment of incomplete windows; clustering of intervals by session; sensitivity to placement probability; the stale-information control. The results: 246 ES sessions of 2025, 9,592 windows, passive and aggressive matched to the fourth decimal at zero latency (+0.0955 vs +0.0952 ticks), passive degrading at 0.011 ticks/ms against 0.042 for aggressive, the 30-second control (3.9× slippage, participation to a third). What the evaluation establishes and what it does not: no market impact, one instrument, one year. **The general lesson**: a sophisticated predictive model is not necessarily a better execution algorithm than a simple rule that obtains good queue position; Shadow computes nothing, so it is the floor, and a placement model from Part II enters as one more actor that gates or skews the lights and must beat the floor out of sample. The worked example's add, shadowed.
+Prior art: scheduled slicing, POV and its control loop, smart order routing, liquidity seeking, quote matching; optimal-execution theory; queue position and adverse selection; the patents. The method: on a qualifying third-party add, place at the same price and venue and bind by exchange identifier; rest just behind in FIFO; cancel on the followed order's delete; hold through a grace window of B end-of-burst events on a trade. Placement rate as a fixed probability or every N-th add over observed flow. Realisation as eight `light22` actors per instrument with the guards. **The evaluation, made independently reproducible**: parent-order and participation constraints; construction of the passive and aggressive arms in the same actor class; the three latency dials; fill inference (Chapter 15); the slippage definitions (relative to mid, relative to immediate execution, mark-outs); treatment of incomplete windows; clustering of intervals by session; sensitivity to placement probability; the stale-information control. The results: 246 ES sessions of 2025, 9,592 windows, passive and aggressive matched to the fourth decimal at zero latency (+0.0955 vs +0.0952 ticks), passive degrading at 0.011 ticks/ms against 0.042 for aggressive, the 30-second control (3.9× slippage, participation to a third). What the evaluation establishes and what it does not: no market impact, one instrument, one year. **Queue position against prediction**: a sophisticated predictive model is not necessarily a better execution algorithm than a simple rule that obtains good queue position; Shadow computes nothing, so it is the floor, and a placement model from Part II enters as one more actor that gates or skews the lights and must beat the floor out of sample. The worked example's add, shadowed.
 
 Sources: arXiv:2609.18019 (all); `light/SHADOW_ALGORITHM.md`; `arch_substack/draft_v2.md` §5; `~/Downloads/patents/shadow algo/`, `~/Downloads/follow order patent/`.
 
-### Chapter 19. Market making: from the models to a quoting actor [Reviewed, Designed]
+### Chapter 19. Design of a market maker on the actor library [Reviewed, Designed]
 
 The chapter reviews the literature of market making and then designs a market maker on the actors of Chapter 14: the actors, their state, the messages they handle, the contracts on each handler, and the evaluation the design specifies. Appendix B records which of the components named here the repository contains.
 
@@ -215,13 +215,13 @@ The chapter reviews the literature of market making and then designs a market ma
 
 **The learned line.** Spooner et al. (2018); the 22-paper survey; Hawkes-driven environments; multi-level and non-stationary RL market makers; the deep Hawkes market maker. What every one of them assumed about fills.
 
-**What a market maker reads from Part II.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
+**The inputs a market maker takes from Part II.** Skew from Chapter 4; fill probability and the value of queue position from Chapter 5; intensities and bursts from Chapter 6; the simulator-fitting warning from Chapter 8.
 
-**Market maker against Shadow.** Both quote passively; they solve different problems. Shadow follows displayed liquidity and inherits price, venue and lifecycle from a followed order; it has no view of its own and no two-sided inventory to manage. A market maker chooses its own quote prices from a reservation price and a skew, manages two-sided inventory, and must reprice when the book moves rather than when a followed order leaves. This is why `QuoteLight` is a second class and not a parameter of `light22`.
+**Differences between a market maker and Shadow-PPOV.** Both quote passively; they solve different problems. Shadow follows displayed liquidity and inherits price, venue and lifecycle from a followed order; it has no view of its own and no two-sided inventory to manage. A market maker chooses its own quote prices from a reservation price and a skew, manages two-sided inventory, and must reprice when the book moves rather than when a followed order leaves. This is why `QuoteLight` is a second class and not a parameter of `light22`.
 
-**The design.** Written as a Chapter 28 artifact, one entry per actor. `MarketMaker`, one per instrument: state is inventory, reservation price, skew and per-side distance; handles `EndOfBurst` (recompute reservation price and skew; move the two targets in `PCoord`; set the per-side distance), `Fill` (update inventory; hedge through `Order` to `SOM` when a band is breached), `Timeout` (decay the skew). `QuoteLight`: quotes at a chosen distance from the inside, same `Order`/`Cancel`/`Fill` contract to `SOM`, same completion and over-hedge guards. Every order passes the `RiskGate` of Chapter 17. Contracts in Meyer's form; closure check over the graph.
+**The design of a model actor.** Written as a Chapter 28 artifact, one entry per actor. `MarketMaker`, one per instrument: state is inventory, reservation price, skew and per-side distance; handles `EndOfBurst` (recompute reservation price and skew; move the two targets in `PCoord`; set the per-side distance), `Fill` (update inventory; hedge through `Order` to `SOM` when a band is breached), `Timeout` (decay the skew). `QuoteLight`: quotes at a chosen distance from the inside, same `Order`/`Cancel`/`Fill` contract to `SOM`, same completion and over-hedge guards. Every order passes the `RiskGate` of Chapter 17. Contracts in Meyer's form; closure check over the graph.
 
-**The evaluation protocol, unrun.** The same 246 ES sessions; P&L decomposed into spread earned and inventory lost (the Menkveld decomposition); against a fixed-spread quoter and against Shadow quoting both sides at zero skew; cancel latency as the exposure dial. The protocol is the deliverable.
+**The evaluation protocol.** The same 246 ES sessions; P&L decomposed into spread earned and inventory lost (the Menkveld decomposition); against a fixed-spread quoter and against Shadow quoting both sides at zero skew; cancel latency as the exposure dial. The protocol is the deliverable.
 
 Sources: `sources/industry-and-market-making-literature.md`; Zenodo 24782532 §6.1.4, §7.3.4, §9.5, §11, §13; arXiv:2609.18019 §8–9; `light/SHADOW_ALGORITHM.md`.
 
@@ -233,29 +233,29 @@ Sources: `arch_substack/draft_v2.md` §6–7; `STRATEGY_SIMULATOR_GUIDE.md`; `RE
 
 ---
 
-## Part VI. Assembly and case studies
+## Part VI. Assembled systems
 
 Every case-study chapter follows one template, so a reader can run it without reconstructing the author's environment: prerequisites; build at the reference release; configuration; execution; expected output, quoted; how to read the output; common failure modes.
 
-### Chapter 21. Assembly I: the live CME trader [Implemented, Measured]
+### Chapter 21. The live CME trader [Implemented, Measured]
 
 `kaspr::Kaspr`'s constructor in dependency order. The configuration block. The thread map read against Chapter 12: two asynchronous hops, everything between on the reader's thread. The tick-to-book study: 0.8–1.1 µs median socket-to-book on ES, NQ, ZN, with p99 and p99.9; the same path through a decoder thread at about 7 µs. iLink 3 and TT FIX sessions; what CME and TT certification covered. What the probe measured and what it could not see (the NIC, the kernel or Onload path, the wire).
 
 Sources: `arch_substack/draft_v2.md` §8; arXiv:2609.21173 §10; `README.md`; `kaspr/perf/*`; `tech_reports/articles/md_latency_article.md`; `ilink/README.md`; `ttom/README.md`.
 
-### Chapter 22. Case study: a week of ZN through the replay simulator [Implemented]
+### Chapter 22. Replay of a week of ZN in the simulator [Implemented]
 
 Template applied. Build, download a recording, extract the universe, run the week, read the slippage report. What a successful run prints. The deterministic sibling of the crypto simulator. How the Chapter 18 evaluation was run on this configuration. Parity check: the same day through replay twice. When it goes wrong.
 
 Sources: `sim/README.md`; `README.md`; `arch_substack/draft_v2.md` §9; `frame_kaspr/include/frame/mda/act/BFA_USAGE.md`.
 
-### Chapter 23. Case study: a live trading simulator for Binance in five minutes [Implemented]
+### Chapter 23. The live Binance simulator [Implemented]
 
 Template applied. The claim: most backtests fill a limit order when the market touches its price, ignoring the queue, and the queue is where adverse selection comes from. `BnSimKaspr`: one `Group`, the feed actor outside it, console actors for a Python client over ZMQ. Orders from Python. Chunks and the ladder. Sync and reconnects for Binance, Coinbase and Hyperliquid as instances of Chapter 16. Market time as the exchange's event time. What the slippage probe reports.
 
 Sources: `~/binance_sim_article/article_substack.md` (+ `images/`); `sim/BINANCE.md`; `sim/CRYPTO.md`; `arch_substack/draft_v2.md` §9.
 
-### Chapter 24. Case study: global connectivity, gateways generated from the specification [Implemented]
+### Chapter 24. Generated venue gateways [Implemented]
 
 The chapter distinguishes four states of a generated handler in every table, generated, tested on sample data, blind-verified against an existing implementation, and certified by the venue, because generation is not verification. Appendix B records the state of each handler.
 
@@ -269,21 +269,21 @@ Sources: `substack/kaspar_global_connectivity.md`; `arch_substack/draft_v2.md` �
 
 Hardware is where the second principle of Chapter 2 becomes arithmetic: model complexity raises inference latency, and inference latency lowers the value of the signal at execution. This part carries the actor model onto a card, then confronts the fact that the models the field is moving toward, transformers and their relatives, evaluate in milliseconds while the path they would sit on is measured in microseconds, and says what the options are and how to choose among them. Budgeted at 24,000 words.
 
-### Chapter 25. Actors on the card [Implemented, Measured]
+### Chapter 25. Actors on an FPGA [Implemented, Measured]
 
 The chapter gives the FPGA actor model, the PCIe transport and the MDP3 handler built on them, with the figures measured in RTL co-simulation, in synthesis and against CME's codec, and with the one figure that is an estimate marked as an estimate where it appears. Appendix B records the state of the data path.
 
-The deferral at the hardware boundary. The FPGA model: an actor written in C++ as on the CPU and compiled by high-level synthesis; a process as a free-running `hls::task`; `send` as a write into a single-writer single-reader FIFO; `fast_send` as an inline call the build confines to a group; no pointers, so a reference is a port number plus an id; a pipelined process accepting one message per clock; a round trip in 5 cycles (20 ns at 250 MHz) in RTL co-simulation. The PCIe transport design: 64-byte envelopes; rings where each side writes across the bus and reads only its own memory; sequence number written last; the receiving CPU actor polling from its own mailbox. The MDP3 handler as the answer to rule 5: FeedRx, Igmp, SbeDecoder, Filter, Batcher on the card, FpgaFeed on the CPU; in a clock-by-clock model, work after a packet's last byte never above 8 clocks over 30,044,560 packets. iLink 3 order entry on the card, as a plan. **What is measured**: placed and routed at 250 MHz under 1% of the XCUX35; decoder output matches CME's codec on 371 million lines; the same source runs in software against a soft card, in C simulation, synthesis and RTL co-simulation. **What is not**: the MAC and PCIe DMA are not built, so no wire-to-book latency has been measured; the figure of about 1.5 µs is an estimate and is labelled as one wherever it appears. What the card changes about recovery (Chapter 16): nothing in the rules, everything in where the sequence check runs.
+The deferral at the hardware boundary. The FPGA model: an actor written in C++ as on the CPU and compiled by high-level synthesis; a process as a free-running `hls::task`; `send` as a write into a single-writer single-reader FIFO; `fast_send` as an inline call the build confines to a group; no pointers, so a reference is a port number plus an id; a pipelined process accepting one message per clock; a round trip in 5 cycles (20 ns at 250 MHz) in RTL co-simulation. The PCIe transport design: 64-byte envelopes; rings where each side writes across the bus and reads only its own memory; sequence number written last; the receiving CPU actor polling from its own mailbox. The MDP3 handler as the answer to rule 5: FeedRx, Igmp, SbeDecoder, Filter, Batcher on the card, FpgaFeed on the CPU; in a clock-by-clock model, work after a packet's last byte never above 8 clocks over 30,044,560 packets. iLink 3 order entry on the card, as a plan. **Measured figures**: placed and routed at 250 MHz under 1% of the XCUX35; decoder output matches CME's codec on 371 million lines; the same source runs in software against a soft card, in C simulation, synthesis and RTL co-simulation. **The unmeasured figure**: the MAC and PCIe DMA are not built, so no wire-to-book latency has been measured; the figure of about 1.5 µs is an estimate and is labelled as one wherever it appears. What the card changes about recovery (Chapter 16): nothing in the rules, everything in where the sequence check runs.
 
 Sources: Zenodo 24573048; `mdp3_fpga/DESIGN.md`, `MDP3_PLAN.md`; `actors/fpga/*`; `docs/ILINK_FPGA_PLAN.md`; `~/fpga_actors_article/`, `~/fpga_cpu_article/`, `~/fpga-actors-articles/mdp3.md`; `arch_substack/draft_v2.md` §12.
 
-### Chapter 26. Inference on the hot path: transformers against the microsecond [Reviewed, Designed]
+### Chapter 26. Inference time and the placement of a model [Reviewed, Designed]
 
 The chapter reviews the published inference times of order-book models and the methods by which they are reduced, and designs the placement of a model in the actor graph.
 
-**The tension.** Order-book modelling is moving from the signal models of Chapters 4–6 to machine learning models (Chapters 7 and 8), and those models are moving to attention. Published inference times of order-book models run from about 25 µs to about 23 ms: DeepLOB 0.25 ms (as published) to 1.31 ms on an RTX 3090; TLOB 2.24 ms on the GPU and 22.8 ms on a CPU at batch one; MLPLOB 2.1 ms on a CPU. The CME publisher period is 7.5 µs and the socket-to-book median about 1 µs. A 1 ms model on the path of every message is more than a hundred publisher periods; in a train of 100 packets the last waits about 98 ms, and if service exceeds the mean gap the queue grows without bound. **The three costs of a slow model**: missed signals (with a 2 ms half-life, 97% of value remains after 100 µs, 18% after 5 ms); orders picked off while the model is still evaluating, which is adverse selection caused by the system's own latency, and the reading of the Shadow latency curve as evidence; message queues that grow. **Why attention and recurrence are slow per event**: sequential dependence in recurrent layers; attention's quadratic cost in the window; memory-bound execution at batch one; kernel-launch and PCIe overheads of 3–10 µs that exceed the compute. The audited numbers that bound what is possible: STAC-T0 at about 24–29 ns, STAC-T1 tick-to-trade at 115 ns to 0.61 µs with trivial logic, STAC-ML LSTMs at about 2–5 µs on FPGAs and 4.7 µs at p99 on a GH200 with a sliding window. Determinism as a risk-control property: a model that is profitable at its mean latency can lose at its p99.
+**Inference time against the publisher period.** Order-book modelling is moving from the signal models of Chapters 4–6 to machine learning models (Chapters 7 and 8), and those models are moving to attention. Published inference times of order-book models run from about 25 µs to about 23 ms: DeepLOB 0.25 ms (as published) to 1.31 ms on an RTX 3090; TLOB 2.24 ms on the GPU and 22.8 ms on a CPU at batch one; MLPLOB 2.1 ms on a CPU. The CME publisher period is 7.5 µs and the socket-to-book median about 1 µs. A 1 ms model on the path of every message is more than a hundred publisher periods; in a train of 100 packets the last waits about 98 ms, and if service exceeds the mean gap the queue grows without bound. **The three costs of a slow model**: missed signals (with a 2 ms half-life, 97% of value remains after 100 µs, 18% after 5 ms); orders picked off while the model is still evaluating, which is adverse selection caused by the system's own latency, and the reading of the Shadow latency curve as evidence; message queues that grow. **Why attention and recurrence are slow per event**: sequential dependence in recurrent layers; attention's quadratic cost in the window; memory-bound execution at batch one; kernel-launch and PCIe overheads of 3–10 µs that exceed the compute. The audited numbers that bound what is possible: STAC-T0 at about 24–29 ns, STAC-T1 tick-to-trade at 115 ns to 0.61 µs with trivial logic, STAC-ML LSTMs at about 2–5 µs on FPGAs and 4.7 µs at p99 on a GH200 with a sliding window. Determinism as a risk-control property: a model that is profitable at its mean latency can lose at its p99.
 
-**The options, each with what it costs and what it gives up.**
+**Six placements of a model, with the cost of each.**
 1. *Take the model off the path.* The model is an actor beside the hot path, reached by asynchronous `send`; it publishes a slowly varying state (a skew, a regime, a gate) that the strategy reads at its last value; staleness is tracked by the message timestamp and the mailbox's `last` flag (Chapter 11). The hot path never waits. This is where every model slower than the period belongs by default, and the chapter says what a model must look like for this to be enough (a horizon well above its latency).
 2. *Shrink the model.* Quantisation to 8-bit and below (INT8 1D-CNN on FI-2010 at 57 µs on a Kintex FPGA; ternary-weight transformers with linear attention; high-granularity quantisation reaching sub-microsecond on physics triggers); pruning (a speech LSTM compressed twentyfold with negligible loss); distillation of a transformer into a small MLP, CNN or tree model that fits the path. The evidence from Chapter 7 that inputs matter more than architecture and that transformers did not beat DeepLOB in independent comparisons is the argument that the distilled model loses little.
 3. *Compute incrementally.* Sliding-window reuse (the STAC Tacana suite) so that each event costs one step, not a window; state-space models (Mamba) as the recurrent form with constant per-event cost, and the FPGA state-space direction forecaster reported at 247 µs end to end; linear attention. The actor model's `EndOfBurst` cadence is the natural step.
@@ -291,7 +291,7 @@ The chapter reviews the published inference times of order-book models and the m
 5. *Cascade.* A cheap model on the path (imbalance, a tree) gates whether the expensive model's last output is used, or whether an order is sent at all; the expensive model runs beside the path.
 6. *Precompute.* Large language models and large transformers never on the path: offline, for features, regimes, strategy search and code (the author's position in the LATSS and "Why LLMs can't trade" posts); their output enters as parameters, not as per-event inference.
 
-**The design.** A `ModelActor` contract: in, `EndOfBurst` (or a batch of them); out, `Prediction` with a timestamp and a horizon; placement by configuration among the three positions the actor model offers (inline by `fast_send` when under the period; beside the path by `send` to its own thread or group; on the card as an FPGA actor), chosen by the measured service time against the measured period, exactly as Chapter 12 chooses a decoder's placement. The specification card for a model, which Chapter 27 turns into the decision procedure: predictive horizon, signal half-life, inference latency at batch one with its p99, feature-update latency, data freshness, jitter, resource cost, and incremental out-of-sample value over the model-free floor of Chapter 18. The worked example's event with a 2 ms model's answer arriving after the fill.
+**The design of a model actor.** A `ModelActor` contract: in, `EndOfBurst` (or a batch of them); out, `Prediction` with a timestamp and a horizon; placement by configuration among the three positions the actor model offers (inline by `fast_send` when under the period; beside the path by `send` to its own thread or group; on the card as an FPGA actor), chosen by the measured service time against the measured period, exactly as Chapter 12 chooses a decoder's placement. The specification card for a model, which Chapter 27 turns into the decision procedure: predictive horizon, signal half-life, inference latency at batch one with its p99, feature-update latency, data freshness, jitter, resource cost, and incremental out-of-sample value over the model-free floor of Chapter 18. The worked example's event with a 2 ms model's answer arriving after the fill.
 
 **For each type of trader of Chapter 1.** The market maker's skew must be on the path or incremental. The prop trader's signal is the one case where hardware inference may pay, and the chapter says what evidence would show it. The execution desk's participation model runs beside the path, and Shadow needs none.
 
@@ -305,21 +305,21 @@ Sources: Zenodo 24782532 §13.4, §16.12–16.13, Tables 58–60; `substack/lob_
 
 ---
 
-## Part VIII. Constraints and verification: building the system with generated code
+## Part VIII. Generated code: constraints and verification
 
 The framing is structural, not tool-specific. Coding tools change every few months; the claim does not: generated code is safe in a low-latency system only when the architecture closes the paths a generator could take, and the checks that replace human reading of the code are mechanical. The actor model, typed messages, closure-checked designs, contracts compiled into handlers, and probes that attach to the framework are those constraints and checks. Current tools appear only in the prior-art and worked-example sections.
 
 ### Chapter 28. Designing systems for generated code [Reviewed, Implemented]
 
-*Working subtitle, the author's phrase: "Don't vibe code. Vibe architect and design." The chapter title is the sober one; the phrase is the epigraph.*
+The author's phrase "Don't vibe code. Vibe architect and design." stands as the chapter's epigraph.
 
 The traditional lifecycle models and what they assumed about the people performing the phases. What changes when the phases are performed by a generator: context must be written down; cost moves from writing to designing and verifying; the unit of work shrinks to the component. Context against constraints, and why more context can make a wrong implementation more likely. The actor model as the set of constraints; enforce every constraint at the earliest level that can. What a design looks like; closure checking; three levels of correctness. The lifecycle: design, fan out, fan in, measure. The roles (design, contract, implementation, review, test, integration, coverage, performance) and the operator, stated by inputs, outputs and forbidden changes.
 
-**Review, stated carefully.** The claim is not that no one needs to understand a system whose code was generated. It is that line-by-line human review of generated implementation is not a scalable primary correctness mechanism, and that the design gate, the contracts, the tests written from the design, the integration run and the performance measurement answer, separately and mechanically, the questions a reading of the code answered at once. The chapter then says how review works in this lifecycle: what the operator reads (the design, the reports, the acceptance run); what the review role checks against (written rules external to both generator and reviewer); what happens when the mechanical checks are insufficient (a defect that passed every check, or a rule nobody has written, is read by a person, and the remedy is a new rule or test so that case is never read again); and where the residue of human judgment remains (the design, where an error is expensive, and acceptance, where the intent is the only reference). The FORTRAN precedent, with its limits. Prior art and the comparison table. What is still open. The worked examples: Chapter 19's design artifact, Chapter 17's risk design, and Chapter 24's run of the per-actor lifecycle on nineteen venues.
+**The place of human review.** The claim is not that no one needs to understand a system whose code was generated. It is that line-by-line human review of generated implementation is not a scalable primary correctness mechanism, and that the design gate, the contracts, the tests written from the design, the integration run and the performance measurement answer, separately and mechanically, the questions a reading of the code answered at once. The chapter then says how review works in this lifecycle: what the operator reads (the design, the reports, the acceptance run); what the review role checks against (written rules external to both generator and reviewer); what happens when the mechanical checks are insufficient (a defect that passed every check, or a rule nobody has written, is read by a person, and the remedy is a new rule or test so that case is never read again); and where the residue of human judgment remains (the design, where an error is expensive, and acceptance, where the intent is the only reference). The FORTRAN precedent, with its limits. Prior art and the comparison table. What is still open. The worked examples: Chapter 19's design artifact, Chapter 17's risk design, and Chapter 24's run of the per-actor lifecycle on nineteen venues.
 
 Sources: `substack/agentic_sdlc.md`; `substack/agentic_sdlc_outline.md`; `substack/agentic_sdlc_literature.md`; `~/update_kaspar/ARTICLE_ai_rust.md`; figures in `figures/sdlc/`.
 
-### Chapter 29. The methodology applied: an agent that optimises latency on any path [Designed]
+### Chapter 29. Design of an agent that measures and optimises a path [Designed]
 
 Chapter 28 is the methodology; this chapter applies it to one task. The path as the unit of work; four paths through the production system. The generic probe (Chapter 13's method made attachable to any path). The seven criteria, each a comparison between measured quantities. The ten things the framework lacks. The procedure: declare, inventory, probe, measure, compare, propose, trial, report. The proposal forms. Limitations. The chapter is a design; Appendix B records which of the ten framework changes the repository contains.
 
@@ -327,9 +327,9 @@ Sources: `substack/kaspar_design_audit_agent.md`; figures in `figures/design-aud
 
 ---
 
-## Part IX. Closing
+## Part IX. Open problems
 
-### Chapter 30. What the evidence leaves open [Reviewed]
+### Chapter 30. Open problems [Reviewed]
 
 A research and engineering agenda, not a summary. From the survey: execution-aware objectives in place of direction labels; queue position as a first-class state variable; no published comparison of replay simulators against live fills; machine learning models on near-critical, long-memory flow; a structural hybrid evaluated on price direction; marked against unmarked Hawkes out of sample. From inference: no measured FPGA implementation of an order-book transformer; no published trading result for any accelerated deep model; whether distillation preserves the little a transformer adds. From market making: no published market maker evaluated on a queue-position replay of a full year; the evaluation protocol of Chapter 19. From the system: the `QCoord`/`PCoord` correction; the risk layer of Chapter 17; the Ethernet MAC and PCIe DMA of the card; certification of the generated venues; the design role that does not yet exist; the skill as a maintained process document; independence of review. Market impact and the single-instrument corpus in the execution study.
 

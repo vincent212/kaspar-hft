@@ -1,6 +1,6 @@
 # Chapter 27. The model specification: latency budgets and placement
 
-> Status tag: [Reviewed]. Stub, not drafted.
+> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: Zenodo 24782532 §13.4, §16.12–16.13, Tables 58–60; `substack/lob_
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: Zenodo 24782532 §13.4, §16.12–16.13, Tables 58–60; `substack/lob_
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

@@ -58,6 +58,11 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 31. A [Reviewed] claim carries its grade: established result, empirical synthesis, methodological recommendation, open hypothesis (rule 6).
 32. An [Implemented] claim names a path that exists at the book tag, and a quoted command's output is quoted, not described (rules 8, 1h).
 
+## 4a. Titles and headings
+
+32a. The chapter title, every section heading and every figure and table caption is a noun phrase stating what the thing contains, and is informative read alone in a table of contents (rule 7.1).
+32b. No question, imperative, slogan, suspense, colon-and-reveal with an empty first part, journalistic appositive, positional label (Assembly I, Case study) or metaphor in a title or heading (rules 7.1, 1a).
+
 ## 5. Register
 
 33. Flesch–Kincaid grade at least 15, mean sentence at least 24 words, mean syllables per word at least 1.6 (rule 1c).

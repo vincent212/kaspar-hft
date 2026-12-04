@@ -1,6 +1,6 @@
-# Chapter 7. Deep learning and hybrid order-book models
+# Chapter 7. Deep networks and structural hybrids
 
-> Status tag: [Reviewed]. Stub, not drafted.
+> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -14,7 +14,7 @@ Sources: Zenodo 24782532 §8–10, Table 58; literature file.
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -22,4 +22,4 @@ Sources: Zenodo 24782532 §8–10, Table 58; literature file.
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

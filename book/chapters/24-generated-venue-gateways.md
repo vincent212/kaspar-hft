@@ -1,4 +1,4 @@
-# Chapter 24. Case study: global connectivity, gateways generated from the specification
+# Chapter 24. Generated venue gateways
 
 > Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
 

@@ -1,6 +1,6 @@
-# Chapter 22. Case study: a week of ZN through the replay simulator
+# Chapter 22. Replay of a week of ZN in the simulator
 
-> Status tag: [Implemented]. Stub, not drafted.
+> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: `sim/README.md`; `README.md`; `arch_substack/draft_v2.md` §9; `frame_k
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: `sim/README.md`; `README.md`; `arch_substack/draft_v2.md` §9; `frame_k
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

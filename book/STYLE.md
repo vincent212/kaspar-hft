@@ -236,6 +236,17 @@ Every result sentence can be traced to a table, a section or a file. Every desig
 
 ## 7. Structure
 
+### 7.1 Titles and headings state their content
+
+A reader opens a book to find something, not to be surprised. A title, a part name, a section heading, a figure caption and a table caption therefore state what the thing contains, as a noun phrase, and are informative read alone, out of sequence, in a table of contents or in an index. A reader scanning the contents decides from the title whether the chapter holds what they need; a title that withholds its content costs them a page to learn what a line could have told them.
+
+Excluded: a question, rhetorical or otherwise ("Who needs a microsecond"); an imperative or a slogan ("Don't vibe code"); suspense and the colon-and-reveal, where the part before the colon names nothing ("The tension:", "The surprise:"); a journalistic appositive ("Actors, and why the conventional wisdom says no"); a label for the chapter's place in the book rather than its content ("Assembly I", "Case study", "Interlude"); a metaphor (rule 1a); and a title that names a framing the book does not use ("From order-book model to live order").
+
+A subtitle after a colon is admitted when the first part names the subject and the second narrows it: "Synchronous delivery: `fast_send`", "Inference time and the placement of a model". The author's own phrases, where they are slogans, stand as epigraphs under a descriptive title, not as titles.
+
+The register models are the section headings of the architecture article and the papers: "The framework", "Design principle: topology is a deployment decision", "The actor library", "The execution layer", "The strategy interface", "Process assembly I: the live CME trader".
+
+
 Numbered sections and subsections. A chapter opens with its status tag and a paragraph stating what it establishes; it closes with a numbered list of the results it established, as the architecture article's Summary does, not with a recapitulation.
 
 > "1. Correctness is established before topology. ... 2. The strategy is one actor with two handlers. ... 3. Replay, simulation on live data, and live trading are one graph ..."

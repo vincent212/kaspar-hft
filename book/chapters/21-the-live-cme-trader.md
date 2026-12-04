@@ -1,6 +1,6 @@
-# Chapter 21. Assembly I: the live CME trader
+# Chapter 21. The live CME trader
 
-> Status tag: [Implemented, Measured]. Stub, not drafted.
+> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: `arch_substack/draft_v2.md` §8; arXiv:2609.21173 §10; `README.md`; `k
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: `arch_substack/draft_v2.md` §8; arXiv:2609.21173 §10; `README.md`; `k
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

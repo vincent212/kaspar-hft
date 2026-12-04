@@ -1,6 +1,6 @@
-# Chapter 11. The asynchronous path: groups, mailboxes, batching, pools
+# Chapter 11. Asynchronous delivery: groups, mailboxes, batching and memory pools
 
-> Status tag: [Implemented, Measured]. Stub, not drafted.
+> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: arXiv:2609.21173 (§7.5–7.7, §9); `sources/substack/high-performance
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: arXiv:2609.21173 (§7.5–7.7, §9); `sources/substack/high-performance
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

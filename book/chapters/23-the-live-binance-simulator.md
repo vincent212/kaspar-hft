@@ -1,6 +1,6 @@
-# Chapter 23. Case study: a live trading simulator for Binance in five minutes
+# Chapter 23. The live Binance simulator
 
-> Status tag: [Implemented]. Stub, not drafted.
+> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: `~/binance_sim_article/article_substack.md` (+ `images/`); `sim/BINANCE
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: `~/binance_sim_article/article_substack.md` (+ `images/`); `sim/BINANCE
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

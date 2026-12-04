@@ -1,6 +1,6 @@
-# Chapter 3. The market as it arrives: packets, transactions and queues
+# Chapter 3. Packets, transactions and queues in a CME market-data feed
 
-> Status tag: [Measured]. Stub, not drafted.
+> Status tag: [Measured]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: arXiv:2609.32848 (§1, Part II §3–5, §7, Appendices A–B); `~/rule
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: arXiv:2609.32848 (§1, Part II §3–5, §7, Appendices A–B); `~/rule
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

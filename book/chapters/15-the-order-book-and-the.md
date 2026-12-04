@@ -1,6 +1,6 @@
 # Chapter 15. The order book and the queue
 
-> Status tag: [Implemented]. Stub, not drafted.
+> Status tag: [Implemented]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: `frame_kaspr/src/OB_SIMULATION.md`; `arch_substack/draft_v2.md` §4, §
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: `frame_kaspr/src/OB_SIMULATION.md`; `arch_substack/draft_v2.md` §4, §
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

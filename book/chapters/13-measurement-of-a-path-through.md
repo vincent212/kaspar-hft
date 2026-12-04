@@ -1,6 +1,6 @@
-# Chapter 13. Measuring a hot path
+# Chapter 13. Measurement of a path through the system
 
-> Status tag: [Implemented, Measured]. Stub, not drafted.
+> Status tag: [Implemented, Measured]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -12,7 +12,7 @@ Sources: `substack/kaspar_design_audit_agent.md` §3–4; arXiv:2609.32848 §3, 
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -20,4 +20,4 @@ Sources: `substack/kaspar_design_audit_agent.md` §3–4; arXiv:2609.32848 §3, 
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

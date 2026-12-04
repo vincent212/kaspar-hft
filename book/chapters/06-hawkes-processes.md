@@ -1,6 +1,6 @@
 # Chapter 6. Hawkes processes
 
-> Status tag: [Reviewed]. Stub, not drafted.
+> Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
 
 ## Brief
 
@@ -14,7 +14,7 @@ Sources: Zenodo 24782532 §7; arXiv:2609.32848 §3; literature file.
 
 ## Sections
 
-<!-- Draft the section list from the brief. Repeat the status tag on any section whose status differs from the chapter's. -->
+<!-- Draft the section list from the brief. -->
 
 ## Figures
 
@@ -22,4 +22,4 @@ Sources: Zenodo 24782532 §7; arXiv:2609.32848 §3; literature file.
 
 ## Open items
 
-<!-- [VERIFY] items, numbers to re-check against the source, decisions pending. -->
+<!-- -->

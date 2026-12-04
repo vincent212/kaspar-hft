@@ -1,4 +1,4 @@
-# Chapter 29. The methodology applied: an agent that optimises latency on any path
+# Chapter 29. Design of an agent that measures and optimises a path
 
 > Status tag: [Designed]. Writer's file; the tag is not printed. Stub, not drafted.
 

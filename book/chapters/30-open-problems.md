@@ -1,4 +1,4 @@
-# Chapter 30. What the evidence leaves open
+# Chapter 30. Open problems
 
 > Status tag: [Reviewed]. Writer's file; the tag is not printed. Stub, not drafted.
 
