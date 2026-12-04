@@ -53,6 +53,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 29. No number appears in a section tagged [Designed] (rule 6).
 30. A limitation is stated where its result is stated, in the source's own terms (rule 6).
 29a. The front matter carries no evidence taxonomy, legend, typographic convention or prose restatement of the table of contents (rule 1c.2).
+29b. No sentence states whether something is implemented, built, shipped, certified or planned. That table is in the appendix about the repository. A design chapter names its design as a design; a figure that is an estimate says so beside the figure (rules 1c.2, 1h).
 30a. Provenance appears once, beside the claim it qualifies; no status tag is repeated in prose, and no summary or front matter carries an evidence qualifier (rule 1c.1).
 31. A [Reviewed] claim carries its grade: established result, empirical synthesis, methodological recommendation, open hypothesis (rule 6).
 32. An [Implemented] claim names a path that exists at the book tag, and a quoted command's output is quoted, not described (rules 8, 1h).

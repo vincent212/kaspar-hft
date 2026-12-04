@@ -1,12 +1,12 @@
 # Preface
 
-> Front matter. Draft 16.
+> Front matter. Draft 17.
 
 This book is about implementing high-frequency trading systems and their architecture. <!-- author's statement of scope, 2026-12-04, set in print register per rule 1f; the author's words were "implementing HFT systems and their architecture, how to do it" --> It is the companion to Kaspar-HFT [@KasparHFT], an open-source trading system and order-book simulator written in C++ and released under the MIT licence at github.com/vincent212/kaspar-hft. Appendix A gives the clone, the build, the test suite and the configurations with which the systems of Part VI are run.
 
 ## Readers
 
-Quantitative developers, systems engineers and graduate students who can read C++ and have met a limit order book. The actor model, Hawkes processes, stochastic control and high-level synthesis are introduced where the text requires them.
+The book is written for quantitative developers, systems engineers and graduate students who read C++ and understand the mechanics of a limit order book. The actor model, Hawkes processes, stochastic control and high-level synthesis are introduced where the text requires them.
 
 ## Reading paths
 

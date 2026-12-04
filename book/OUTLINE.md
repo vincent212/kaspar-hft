@@ -49,7 +49,7 @@ One event, followed through the book and made more exact at each return. A parti
 
 ## Structure
 
-Preface, nine parts, thirty chapters, six appendices. Target length 160,000 to 175,000 words plus about ninety figures. The word budget per part is in Production notes and is binding on the drafting.
+Preface, nine parts, thirty chapters, seven appendices. Target length 160,000 to 175,000 words plus about ninety figures. The word budget per part is in Production notes and is binding on the drafting.
 
 ---
 
@@ -139,7 +139,7 @@ Sources: arXiv:2609.21173 (§2–6, §8); `arch_substack/draft_v2.md` §2.1; `ac
 
 ### Chapter 10. Synchronous delivery: `fast_send` [Implemented, Measured]
 
-The primitive: the sender's thread takes the receiver's lock, runs the handler inline, returns the reply as a value. Receiver transparency. Cyclic-invocation detection. The family of delivery operations. The three properties, stated and argued informally, proved in Appendix F: isolation, determinism relative to replies, conditional liveness under fair scheduling. The one argument that belongs in the chapter: why send-then-wait cannot replicate `fast_send` when caller and callee share a thread. Soundness of a single global queue, and what it buys for deterministic replay. Mapping onto CPU threads, Rust, FPGAs and (proposed) GPUs. Kept short so a systems reader reaches Part IV without a calculus in the way.
+The primitive: the sender's thread takes the receiver's lock, runs the handler inline, returns the reply as a value. Receiver transparency. Cyclic-invocation detection. The family of delivery operations. The three properties, stated and argued informally, proved in Appendix G: isolation, determinism relative to replies, conditional liveness under fair scheduling. The one argument that belongs in the chapter: why send-then-wait cannot replicate `fast_send` when caller and callee share a thread. Soundness of a single global queue, and what it buys for deterministic replay. Mapping onto CPU threads, Rust, FPGAs and (proposed) GPUs. Kept short so a systems reader reaches Part IV without a calculus in the way.
 
 Sources: Zenodo 24572807; arXiv:2609.21173 (§7.1–7.4); `actors/cpp/CLAUDE_AGENT_GUIDE.md`; `actors/rust/README.md`.
 
@@ -187,7 +187,7 @@ Sources: `arch_substack/draft_v2.md` §4, §8; `kaspr/README.md`; `mdp3/README.m
 
 **The lifecycle [Implemented].** `SOM` and the venue order managers; the message set (`Order`, `Cancel` in; `Ack`, `Fill`, `Reject`, `CancAck`, `CancReject` out); client order identifiers unique for the day across restarts; every identifier an order has used; the state machine; partial fills and outstanding quantity. The races, each a scenario in the scripted session because an earlier venue produced it: a fill before its acknowledgement, a fill racing a cancel, a fill after the cancel was confirmed, a venue-initiated cancel, a replay of reports after reconnect, duplicate reports, reports for unknown orders. The iLink 3 and TT FIX sessions; sequence numbers and recovery on the order-entry side; drop copy and the idempotent trade ledger. Position: `PositionManager`, `AddToPos`, `PCoord`, and reconciliation between the internal position and the exchange's.
 
-**Risk [Designed].** What the reference release has: position tracking, the lights' completion and over-hedge guards, per-level caps, the placement throttle. What it does not have as a system-level layer: pre-trade order limits, position limits enforced outside the strategy, message-rate limits, self-trade prevention, a kill switch, behaviour on exchange disconnect, reconciliation alarms. The design, as a Chapter 28 artifact: a `RiskGate` actor between every order source and `SOM`, reached by `fast_send` so it costs nanoseconds, holding the limits and the kill state, rejecting rather than forwarding; a `Reconciler` actor fed by drop copy and `PositionManager`; the principle that a strategy cannot bypass the gate because the only path to `SOM` is through it. Contracts in Meyer's form. The distinction between strategy-level controls (guards in the lights) and system-level controls (the gate), and why the second must not be configurable by the first. How it would be tested: fault injection on the order path, as Chapter 16 does on the data path.
+**Risk [Designed].** The controls a trading system requires: pre-trade order limits, position limits enforced outside the strategy, message-rate limits, self-trade prevention, a kill switch, behaviour on exchange disconnect and reconciliation alarms. The design, as a Chapter 28 artifact: a `RiskGate` actor between every order source and `SOM`, reached by `fast_send` so it costs nanoseconds, holding the limits and the kill state, rejecting rather than forwarding; a `Reconciler` actor fed by drop copy and `PositionManager`; the principle that a strategy cannot bypass the gate because the only path to `SOM` is through it. Contracts in Meyer's form. The distinction between strategy-level controls (guards in the lights) and system-level controls (the gate), and why the second must not be configurable by the first. How it would be tested: fault injection on the order path, as Chapter 16 does on the data path.
 
 Sources: `substack/kaspar_global_connectivity.md` (order-entry requirements and test list); `arch_substack/draft_v2.md` §4, §10; `positionman/README.md`; `ilink/README.md`; `ttom/README.md`; `light/SHADOW_ALGORITHM.md` (guards, throttle); `STRATEGY_SIMULATOR_GUIDE.md`.
 
@@ -205,7 +205,7 @@ Sources: arXiv:2609.18019 (all); `light/SHADOW_ALGORITHM.md`; `arch_substack/dra
 
 ### Chapter 19. Market making: from the models to a quoting actor [Reviewed, Designed]
 
-*Status, stated prominently at the top of the chapter and repeated per section: established theory [Reviewed]; proposed architecture [Designed]; proposed contracts [Designed]; proposed evaluation protocol [Designed]; no experimental results. Kaspar-HFT ships no market-making algorithm and none will be added for the book.*
+The chapter reviews the literature of market making and then designs a market maker on the actors of Chapter 14: the actors, their state, the messages they handle, the contracts on each handler, and the evaluation the design specifies. Appendix B records which of the components named here the repository contains.
 
 **The business and its two risks.** Earning the spread against adverse selection (Glosten and Milgrom 1985; Kyle 1985) and inventory (Ho and Stoll 1981). Menkveld's market maker.
 
@@ -257,7 +257,7 @@ Sources: `~/binance_sim_article/article_substack.md` (+ `images/`); `sim/BINANCE
 
 ### Chapter 24. Case study: global connectivity, gateways generated from the specification [Implemented]
 
-*Framing, stated at the top: nineteen venues were generated; sixteen market-data handlers, ten order managers and seven post-trade clients exist on a development branch; three were blind-verified against existing implementations; none has connected to a live venue; none is certified. Generation is not verification, and the chapter keeps the four states (generated, tested on sample data, blind-verified, certified) apart in every table.*
+The chapter distinguishes four states of a generated handler in every table, generated, tested on sample data, blind-verified against an existing implementation, and certified by the venue, because generation is not verification. Appendix B records the state of each handler.
 
 The cost of connectivity. The fixed contract. Five properties of the framework that remove classes of decisions from the generator. The nine-step skill. Field tables and generated decoders. Translating venue behaviour. Five verification methods. Accuracy of extraction. The order-manager scenarios of Chapter 17 as the test list. The skill as the record of everything that went wrong. The four conditions for certification. Why this matters to the execution desk of Chapter 1.
 
@@ -271,7 +271,7 @@ Hardware is where the second principle of Chapter 2 becomes arithmetic: model co
 
 ### Chapter 25. Actors on the card [Implemented, Measured]
 
-*Status language, used throughout: an FPGA implementation and measured prototype of the market-data handler, placed and routed, with the Ethernet MAC and PCIe DMA not yet built. Not a deployed wire-to-book path.*
+The chapter gives the FPGA actor model, the PCIe transport and the MDP3 handler built on them, with the figures measured in RTL co-simulation, in synthesis and against CME's codec, and with the one figure that is an estimate marked as an estimate where it appears. Appendix B records the state of the data path.
 
 The deferral at the hardware boundary. The FPGA model: an actor written in C++ as on the CPU and compiled by high-level synthesis; a process as a free-running `hls::task`; `send` as a write into a single-writer single-reader FIFO; `fast_send` as an inline call the build confines to a group; no pointers, so a reference is a port number plus an id; a pipelined process accepting one message per clock; a round trip in 5 cycles (20 ns at 250 MHz) in RTL co-simulation. The PCIe transport design: 64-byte envelopes; rings where each side writes across the bus and reads only its own memory; sequence number written last; the receiving CPU actor polling from its own mailbox. The MDP3 handler as the answer to rule 5: FeedRx, Igmp, SbeDecoder, Filter, Batcher on the card, FpgaFeed on the CPU; in a clock-by-clock model, work after a packet's last byte never above 8 clocks over 30,044,560 packets. iLink 3 order entry on the card, as a plan. **What is measured**: placed and routed at 250 MHz under 1% of the XCUX35; decoder output matches CME's codec on 371 million lines; the same source runs in software against a soft card, in C simulation, synthesis and RTL co-simulation. **What is not**: the MAC and PCIe DMA are not built, so no wire-to-book latency has been measured; the figure of about 1.5 µs is an estimate and is labelled as one wherever it appears. What the card changes about recovery (Chapter 16): nothing in the rules, everything in where the sequence check runs.
 
@@ -279,7 +279,7 @@ Sources: Zenodo 24573048; `mdp3_fpga/DESIGN.md`, `MDP3_PLAN.md`; `actors/fpga/*`
 
 ### Chapter 26. Inference on the hot path: transformers against the microsecond [Reviewed, Designed]
 
-*Status: a review of published inference latencies and acceleration methods [Reviewed], and a design for placing a model in the actor graph [Designed]. Kaspar-HFT ships no inference actor.*
+The chapter reviews the published inference times of order-book models and the methods by which they are reduced, and designs the placement of a model in the actor graph.
 
 **The tension.** Order-book modelling is moving from the signal models of Chapters 4–6 to machine learning models (Chapters 7 and 8), and those models are moving to attention. Published inference times of order-book models run from about 25 µs to about 23 ms: DeepLOB 0.25 ms (as published) to 1.31 ms on an RTX 3090; TLOB 2.24 ms on the GPU and 22.8 ms on a CPU at batch one; MLPLOB 2.1 ms on a CPU. The CME publisher period is 7.5 µs and the socket-to-book median about 1 µs. A 1 ms model on the path of every message is more than a hundred publisher periods; in a train of 100 packets the last waits about 98 ms, and if service exceeds the mean gap the queue grows without bound. **The three costs of a slow model**: missed signals (with a 2 ms half-life, 97% of value remains after 100 µs, 18% after 5 ms); orders picked off while the model is still evaluating, which is adverse selection caused by the system's own latency, and the reading of the Shadow latency curve as evidence; message queues that grow. **Why attention and recurrence are slow per event**: sequential dependence in recurrent layers; attention's quadratic cost in the window; memory-bound execution at batch one; kernel-launch and PCIe overheads of 3–10 µs that exceed the compute. The audited numbers that bound what is possible: STAC-T0 at about 24–29 ns, STAC-T1 tick-to-trade at 115 ns to 0.61 µs with trivial logic, STAC-ML LSTMs at about 2–5 µs on FPGAs and 4.7 µs at p99 on a GH200 with a sliding window. Determinism as a risk-control property: a model that is profitable at its mean latency can lose at its p99.
 
@@ -321,7 +321,7 @@ Sources: `substack/agentic_sdlc.md`; `substack/agentic_sdlc_outline.md`; `substa
 
 ### Chapter 29. The methodology applied: an agent that optimises latency on any path [Designed]
 
-Chapter 28 is the methodology; this chapter applies it to one task. The path as the unit of work; four paths through the production system. The generic probe (Chapter 13's method made attachable to any path). The seven criteria, each a comparison between measured quantities. The ten things the framework lacks. The procedure: declare, inventory, probe, measure, compare, propose, trial, report. The proposal forms. Limitations. *Status: a design; the ten framework changes are not implemented and will not be implemented for the book.*
+Chapter 28 is the methodology; this chapter applies it to one task. The path as the unit of work; four paths through the production system. The generic probe (Chapter 13's method made attachable to any path). The seven criteria, each a comparison between measured quantities. The ten things the framework lacks. The procedure: declare, inventory, probe, measure, compare, propose, trial, report. The proposal forms. Limitations. The chapter is a design; Appendix B records which of the ten framework changes the repository contains.
 
 Sources: `substack/kaspar_design_audit_agent.md`; figures in `figures/design-audit/`; `kaspr/perf/README.md`.
 
@@ -331,7 +331,7 @@ Sources: `substack/kaspar_design_audit_agent.md`; figures in `figures/design-aud
 
 ### Chapter 30. What the evidence leaves open [Reviewed]
 
-A research and engineering agenda, not a summary. From the survey: execution-aware objectives in place of direction labels; queue position as a first-class state variable; no published comparison of replay simulators against live fills; machine learning models on near-critical, long-memory flow; a structural hybrid evaluated on price direction; marked against unmarked Hawkes out of sample. From inference: no measured FPGA implementation of an order-book transformer; no published trading result for any accelerated deep model; whether distillation preserves the little a transformer adds. From market making: no published market maker evaluated on a queue-position replay of a full year; the Chapter 19 design unbuilt and its protocol unrun. From the system: the `QCoord`/`PCoord` correction; the risk gate of Chapter 17 unbuilt; MAC and PCIe DMA on the card; certification of the generated venues; the design role that does not yet exist; the skill as a maintained process document; independence of review. Market impact and the single-instrument corpus in the execution study.
+A research and engineering agenda, not a summary. From the survey: execution-aware objectives in place of direction labels; queue position as a first-class state variable; no published comparison of replay simulators against live fills; machine learning models on near-critical, long-memory flow; a structural hybrid evaluated on price direction; marked against unmarked Hawkes out of sample. From inference: no measured FPGA implementation of an order-book transformer; no published trading result for any accelerated deep model; whether distillation preserves the little a transformer adds. From market making: no published market maker evaluated on a queue-position replay of a full year; the evaluation protocol of Chapter 19. From the system: the `QCoord`/`PCoord` correction; the risk layer of Chapter 17; the Ethernet MAC and PCIe DMA of the card; certification of the generated venues; the design role that does not yet exist; the skill as a maintained process document; independence of review. Market impact and the single-instrument corpus in the execution study.
 
 Sources: Zenodo 24782532 Part IV, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609.32848 §14; Zenodo 24573048 status; `substack/agentic_sdlc.md` §11; `arch_substack/draft_v2.md` §4, §12.
 
@@ -339,12 +339,13 @@ Sources: Zenodo 24782532 Part IV, §16.9; arXiv:2609.18019 §9, §12; arXiv:2609
 
 ## Appendices
 
-- **A. Building and running Kaspar-HFT at the reference release.** The tag, the clone, the build, the tests, the schema step, the simulator quickstart, the example configurations used in Part VI. From `README.md`, `actors/cpp/BUILD.md`, `mk_kaspr/*`.
-- **B. The actor inventory.** From `ACTORS_INVENTORY.md`, `interface/README.md`.
-- **C. The message catalogue.** From `actors/cpp/include/actors/msg/README.md` and the frame headers.
-- **D. The venue contract and the field-table format.** From the `build-feed-handler` skill's reference documents.
-- **E. Notation and glossary.** Publisher period, transaction, burst, end-of-burst, L3/MBO/MBP, hop, stage, service time, branching ratio, implementation shortfall, reservation price, skew, inventory penalty, half-life, batch one, quantisation.
-- **F. The formal semantics of `fast_send`.** The active-object calculus extension and the proofs, from Zenodo 24572807. Referenced from Chapter 10.
+- **A. The repository.** The clone, the build, the test suite, the schema step, the simulator quickstart, the configurations with which the systems of Part VI are run, and the release on which the commands were run. From `README.md`, `actors/cpp/BUILD.md`, `mk_kaspr/*`.
+- **B. What the repository implements.** One table: for each component the book treats, whether the repository contains it, and for each design the book gives, that the repository does not. The certification state of the venue handlers and the state of the FPGA data path belong here. This is the only place in the book where implementation status is stated, and the only page revised when the repository changes.
+- **C. The actor inventory.** From `ACTORS_INVENTORY.md`, `interface/README.md`.
+- **D. The message catalogue.** From `actors/cpp/include/actors/msg/README.md` and the frame headers.
+- **E. The venue contract and the field-table format.** From the `build-feed-handler` skill's reference documents.
+- **F. Notation and glossary.** Publisher period, transaction, burst, end-of-burst, L3/MBO/MBP, hop, stage, service time, branching ratio, implementation shortfall, reservation price, skew, inventory penalty, half-life, batch one, quantisation.
+- **G. The formal semantics of `fast_send`.** The active-object calculus extension and the proofs, from Zenodo 24572807. Referenced from Chapter 10.
 - **Bibliography.** The seven primary publications, the Substack posts, the market-making and industry literature, the inference and hardware literature, and the literature cited by the survey and the SDLC article.
 
 ## Figures
@@ -379,7 +380,7 @@ About ninety. Already drawn: eleven architecture figures (`figures/arch/`), seve
   | Total | 181,000 ceiling; 165,000 target |
 
   Chapters 12, 15, 18, 21 and 26 get the most room. Chapter 30 the least. Part II may not exceed its budget to make room for more survey material.
-- **Status tags.** Every chapter stub carries its tag from the legend; every section whose status differs from the chapter's repeats the tag. The copy-edit checks that no number appears in a [Designed] section.
+- **Status tags.** Every chapter file carries its tag from the legend, for the writer and the reviewer; the tags are not printed. The copy-edit checks that no number appears in a section tagged [Designed], and that no sentence of the body states whether something is implemented, built, shipped or certified, which Appendix B alone does.
 - **Voice.** The sources are papers, Substack essays and README guides. One editorial pass after the draft, chapter by chapter, for a single voice: declarative, no second person outside the case studies, no rhetorical questions, no marketing. The Substack essays (Chapters 11, 23, 25) need the most work; the papers (Chapters 3, 10, 12, 18) the least.
 - **Terminology and ownership.** Every term is defined at first appearance in the book. `TERMS.md` holds the ledger: term, chapter of first use, owning chapter for each repeated fact, one-line definition, glossary entry. Each fact is stated in full once, in its owning chapter, and referred to by chapter number elsewhere.
 - **Measured numbers.** Every number cites the paper, section and table or the repository file it comes from, and the conditions (host, batch size, data) where they bear on the comparison. The `[VERIFY]` items in `arch_substack/draft_v2.md` carry over.
