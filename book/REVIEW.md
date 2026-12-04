@@ -32,6 +32,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 18. **No repetition of the page.** No sentence paraphrases an equation, table, list or figure within sight of it (rule 1b.1, mark 3).
 19. **No announcement of structure.** No count or shape of what follows (rule 1b.1, mark 6).
 20. **Item shape.** In a list, each item is as long as its content requires; uniform relative clauses are a sign the list was completed as a pattern (rule 1b.1, mark 1).
+20a. **Item kind.** The items of a list are of one kind, and no item carries an explanation the others do not (rule 1e).
 21. **No cadence closure.** The last clause of every sentence survives its own deletion test (rule 1b.1, mark 5).
 22. **No slop form.** No announcement, meta-commentary, promise, restatement, framing adverb, abstract noun stack, rhythm triplet, hedge-and-reassure, evaluative glue, cross-reference as content, or generic agency (rule 1b).
 
@@ -40,6 +41,7 @@ A chapter is rejected, not annotated, when three or more items fail, because the
 23. Every noun phrase is listed in the ledger with its class, standard, a term of the book, or neither; nothing of the third kind appears. The classification is read before the prose, because a label the writer coined reads to him as a description (rule 3).
 23a. No definite article with a participle and a noun that compresses a stated fact into a label: the measured feed, the shipped actors, the generated handlers, the designed market maker. Either the phrase is in `TERMS.md` and defined, or the full phrase is repeated, or the sentence is rewritten (rule 3).
 24. A term of the book appears no earlier than the chapter `TERMS.md` gives for it, and is defined there in one sentence in italics (rule 3).
+24a. No paraphrase stands in for a term that may not appear at this position; the fact that needs the term is stated in the term's own chapter (rules 3, 1e).
 25. Front matter contains no term of the book (rule 3).
 26. Code identifiers are in code font, introduced with their role and the file that defines them, and are not treated as terms (rule 3).
 27. The fixed names are used and no synonym appears: machine learning models, deep networks, learned policies; "C++" with no standard number outside Appendix A (rules 3, 10).
