@@ -1,0 +1,34 @@
+value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
+0.25,index points,ES tick size,CME contract specification; survey §1.2,survey §1.2,ES,2,"2,3,18"
+55,%,stylised classifier accuracy on next mid move sign,survey Example 1.2,survey §1.4,stylised,2,2
+0.125,points,half tick; typical ES move and half spread in Example 1.2,survey Example 1.2,survey §1.4,stylised,2,2
+0.0125,points,expected move per trade (0.55-0.45)*0.125,survey Example 1.2,survey §1.4,stylised,2,2
+12,lots,best-ask size in the first of two books with equal mid,survey Example 1.1,survey §1.1,stylised,2,2
+900,lots,best-ask size in the second book,survey Example 1.1,survey §1.1,stylised,2,2
+100,lots,aggressive buy size in Example 1.1,survey Example 1.1,survey §1.1,stylised,2,2
+20,lots,volume ahead of first bid in Example 13.1,survey Example 13.1,survey §13.2.1,stylised,2,2
+480,lots,volume ahead of second bid in Example 13.1,survey Example 13.1,survey §13.2.1,stylised,2,2
+40,lots per second,net depletion rate in Example 13.1,survey Example 13.1,survey §13.2.1,stylised,2,2
+0.5,s,time to front for first bid,survey Example 13.1,survey §13.2.1,stylised,2,2
+12,s,time to front for second bid,survey Example 13.1,survey §13.2.1,stylised,2,2
+10,s,fill window and mark-out horizon in Table 2.1,survey Example 13.2,survey §13.3.2,stylised,2,2
+0.80,probability,P(Fill) front of queue in Table 2.1,survey Example 13.2,survey §13.3.2,stylised,2,2
+0.25,probability,P(Fill) back of queue in Table 2.1,survey Example 13.2,survey §13.3.2,stylised,2,2
+2,ms,signal half-life in the decay example,survey Example 13.3,survey §13.4,stylised,2,"2,26,27"
+100,µs,latency at which about 97% of value remains,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+97,%,fraction of signal value remaining at 100 µs,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+5,ms,latency at which about 18% of value remains,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+18,%,fraction of signal value remaining at 5 ms,survey Example 13.3,survey §13.4,2 ms half-life,2,"2,26,27"
+89,%,share of cases in which the best order-flow input variant was among the best,Lucchese Pakkanen Veraart 2024 via survey §10.2.3,survey §1.6 and §10.2.3,10 stocks; network held fixed,2,"2,4,7"
+22,%,share for the simpler order-flow variant,Lucchese Pakkanen Veraart 2024 via survey,survey §1.6,as above,2,"2,4,7"
+11,%,share for raw snapshots,Lucchese Pakkanen Veraart 2024 via survey,survey §1.6,as above,2,"2,4,7"
+65,%,two non-comparable accuracy reports in Example 2.2,survey Example 2.2,survey §2.4,FI-2010 three classes vs crypto two classes,2,2
+5000.00,price,best bid in the stylised worked example,survey Figure 2 and §1.2,survey §1.2,stylised ES book,2,"2,4,5,15"
+5000.25,price,best ask in the stylised worked example,survey Figure 2,survey §1.2,stylised ES book,2,"2,4,5,15"
+29,lots,best-bid queue size and Q_ahead of the example order,survey Figure 2 and §1.2,survey §1.2,stylised,2,"2,4,5,15"
+14,lots,best-ask queue size in the example,survey Figure 2,survey §1.2,stylised,2,"2,4"
+0.6,probability,stylised model probability that the mid rises within 1 s,survey §1.2 (Information and prediction),survey §1.2,stylised,2,2
+1,s,horizon H in the example,survey §1.2,survey §1.2,stylised,2,2
+0.4,s,time to fill in the example,survey §1.2 (Fills),survey §1.2,stylised,2,"2,5,15"
+4999.875,price,mid one second after the fill,survey §1.2 (Profit),survey §1.2,stylised,2,2
+-0.125,points,mark-out of the example buy at h = 1 s,survey §1.2 (Profit),survey §1.2,stylised,2,"2,5,15"

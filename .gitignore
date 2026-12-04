@@ -142,3 +142,6 @@ kaspr/perf/__pycache__/
 
 # Header-only deps fetched by build.sh
 /.deps/
+
+# The book keeps its numbers ledger under version control.
+!book/NUMBERS.csv

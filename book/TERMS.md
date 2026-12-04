@@ -6,7 +6,7 @@ One row per term or repeated fact. Filled during drafting. Chapter numbers are r
 |---|---|---|---|---|
 | implementation shortfall | 1 | 1 | | yes |
 | signal value / execution value | 2 | 2 | | yes |
-| publisher period | 3 | 3 | | yes |
+| publisher period | 2 | 3 | | yes |
 | end-of-burst | 3 | 14 | | yes |
 | queue position | 2 | 15 | | yes |
 | receiver transparency | 10 | 10 | | yes |

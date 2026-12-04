@@ -11,8 +11,22 @@ def strip_code(text):
 def numbers_in_ledger():
     rows = list(csv.DictReader(open(ROOT/"NUMBERS.csv")))
     return {r["value"] for r in rows}
+PARTS = {1:(1,3,13000),2:(4,8,26000),3:(9,13,28000),4:(14,17,24000),5:(18,20,21000),6:(21,24,20000),7:(25,27,24000),8:(28,29,12000),9:(30,30,3000)}
+def terms():
+    """(term, first-use chapter) rows from TERMS.md; rows without a numeric chapter are skipped."""
+    out = []
+    for line in (ROOT/"TERMS.md").read_text().split("\n"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[1].isdigit() and not cells[0].startswith("Term"):
+            term = re.sub(r"[`*]", "", cells[0]).split("(")[0].strip()
+            out.append((term, int(cells[1])))
+    return out
+def budget_share(n):
+    for a, b, budget in PARTS.values():
+        if a <= n <= b: return budget / (b - a + 1)
+    return None
 def main(paths):
-    ledger = numbers_in_ledger(); failures = 0
+    ledger = numbers_in_ledger(); failures = 0; term_rows = terms()
     for p in map(pathlib.Path, paths):
         n = chapter_num(p); text = p.read_text(); body = strip_code(text)
         prose = re.sub(r"^>.*$", "", body, flags=re.M)        # drop quotes
@@ -37,6 +51,13 @@ def main(paths):
                     report(f"number not in NUMBERS.csv ({num})", i, line)
                 if designed:
                     report(f"number in [Designed] section ({num})", i, line)
+        if n:  # chapter 0, the preface, previews terms and is exempt
+            for term, first in term_rows:
+                if n < first and re.search(r"\b" + re.escape(term) + r"\b", prose, re.I):
+                    print(f"{p.name}: term '{term}' used before its defining chapter {first}"); failures += 1
+            share = budget_share(n); wc = len(re.sub(r"```.*?```", "", prose, flags=re.S).split())
+            if share and wc > 1.25 * share:
+                print(f"{p.name}: {wc} words exceeds 125% of the chapter's share ({share:.0f}) of the part budget"); failures += 1
         for path in set(re.findall(r"`([A-Za-z0-9_./-]+\.(?:md|hpp|cpp|h|rs|ini|csv|sh|py))`", body)):
             r = subprocess.run(["git","-C",str(pathlib.Path.home()/"kaspar-hft"),"cat-file","-e",f"book-1.0:{path}"],capture_output=True)
             if r.returncode != 0:
