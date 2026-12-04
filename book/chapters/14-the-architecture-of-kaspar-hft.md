@@ -4,7 +4,7 @@
 
 ## Brief
 
-The map of the repository. One large diagram: ingestion, decoding, book construction, strategy, execution, order management, exchange connectivity, monitoring and recording, with every actor placed and every message named. The actor library by role. The ingest chain's two delivery modes by construction. Fan-out by subscription. The one shared-state defect, `QCoord` and `PCoord`, and its correction. Dynamic actors. What each of the three businesses of Chapter 1 would add to or remove from this graph.
+The map of the repository. One large diagram: ingestion, decoding, book construction, strategy, execution, order management, exchange connectivity, monitoring and recording, with every actor placed and every message named. The actor library by role. The ingest chain's two delivery modes by construction. Fan-out by subscription. The one shared-state defect, `QCoord` and `PCoord`, and its correction. Dynamic actors. What each of the three types of traders of Chapter 1 would add to or remove from this graph.
 
 ## Sources
 

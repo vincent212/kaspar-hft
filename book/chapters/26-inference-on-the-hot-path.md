@@ -18,7 +18,7 @@ The chapter reviews the published inference times of order-book models and the m
 
 **The design.** A `ModelActor` contract: in, `EndOfBurst` (or a batch of them); out, `Prediction` with a timestamp and a horizon; placement by configuration among the three positions the actor model offers (inline by `fast_send` when under the period; beside the path by `send` to its own thread or group; on the card as an FPGA actor), chosen by the measured service time against the measured period, exactly as Chapter 12 chooses a decoder's placement. The specification card for a model, which Chapter 27 turns into the decision procedure: predictive horizon, signal half-life, inference latency at batch one with its p99, feature-update latency, data freshness, jitter, resource cost, and incremental out-of-sample value over the model-free floor of Chapter 18. The worked example's event with a 2 ms model's answer arriving after the fill.
 
-**For each business of Chapter 1.** The market maker's skew must be on the path or incremental. The prop trader's signal is the one case where hardware inference may pay, and the chapter says what evidence would show it. The execution desk's participation model runs beside the path, and Shadow needs none.
+**For each type of trader of Chapter 1.** The market maker's skew must be on the path or incremental. The prop trader's signal is the one case where hardware inference may pay, and the chapter says what evidence would show it. The execution desk's participation model runs beside the path, and Shadow needs none.
 
 ## Sources
 

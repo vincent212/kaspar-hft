@@ -6,7 +6,7 @@
 
 The chapter reviews the literature of market making and then designs a market maker on the actors of Chapter 14: the actors, their state, the messages they handle, the contracts on each handler, and the evaluation the design specifies. Appendix B records which of the components named here the repository contains.
 
-**The business and its two risks.** Earning the spread against adverse selection (Glosten and Milgrom 1985; Kyle 1985) and inventory (Ho and Stoll 1981). Menkveld's market maker.
+**The type of trader and its two risks.** Earning the spread against adverse selection (Glosten and Milgrom 1985; Kyle 1985) and inventory (Ho and Stoll 1981). Menkveld's market maker.
 
 **The control-theoretic line.** Avellaneda and Stoikov (2008); Guéant, Lehalle and Fernandez-Tapia (2013); Guéant (2017); Cartea, Jaimungal and Ricci (2014) and Cartea, Jaimungal and Penalva (2015); Fodra and Labadie (2012); latency in the control problem; competition; robustness.
 
