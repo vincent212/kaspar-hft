@@ -1,6 +1,6 @@
 # One chapter from the articles: Kaspar-HFT
 
-The proposals are merged into one chapter with five sections. Section lists are the articles' own, and each section names the repository documents and source files behind it, because the articles describe the system and the repository is the system: a section written from an article alone summarises an account of the code, while a section written against the code describes something a reader can open at the same time as the book. The articles total 22,250 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
+The proposals are merged into one chapter with five sections. Section lists are the articles' own, and each section names the repository documents and source files behind it, because the articles describe the system and the repository is the system: a section written from an article alone summarises an account of the code, while a section written against the code describes something a reader can open at the same time as the book. The articles total 21,150 words; compressed to their load-bearing content, with the mechanisms deferred to the chapters that come from the papers, the chapter is about 14,000 words.
 
 The table at the end lists the chapters that the remaining articles give, which stay separate.
 
@@ -10,7 +10,7 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 ## N.1 The architecture
 
-*From `arch_substack/draft_v2.md` §1–7, §11, and from the repository: `ACTORS_INVENTORY.md`, `FILE_STRUCTURE.md`, `interface/README.md`, `actors/cpp/CLAUDE_AGENT_GUIDE.md` and `actors/README.md` for the framework; `frame_kaspr/include/frame/mtim/act/TIMER_USAGE.md` and `mq0/MQ0_CLIENT_GUIDE.md` for the timer and the console; `light/README.md` and `light/SHADOW_ALGORITHM.md` for the execution layer; `STRATEGY_SIMULATOR_GUIDE.md` and `actors/rust/interop/README.md` for the strategy; `actors/cpp/include/actors/act/GROUP_SIM.md` for the determinism of the group.*
+*From `arch_substack/draft_v2.md` §1–7, §11, and from the repository: `ACTORS_INVENTORY.md`, `FILE_STRUCTURE.md`, `interface/README.md`, `actors/cpp/CLAUDE_AGENT_GUIDE.md` and `actors/README.md` for the framework; `frame_kaspr/include/frame/mtim/act/TIMER_USAGE.md` and `mq0/MQ0_CLIENT_GUIDE.md` for the timer and the console; `light/README.md` and `light/SHADOW_ALGORITHM.md` for the execution layer; `STRATEGY_SIMULATOR_GUIDE.md` and `actors/cpp/include/actors/act/GROUP_SIM.md` for the determinism of the group.*
 
 **N.1.1 Actors throughout.** Every component, from the socket reader through the feed arbitrator, the decoders, the books, the execution layer, the order manager and the sessions to the strategy, is an actor; none holds a reference to another's state, and no handler can observe which thread invoked it.
 
@@ -22,7 +22,7 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 **N.1.5 The actor library.** The actors by role: ingest, books, execution, sessions, services. The two delivery modes the ingest chain fixes by construction. Fan-out by subscription, so that a producer has no compile-time knowledge of its consumers. Actors created at run time for instrument universes that cannot be enumerated. The two coordination objects that are not actors and should be.
 
-**N.1.6 The execution layer and the strategy.** A strategy does not place passive orders; it moves a target and the execution layer works the difference. A strategy is one actor with two handlers, in twenty lines, and the same actor can be written in Rust.
+**N.1.6 The execution layer and the strategy.** A strategy does not place passive orders; it moves a target and the execution layer works the difference. A strategy is one actor with two handlers, in twenty lines.
 
 **N.1.7 The three operating modes.** Replay from a recording, simulation on live data, and live execution are one graph of actors with the data source and the path to the venue substituted at its two edges. The two choices are independent. The clock is a property of the data source, which is what makes replay deterministic.
 
@@ -38,7 +38,7 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 ## N.3 Agentic software engineering
 
-*From `substack/agentic_sdlc.md` (8,424 words) and `~/update_kaspar/ARTICLE_ai_rust.md` (1,101 words), and from the repository: `CLAUDE.md` and `actors/cpp/CLAUDE_AGENT_GUIDE.md`, which are the written constraints a generator is given, and `actors/rust/DEVELOPER_GUIDE.md` for the second implementation.*
+*From `substack/agentic_sdlc.md` (8,424 words), and from the repository: `CLAUDE.md` and `actors/cpp/CLAUDE_AGENT_GUIDE.md`, which are the written constraints a generator is given.*
 
 **N.3.1 Generation at the design stage.** A model given an intent in English produces a design, which is checked for completeness before anything is built, and the components are then generated one at a time from sections of it. Two runs of code generation produce two systems; two runs of design generation produce one.
 
@@ -48,11 +48,9 @@ The table at the end lists the chapters that the remaining articles give, which 
 
 **N.3.4 The actor model as the constraints.** Private state, message interfaces, one handler per message type, typed messages, an ownership rule, and topology as configuration. Each is enforced by the compiler, the runtime or the interfaces rather than by instruction, and each constraint is enforced at the earliest level that can enforce it. What the framework cannot enforce, which is what a generator may modify, is enforced by the environment it is given.
 
-**N.3.5 The language as a second filter.** The same argument applied one level down: the value of a language for generated code is how much of the generator's mistakes another machine can reject before a person has to trust it. A compiled language makes that check total rather than dependent on test coverage, and a compiler that rejects aliasing, lifetime and concurrency errors rejects the classes a generator produces most often. The limit, stated as the article states it: the compiler accepts a program that is wrong about what it was asked to do.
+**N.3.5 What a design is.** For each actor, the state it owns, the messages it handles, and for each handler what it does, the conditions it requires and guarantees, and what it emits. English under fixed headings, so that the structure is checkable and free prose appears only inside one handler. Closure checked before any handler is written: every message emitted has a handler, and every message handled has a source. The three levels of correctness, and what establishes each.
 
-**N.3.6 What a design is.** For each actor, the state it owns, the messages it handles, and for each handler what it does, the conditions it requires and guarantees, and what it emits. English under fixed headings, so that the structure is checkable and free prose appears only inside one handler. Closure checked before any handler is written: every message emitted has a handler, and every message handled has a source. The three levels of correctness, and what establishes each.
-
-**N.3.7 The lifecycle and the roles.** One design and one gate, then one component per generator in parallel, then integration, then measurement. The roles, by what each receives, produces and may not change. Why a line-by-line reading of generated code is not the mechanism that establishes correctness, which five checks replace it, and where a person's judgment still decides.
+**N.3.6 The lifecycle and the roles.** One design and one gate, then one component per generator in parallel, then integration, then measurement. The roles, by what each receives, produces and may not change. Why a line-by-line reading of generated code is not the mechanism that establishes correctness, which five checks replace it, and where a person's judgment still decides.
 
 ## N.4 The case: venue connectivity for nineteen venues
 
@@ -86,7 +84,6 @@ The two coordination objects. The design step of N.3, which has not been built, 
 |---|---|---|
 | The feed and the rules it sets | Design Principles for HFT Systems | 4,771 |
 | Measuring and optimising a path | An Agent That Optimizes Latency on Any Path | 4,620 |
-| The framework in C++ and in Rust | the two implementation articles | 4,430 |
 | Mailboxes and memory | the mailbox, lock-free, CAS-storm, sharding, batching and allocator articles | 8,295 |
 | Actors on an FPGA | From C++ Actors to FPGA Circuits; CPU Actors and FPGA Actors across PCIe | 8,649 |
 | The market-data handler on the card | A CME Market Data Handler in FPGA Actors | 2,571 |
