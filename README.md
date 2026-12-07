@@ -22,6 +22,9 @@
 
 **Kaspar-hft** takes a strategy through three stages on one code path: simulation from packet captures, paper trading on live market data, and live execution. It is a production trading system *and* a queue-position-accurate order-book simulator, built on a C++20 actor framework. It is not tied to one market: the feed handler and the order-entry session are pluggable, and it ships with CME's MDP3 market data and iLink 3 order entry pre-built and CME-certified, plus order routing through Trading Technologies (TT) over FIX 4.4, TT-certified. Equities or other venues need their own handlers for those two pieces; the book, simulator, actor framework and strategy code are the same.
 
+**Contact Author Vincent Mayeski:** 
+[LinkedIn](https://www.linkedin.com/in/vmayeski/) — [Email](mailto:mayeski@gmail.com) - [Substack](https://vincentmayeski.substack.com/)
+
 ## Kaspar-hft highlights
 
 - **Low-latency actor framework:** No data races, no locks in your code, and almost no framework overhead.
@@ -50,9 +53,6 @@ The same strategy code, the same execution algorithm and the same book run in PC
 **Why actors?** Each actor owns its private state and communicates only by messages, so no mutable state is shared between actors: no memory-level data races, no torn reads or writes, and no locks in your own code. You reason about one message at a time against consistent state. The one remaining way to deadlock is a cycle of synchronous `fast_send` calls. Actor code is also unusually easy for AI coding agents to write: the model is simple, the framework's documentation is written for them, and an actor comes with a natural self-contained unit test — send a message in, assert on the reply. The usual objection to the actor model is the messaging overhead; Kaspar answers it with `fast_send`, which runs the receiver's handler inline on the caller's thread and returns the reply as a value (**about 7.5 ns of overhead over a direct call**).
 
 Named after [Kasprowy Wierch](https://en.wikipedia.org/wiki/Kasprowy_Wierch) — *"a peak of a long crest in the Western Tatras, one of Poland's main winter ski areas."*
-
-**Contact Vincent Mayeski:** 
-[LinkedIn](https://www.linkedin.com/in/vmayeski/) — [Email](mailto:mayeski@gmail.com) - [Substack](https://vincentmayeski.substack.com/)
 
 ## Production-grade session handling — CME- and TT-certified
 
