@@ -19,6 +19,9 @@ One row per term or repeated fact. Chapter numbers are revision 8 (2027-01-01). 
 | counted boundary | 3 | 3 | the dataflow functions that move a known number of envelopes between a top level's ports and its tasks so that co-simulation terminates | no |
 | global-queue semantics | 4 | 4 | the calculus with one thread, the home thread of every actor, and one FIFO queue in place of per-actor mailboxes | yes |
 | send-then-wait | 4 | 4 | the pattern in which a caller sends a request and its frame blocks until a reply message arrives | no |
+| relative slippage | 8 | 8 | the mean of the buy and sell legs' slippage against the arrival mid of a window, equal to half the difference of the two legs' volume-weighted fill prices | yes |
+| order-placement rate | 8 | 8 | the fraction of qualifying adds the algorithm shadows | yes |
+| cancel mirroring | 8 | 8 | cancellation of a shadow on the delete or trade message carrying the followed order's identifier | yes |
 | socket-to-book latency | 2 | 2 | the interval from the software timestamp at the socket read to the publication of the book update | yes |
 | publisher | 3 | 10 | | yes |
 | publisher period | 3 | 10 | | yes |
@@ -27,7 +30,7 @@ One row per term or repeated fact. Chapter numbers are revision 8 (2027-01-01). 
 | stage | 2 | 10 | | yes |
 | service time | 2 | 10 | | yes |
 | queueing wait | 2 | 10 | | yes |
-| end-of-burst | 10 | 10 | | yes |
+| end-of-burst | 8 | 10 | | yes |
 | the six rules | 10 | 10 | | no |
 | ingest chain | 11 | 11 | the sequence of actors through which a datagram passes before it reaches a book | yes |
 | tach book | 11 | 11 | | no |
