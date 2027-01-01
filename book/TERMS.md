@@ -44,8 +44,8 @@ One row per term or repeated fact. Chapter numbers are revision 8 (2027-01-01). 
 | fill inference | 5 | 5 | the rule by which a simulator decides from recorded events whether and when a simulated order executes | no |
 | chunk | – | – | (unassigned: no chapter of revision 8 uses the term; row kept for reassignment) | no |
 | implementation shortfall | 1 | 7 | | yes |
-| reservation price | 6 | 6 | | yes |
-| skew | 6 | 6 | | yes |
+| reservation price | 6 | 6 | the price at which a market maker holding $q$ units is indifferent between keeping the position and trading one unit; under exponential utility and an arithmetic Brownian reference price, $r = s - q\gamma\sigma^2(T-t)$ | yes |
+| skew | 6 | 6 | the displacement of the midpoint of a market maker's two quotes from the reference price; in Section 6.13 a function of the inventory and of the imbalance at the best | yes |
 | slippage probe | 9 | 9 | | no |
 | paced replay | 9 | 9 | | no |
 | half-life | 5 | 5 | the delay over which the expected value of a signal falls to one half | yes |

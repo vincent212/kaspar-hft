@@ -58,6 +58,7 @@ def main(paths):
     ledger = numbers_in_ledger(); failures = 0; term_rows = terms()
     for p in map(pathlib.Path, paths):
         n = chapter_num(p); text = p.read_text(); body = strip_code(text)
+        body = re.sub(r"^(#+ .*?)\s*<!--\s*\[Designed\]\s*-->", r"\1 [Designed]", body, flags=re.M)  # a status tag lives in a comment on the heading line (STYLE 1d); surface it for the number check before comments are dropped
         prose = re.sub(r"^>.*$", "", body, flags=re.M)        # drop quotes
         prose = re.sub(r"<!--.*?-->", "", prose, flags=re.S)  # drop comments
         def report(rule, line_no, line):

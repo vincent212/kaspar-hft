@@ -170,8 +170,9 @@ def pandoc_body(md, n):
 for c in chapters:
     if c["n"] in parts:
         out.append(r"\part{%s}" % tex(parts[c["n"]]))
-    out.append(r"\chapter{%s}" % tex(c["title"]))
     md = drafted(c["n"])
+    rh = re.search(r"<!--\s*running-head:\s*(.*?)\s*-->", md) if md else None   # a short title for the page header, when the chapter file declares one
+    out.append(r"\chapter[%s]{%s}" % (tex(rh.group(1)), tex(c["title"])) if rh else r"\chapter{%s}" % tex(c["title"]))
     if md:
         out.append(pandoc_body(md, c["n"])); out.append(""); continue
     out.append(r"\noindent\textit{Source: %s}" % tex(c["src"]))
