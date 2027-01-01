@@ -221,6 +221,10 @@ namespace frame
         // (1/1/2027, see process_market_data); reported at shutdown.
         uint64_t num_cross_seen = 0;
         uint64_t first_cross_tx = 0, last_cross_tx = 0;
+        // LIVE: real orders that reached the contra touch in the current transaction,
+        // uncrossed at its end if still crossing (OB::resolve_crosses, note at OB::add).
+        struct pending_cross_t { en::bs side; int px; en::x venue; uint64_t txtim; };
+        std::vector<pending_cross_t> pending_crosses;
 
         std::ofstream obfile;
 
@@ -750,6 +754,8 @@ namespace frame
                      en::x mkt) noexcept;
 
         void fill(OrderQ *q, Order *s, int sz, int px, uint64_t) noexcept;
+        void resolve_crosses() noexcept;
+        void uncross(en::bs side, int px, en::x venue, uint64_t txtim) noexcept;
         void notifybbbosubs(
                             uint64_t tx_time,
                             en::bs side, 

@@ -245,7 +245,13 @@ void SimKaspr::create_order_books()
             boost::format("asset id %d for %s exceeds the book table (%zu)")
               % a->id % a->name % order_books_[venue_].size());
 
-    auto ob = new frame::ob::act::OB(nullptr, true /*cross_check*/, this, j, pt_model);
+    // SIM_UNCROSS=1: the books run as live (cross_check false): a book left
+    // crossed by a real order is uncrossed at the end of that order's
+    // transaction (OB::resolve_crosses) and counted, never fatal. For
+    // recordings with a feed or recovery fault. Off: the crossed-book check.
+    static const bool uncross = std::getenv("SIM_UNCROSS") != nullptr;
+    if (uncross) std::cerr << "SimKaspr: SIM_UNCROSS: books uncross as live (no crossed-book check)" << std::endl;
+    auto ob = new frame::ob::act::OB(nullptr, !uncross /*cross_check*/, this, j, pt_model);
     group_->add(ob);
     order_books_[venue_][j] = ob;
     books_.push_back(ob);

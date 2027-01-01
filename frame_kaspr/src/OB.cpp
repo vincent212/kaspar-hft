@@ -62,13 +62,19 @@ using namespace frame::ob;
 // LIVE (do_cross_check false, kaspr.cpp) cannot abort -- that would leave real
 // orders resting at CME with nothing managing them -- so it cancels the real
 // contra orders the arriving order crossed through, and walks the inside past
-// the levels it just emptied.
+// the levels it just emptied (uncross).
 //
-// Doing it HERE, in add(), is the whole point. The arriving order IS the
-// aggressor, so the side needs no guessing, the crossed range is known
-// (best_ask..px), the record continues to be processed normally, and the book
-// is never left crossed for a later record to trip over. TachBook's
-// UNCROSS_BOOK (frame/ob/act/TachBook.hpp:416) is the same design.
+// It does so at the END OF THE ARRIVING ORDER'S TRANSACTION, the point the
+// simulation checks, and only if the book is still crossed then
+// (resolve_crosses). add() only records the crossing order (pending_crosses):
+// the arriving order IS the aggressor, so the side needs no guessing and the
+// crossed range is known (best_ask..px). Uncrossing in add() itself cancelled
+// orders CME was about to delete: for a buy that lifts the asks, CME lists the
+// buyer's resting remainder (a BID at the ask price) BEFORE the deletes of the
+// asks it filled, in the same transaction, so every such buy "crossed" for a
+// few records (10/30/2026: 12,752 real asks cancelled in two hours, every one
+// deleted by CME 0-18 ms later; sells list the bid deletes first). TachBook's
+// UNCROSS_BOOK (frame/ob/act/TachBook.hpp:416) is the per-record design.
 
 // #define DBG_MSG  // Disabled - enable only for local debugging to avoid production overhead
 
@@ -717,56 +723,6 @@ void act::OB::add(
             std::cerr << ">>> FILLSTRAY: " << mda::OrderID::id(stray_o->get_id()) << " " << ctim.date << " " << ctim.ns << std::endl;
 #endif
           }
-          // Uncross, live only. See the note at the head of add().
-          else if (!do_cross_check && !stray_o->issim() &&
-                   stray_o->get_side() == en::bs::SEL)
-          {
-            // Read the exchange id BEFORE the cancel: do_canc -> canc_notify ->
-            // remove_order deletes the Order, so stray_o is dangling after it.
-            const uint64_t xoid = stray_o->get_exordid();
-            const int      xsz  = stray_o->get_sz();
-            do_canc(q_i, stray_o, tmp_px, xsz, 0, en::mt::CANCD, venue);
-
-            // OB::ordermap keeps its entry for this order, deliberately.
-            //
-            // The entry is keyed by the exchange orderID and outlives the order
-            // we just destroyed, but nothing ever acts on it again:
-            //
-            //  - the exchange's own DELETE finds it, builds a CANCD for a chopid
-            //    that is no longer in the level's qordermap, and mod() takes
-            //    mod_order_that_is_not_found -> non-sim branch -> return. The
-            //    "skips the BBO re-walk" hazard in that path needs the order to
-            //    still be RESTING; this one is gone from the book and the inside
-            //    was re-walked here, at cancel time.
-            //  - a re-ADD of the same orderID cannot reach the "order added
-            //    twice" guard, because the only thing that re-sends an ADD is a
-            //    recovery, and a recovery calls clear(), which begins with
-            //    ordermap.clear().
-            //
-            // So an erase here would buy nothing -- and doing it at this point
-            // would be actively wrong: this runs inside add(), which
-            // data_handler reaches through process_q() while holding a raw
-            // order_info_t* into ordermap (:2103, written through at :2191).
-            // ordermap is a std::flat_map, so erase() shifts later elements and
-            // invalidates that pointer.
-
-            ++num_cross_recover;
-            ++uncrossed_here;
-
-            // Name what was deleted. This is the one place the book destroys a
-            // REAL exchange order, so the shutdown banner's "prices around those
-            // events are not trustworthy" needs a time, a price and an id to
-            // point at -- TRACEORDERS is defined nowhere in the tree, so without
-            // this the event left no trace at all.
-            log_err("%s UNCROSS: cancelled real %s exordid=%llu sz=%d at px=%d "
-                    "(bid %d ask %d, incoming %s px=%d) -- prices here are suspect",
-                    get_name(), (side == en::bs::BUY ? "ASK" : "BID"),
-                    (unsigned long long)xoid, xsz, tmp_px, best_bid, best_ask,
-                    en::to_string(side), px);
-#ifdef TRACEORDERS
-            std::cerr << ">>> CANCSTRAY: " << mda::OrderID::id(stray_o->get_id()) << " " << ctim.date << " " << ctim.ns << std::endl;
-#endif
-          }
           stray_o = next;
         }
         tmp_px += 1;
@@ -806,56 +762,6 @@ void act::OB::add(
             fill(q_i, stray_o, stray_o->get_sz(), tmp_px, txtim);
 #ifdef TRACEORDERS
             std::cerr << ">>> FILLSTRAY: " << mda::OrderID::id(stray_o->get_id()) << " " << ctim.date << " " << ctim.ns << std::endl;
-#endif
-          }
-          // Uncross, live only. See the note at the head of add().
-          else if (!do_cross_check && !stray_o->issim() &&
-                   stray_o->get_side() == en::bs::BUY)
-          {
-            // Read the exchange id BEFORE the cancel: do_canc -> canc_notify ->
-            // remove_order deletes the Order, so stray_o is dangling after it.
-            const uint64_t xoid = stray_o->get_exordid();
-            const int      xsz  = stray_o->get_sz();
-            do_canc(q_i, stray_o, tmp_px, xsz, 0, en::mt::CANCD, venue);
-
-            // OB::ordermap keeps its entry for this order, deliberately.
-            //
-            // The entry is keyed by the exchange orderID and outlives the order
-            // we just destroyed, but nothing ever acts on it again:
-            //
-            //  - the exchange's own DELETE finds it, builds a CANCD for a chopid
-            //    that is no longer in the level's qordermap, and mod() takes
-            //    mod_order_that_is_not_found -> non-sim branch -> return. The
-            //    "skips the BBO re-walk" hazard in that path needs the order to
-            //    still be RESTING; this one is gone from the book and the inside
-            //    was re-walked here, at cancel time.
-            //  - a re-ADD of the same orderID cannot reach the "order added
-            //    twice" guard, because the only thing that re-sends an ADD is a
-            //    recovery, and a recovery calls clear(), which begins with
-            //    ordermap.clear().
-            //
-            // So an erase here would buy nothing -- and doing it at this point
-            // would be actively wrong: this runs inside add(), which
-            // data_handler reaches through process_q() while holding a raw
-            // order_info_t* into ordermap (:2103, written through at :2191).
-            // ordermap is a std::flat_map, so erase() shifts later elements and
-            // invalidates that pointer.
-
-            ++num_cross_recover;
-            ++uncrossed_here;
-
-            // Name what was deleted. This is the one place the book destroys a
-            // REAL exchange order, so the shutdown banner's "prices around those
-            // events are not trustworthy" needs a time, a price and an id to
-            // point at -- TRACEORDERS is defined nowhere in the tree, so without
-            // this the event left no trace at all.
-            log_err("%s UNCROSS: cancelled real %s exordid=%llu sz=%d at px=%d "
-                    "(bid %d ask %d, incoming %s px=%d) -- prices here are suspect",
-                    get_name(), (side == en::bs::BUY ? "ASK" : "BID"),
-                    (unsigned long long)xoid, xsz, tmp_px, best_bid, best_ask,
-                    en::to_string(side), px);
-#ifdef TRACEORDERS
-            std::cerr << ">>> CANCSTRAY: " << mda::OrderID::id(stray_o->get_id()) << " " << ctim.date << " " << ctim.ns << std::endl;
 #endif
           }
           stray_o = next;
@@ -1038,6 +944,11 @@ void act::OB::add(
   // adjust bbbo unless it is a sim order
   if (!sim)
   {
+    // LIVE: a real order reaching the contra touch is uncrossed at the end of
+    // its transaction, if the book is still crossed then (resolve_crosses).
+    if (!do_cross_check &&
+        ((side == en::bs::BUY && px >= best_ask) || (side == en::bs::SEL && px <= best_bid)))
+      pending_crosses.push_back({side, px, venue, txtim});
 #ifdef FILLSTRAYSIM
     fill_stray_sim_orders();
 #endif
@@ -1507,6 +1418,79 @@ void act::OB::fill(OrderQ *q, Order *s, int sz, int px, uint64_t tim) noexcept
     q->fill_notify(s, fillsz, -1, px, en::mt::EXEC, tim, &ret_path_);
     ASSERT(s->get_sz() > 0, "partial fill but size is < 0");
   }
+}
+
+// LIVE: uncross what the transaction just completed left crossed (see the note at
+// the head of add()). A crossing add whose contra orders CME deleted in the same
+// transaction finds nothing to do; one still crossed by them is uncrossed now.
+// Not while the instrument is not matching: a pre-open book crosses legitimately.
+void act::OB::resolve_crosses() noexcept
+{
+  if (pending_crosses.empty()) return;
+  if (matching)
+    for (const auto &c : pending_crosses)
+      if (best_bid >= best_ask &&
+          ((c.side == en::bs::BUY && best_ask <= c.px) || (c.side == en::bs::SEL && best_bid >= c.px)))
+        uncross(c.side, c.px, c.venue, c.txtim);
+  pending_crosses.clear();
+}
+
+// Cancel the real contra orders an arriving real order at px crossed through
+// (BUY: asks in [best_ask, px]; SEL: bids in [px, best_bid]), walk the inside
+// past the emptied levels and publish it.
+void act::OB::uncross(en::bs side, int px, en::x venue, uint64_t txtim) noexcept
+{
+  const bool buy = side == en::bs::BUY;
+  auto &qs = buy ? askqs : bidqs;
+  const en::bs contra = buy ? en::bs::SEL : en::bs::BUY;
+  const int hi_q = int(qs.size()) - 1;
+  const int lo = std::max(buy ? best_ask : px, 0), hi = std::min(buy ? px : best_bid, hi_q);
+  for (int p = lo; p <= hi; ++p)
+  {
+    auto q_i = qs[p];
+    if (!q_i) continue;
+    auto o = static_cast<frame::ob::Order *>(q_i->get_head());
+    while (o)
+    {
+      auto next = static_cast<frame::ob::Order *>(o->next);
+      if (!o->issim() && o->get_side() == contra)
+      {
+        // Read the exchange id BEFORE the cancel: do_canc -> canc_notify ->
+        // remove_order deletes the Order. OB::ordermap keeps its entry, as the
+        // in-add() uncross did: the exchange's own DELETE, if one ever comes,
+        // takes mod_order_that_is_not_found.
+        const uint64_t xoid = o->get_exordid();
+        const int xsz = o->get_sz();
+        do_canc(q_i, o, p, xsz, 0, en::mt::CANCD, venue);
+        ++num_cross_recover;
+        log_err("%s UNCROSS: cancelled real %s exordid=%llu sz=%d at px=%d "
+                "(bid %d ask %d, %s px=%d still crossing at the end of its transaction) "
+                "-- prices here are suspect",
+                get_name(), (buy ? "ASK" : "BID"), (unsigned long long)xoid, xsz, p,
+                best_bid, best_ask, en::to_string(side), px);
+      }
+      o = next;
+    }
+  }
+  // The inside past the emptied levels, as mod() after a delete; bounded by the
+  // container, not maxpx (see check_for_bo_change).
+  bool real = true;
+  if (buy)
+  {
+    if (best_ask < 0 || best_ask > hi_q) ERR("best_ask out of range for askqs, increase maxpx in the universe file");
+    auto q = askqs[best_ask];
+    while (q->isempty_or_allsim() && best_ask < hi_q) q = askqs[++best_ask];
+    real = !q->isempty_or_allsim();
+  }
+  else
+  {
+    if (best_bid < 0 || best_bid > hi_q) ERR("best_bid out of range for bidqs, increase maxpx in the universe file");
+    auto q = bidqs[best_bid];
+    while (q->isempty_or_allsim() && best_bid > 1) q = bidqs[--best_bid];
+    real = !q->isempty_or_allsim();
+  }
+  if ((best_bid > 0) * (best_ask > 0) * real)
+    notifybbbosubs(txtim, contra, venue);
 }
 
 void act::OB::notifybbbosubs(
@@ -2830,6 +2814,9 @@ void act::OB::process_market_data(
   // Our own orders are skipped outright: they arrive off del_q, they are not
   // exchange transactions, and they must neither define a boundary nor trip
   // the check.
+  // LIVE: the crosses of the transaction just completed (see the note at the head of add()).
+  if (!do_cross_check && xcheck_tx && !got_payload->is_sim() && got_payload->tim > xcheck_tx)
+    resolve_crosses();
   if (matching && xcheck_tx && !got_payload->is_sim() &&
       got_payload->tim > xcheck_tx)
   {

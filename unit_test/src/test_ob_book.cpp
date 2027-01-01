@@ -436,6 +436,70 @@ TEST_P(OBBookTest, AMalformedLevelQueryDoesNotKillTheProcess) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Live (do_cross_check false): the uncross runs at the end of the crossing
+// order's transaction, not in add() (see the note at the head of OB::add).
+// ---------------------------------------------------------------------------
+
+class OBLiveBookTest : public OBBookTest {
+protected:
+  void SetUp() override {
+    OBBookTest::SetUp();
+    ob = std::make_unique<TestableOB>(nullptr, false /*do_cross_check: live*/,
+                                      nullptr /*manager*/, sym, pt);
+  }
+};
+
+// CME's order for a buy that lifts the asks: the buyer's resting remainder (a
+// bid AT the ask price) first, then the deletes of the asks it filled, one
+// transaction. The asks must still be there in the middle of it -- cancelling
+// them there is what the in-add() uncross did, 12,752 times on 10/30/2026 --
+// and the book must come out right.
+TEST_P(OBLiveBookTest, ABuyLiftingTheAsksDoesNotCancelThemMidTransaction) {
+  add(en::bs::BUY, 100, 5, kT0);
+  const auto a1 = add(en::bs::SEL, 102, 5, kT0 + 1000);
+  const auto a2 = add(en::bs::SEL, 102, 3, kT0 + 1500);
+  add(en::bs::SEL, 104, 5, kT0 + 2000);
+
+  const uint64_t tx = kT0 + 3000;
+  add(en::bs::BUY, 102, 2, tx, false);   // the remainder, before the deletes
+  EXPECT_EQ(level(en::bs::SEL, 102).sz, 8) << "the asks must not be cancelled mid-transaction";
+  del(en::bs::SEL, 102, 5, tx, a1, false);
+  del(en::bs::SEL, 102, 3, tx, a2, true);
+
+  add(en::bs::SEL, 105, 5, kT0 + 4000);   // next transaction: nothing left to uncross
+  EXPECT_EQ(bbo(), std::make_pair(102, 104));
+  EXPECT_EQ(level(en::bs::BUY, 102).sz, 2);
+}
+
+// A real stale cross -- asks CME never deletes -- is still uncrossed, once the
+// transaction is over.
+TEST_P(OBLiveBookTest, AStaleCrossIsUncrossedAtTheEndOfTheTransaction) {
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  add(en::bs::SEL, 106, 5, kT0 + 2000);
+
+  add(en::bs::BUY, 103, 2, kT0 + 3000);   // through the ask at 102, which never goes
+  EXPECT_EQ(level(en::bs::SEL, 102).sz, 5) << "not before the transaction ends";
+
+  add(en::bs::SEL, 107, 5, kT0 + 4000);   // next transaction: the check runs
+  EXPECT_LE(level(en::bs::SEL, 102).sz, 0) << "the stale ask is cancelled";
+  EXPECT_EQ(bbo(), std::make_pair(103, 106));
+}
+
+TEST_P(OBLiveBookTest, AStaleCrossOnTheSellSideIsUncrossedToo) {
+  add(en::bs::BUY, 99, 5, kT0);
+  add(en::bs::BUY, 100, 5, kT0 + 500);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+
+  add(en::bs::SEL, 100, 2, kT0 + 2000);   // at the bid, which never goes
+  EXPECT_EQ(level(en::bs::BUY, 100).sz, 5);
+
+  add(en::bs::BUY, 98, 5, kT0 + 3000);
+  EXPECT_LE(level(en::bs::BUY, 100).sz, 0);
+  EXPECT_EQ(bbo(), std::make_pair(99, 100));
+}
+
 TEST_P(OBBookTest, AnUnknownSideIsRejectedRatherThanGuessed) {
   add(en::bs::BUY, 100, 5, kT0);
   probe.clear();
@@ -452,6 +516,10 @@ TEST_P(OBBookTest, AnUnknownSideIsRejectedRatherThanGuessed) {
 // Every case above runs twice: on the full price ladder (the default, what the
 // CME replays use) and on a ring ladder (ladder_ticks, what bnsim uses).
 INSTANTIATE_TEST_SUITE_P(Ladder, OBBookTest, ::testing::Values(0, 1024),
+                         [](const ::testing::TestParamInfo<int> &i) {
+                           return i.param ? "Ring" + std::to_string(i.param) : std::string("Full");
+                         });
+INSTANTIATE_TEST_SUITE_P(Ladder, OBLiveBookTest, ::testing::Values(0, 1024),
                          [](const ::testing::TestParamInfo<int> &i) {
                            return i.param ? "Ring" + std::to_string(i.param) : std::string("Full");
                          });
