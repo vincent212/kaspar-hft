@@ -1,4 +1,4 @@
-# Chapter 8. Kaspar-HFT architecture and agentic software engineering
+# Chapter 11. Kaspar-HFT architecture and agentic software engineering
 
 ## Brief
 
@@ -12,7 +12,7 @@ the architecture article; "Don't Vibe Code. Vibe Architect and Design."; the Bin
 
 ## Sections
 
-<!-- draft the section list from the source's own table of contents -->
+<!-- section list from the source's own headings -->
 
 ## Figures
 

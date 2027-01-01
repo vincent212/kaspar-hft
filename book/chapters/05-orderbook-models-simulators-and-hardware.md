@@ -1,4 +1,4 @@
-# Chapter 7. Order-book models, simulators and hardware
+# Chapter 5. Order-book models, simulators and hardware
 
 ## Brief
 
@@ -12,7 +12,7 @@ Zenodo 24782532, 291 pages.
 
 ## Sections
 
-<!-- draft the section list from the source's own table of contents -->
+<!-- section list from the source's own headings -->
 
 ## Figures
 

@@ -1,4 +1,4 @@
-# Chapter 6. Packets, transactions and queues
+# Chapter 10. Packets, transactions and queues
 
 ## Brief
 
@@ -12,7 +12,7 @@ arXiv:2609.32848, 125 pages.
 
 ## Sections
 
-<!-- draft the section list from the source's own table of contents -->
+<!-- section list from the source's own headings -->
 
 ## Figures
 

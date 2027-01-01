@@ -32,7 +32,7 @@ value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
 0.4,s,time to fill in the example,survey §1.2 (Fills),survey §1.2,stylised,2,"2,5,15"
 4999.875,price,mid one second after the fill,survey §1.2 (Profit),survey §1.2,stylised,2,2
 -0.125,points,mark-out of the example buy at h = 1 s,survey §1.2 (Profit),survey §1.2,stylised,2,"2,5,15"
-537,races per day,latency-arbitrage races per FTSE 100 symbol,Aquilina Budish O'Neill 2022,§IV.A ("Races per Day"),"FTSE 100 symbols, 8.5-hour day, LSE message data",1,1
+537,races per day,latency-arbitrage races per FTSE 100 symbol,Aquilina Budish O'Neill 2022,"§IV.A (""Races per Day"")","FTSE 100 symbols, 8.5-hour day, LSE message data",1,1
 20,%,share of trading volume accounted for by race trades,Aquilina Budish O'Neill 2022,abstract,FTSE 100,1,1
 5,µs,lower bound of the modal race duration,Aquilina Budish O'Neill 2022,abstract,modal race 5-10 millionths of a second,1,1
 10,µs,upper bound of the modal race duration,Aquilina Budish O'Neill 2022,abstract,as above,1,1
@@ -43,31 +43,31 @@ value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
 1.7,trillion USD,live institutional executions measured,Frazzini Israel Moskowitz 2018,abstract and §1,"one money manager, Aug 1998 to Jun 2016",1,1
 21,developed equity markets,markets covered by the execution sample,Frazzini Israel Moskowitz 2018,abstract,as above,1,1
 19,years,span of the execution sample,Frazzini Israel Moskowitz 2018,abstract,as above,1,1
-63,%,lower bound of market makers' share of high-frequency volume,Hagströmer and Nordén 2013,abstract,"abstract only; paper not obtained; Swedish equities per Baron et al. 2019 footnote 3",1,1
+63,%,lower bound of market makers' share of high-frequency volume,Hagströmer and Nordén 2013,abstract,abstract only; paper not obtained; Swedish equities per Baron et al. 2019 footnote 3,1,1
 72,%,upper bound of market makers' share of high-frequency volume,Hagströmer and Nordén 2013,abstract,as above,1,1
 81,%,lower bound of market makers' share of high-frequency limit-order traffic,Hagströmer and Nordén 2013,abstract,as above,1,1
 86,%,upper bound of market makers' share of high-frequency limit-order traffic,Hagströmer and Nordén 2013,abstract,as above,1,1
 4,trades in five,share of one market maker's trades executed passively,Menkveld 2013,via Zenodo 24782532 §13.1,"one firm; figure taken from the survey, Menkveld not obtained",1,1
 25,stocks,Swedish stocks in the latency sample,Baron Brogaard Hagströmer Kirilenko 2019,§2,largest by market capitalisation; January 2010 to December 2014,1,1
-7.5,µs,publisher period of the CME market-data publisher,arXiv:2609.32848,abstract and §5.4,"NQ front month; measured as the inverse of the maximum send rate",3,"1,3,12,26"
-9,ns,cost of a fast_send dispatch,arXiv:2609.21173,abstract and §9.1,AMD EPYC 9374F,10,"1,10"
-90,ns,round trip between two actors sharing a thread in a group,arXiv:2609.21173,§9.2 and Table 5,AMD EPYC 9374F,11,"1,11"
-3.4,µs,round trip between two actors on separate cores by asynchronous send,arXiv:2609.21173,§9.2 and Table 5,"AMD EPYC 9374F; condition-variable wake",11,"1,11"
-0.8,µs,lower bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,"live CME MDP3; ES, NQ and ZN; decode and book update on the socket-reader thread",21,"1,21"
-1.1,µs,upper bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,as above,21,"1,21"
-16,µs,service time up to which a single thread shows no queueing tail at p99 on this feed,arXiv:2609.32848,§4 and Corollary 2,"NQ packet arrivals; constant-service queue",12,"1,12"
+7.5,µs,publisher period of the CME market-data publisher,arXiv:2609.32848,abstract and §5.4,NQ front month; measured as the inverse of the maximum send rate,3,"1,3,12,26"
+9,ns,cost of a fast_send dispatch,arXiv:2609.21173,abstract and §9.1,AMD EPYC 9374F,2,2
+90,ns,round trip between two actors sharing a thread in a group,arXiv:2609.21173,§9.2 and Table 5,AMD EPYC 9374F,2,2
+3.4,µs,round trip between two actors on separate cores by asynchronous send,arXiv:2609.21173,§9.2 and Table 5,AMD EPYC 9374F; condition-variable wake,2,2
+0.8,µs,lower bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,"live CME MDP3; ES, NQ and ZN; decode and book update on the socket-reader thread",2,2
+1.1,µs,upper bound of the socket-to-book median on the one-thread path,arXiv:2609.21173,§10 and Table 8,as above,2,2
+16,µs,service time up to which a single thread shows no queueing tail at p99 on this feed,arXiv:2609.32848,§4 and Corollary 2,NQ packet arrivals; constant-service queue,12,"1,12"
 32,µs,service time at which the p99.99 wait reaches four to five times the service time,arXiv:2609.32848,§4,as above,12,"1,12"
 246,sessions,ES sessions replayed in the execution evaluation,arXiv:2609.18019,§8 and Table 3,calendar 2025; regular sessions,18,"1,18"
 9592,windows,completed ten-minute windows in the passive arm,arXiv:2609.18019,Table 3,"100 contracts each side per window, 09:29 to 16:00 ET",18,"1,18"
-0.0955,ticks per contract,relative slippage of the passive arm at zero simulated latency,arXiv:2609.18019,Table 3,"ES; 95% intervals clustered by session; ±0.0130",18,"1,18"
-0.0952,ticks per contract,relative slippage of the aggressive arm at zero simulated latency,arXiv:2609.18019,Table 3,"as above; ±0.0135",18,"1,18"
+0.0955,ticks per contract,relative slippage of the passive arm at zero simulated latency,arXiv:2609.18019,Table 3,ES; 95% intervals clustered by session; ±0.0130,18,"1,18"
+0.0952,ticks per contract,relative slippage of the aggressive arm at zero simulated latency,arXiv:2609.18019,Table 3,as above; ±0.0135,18,"1,18"
 0.011,ticks per contract per ms,rate at which passive cost rises with delay,arXiv:2609.18019,§9 and Table 5,"same delay on order, cancel and feed, 0 to 5 ms",18,"1,18"
 0.042,ticks per contract per ms,rate at which aggressive cost rises with delay,arXiv:2609.18019,§9 and Table 5,as above,18,"1,18"
-20,ns,actor-to-actor round trip on the card,Zenodo 24573048,abstract and Table 7,"RTL co-simulation on a KU5P at 250 MHz; 5 cycles",25,"1,25"
+20,ns,actor-to-actor round trip on the card,Zenodo 24573048,abstract and Table 7,RTL co-simulation on a KU5P at 250 MHz; 5 cycles,25,"1,25"
 250,MHz,clock at which the FPGA design was placed and routed,Zenodo 24573048,§9,Kintex UltraScale+ KU5P; critical path 3.47 ns,25,"1,25"
 30044560,packets,packets of a CME session run through the clock-by-clock model,Zenodo 24573048,abstract and Table 9,one session,25,"1,25"
 8,clocks,maximum work after a packet's last byte in the clock-by-clock model,Zenodo 24573048,Table 9,"mean 5.2 clocks over 30,044,560 packets",25,"1,25"
-19,venues,venues for which gateway software was generated,substack/kaspar_global_connectivity.md,"Status of the generated handlers",development branch; none certified,24,"1,24"
+19,venues,venues for which gateway software was generated,substack/kaspar_global_connectivity.md,Status of the generated handlers,development branch; none certified,24,"1,24"
 0.5,ticks,half spread earned by a filled passive order in the decomposition table,Zenodo 24782532,Example 13.2,"stylised; one-tick spread, no rebate",2,2
 0.20,ticks,adverse selection at the front of the queue in the decomposition table,Zenodo 24782532,Example 13.2,stylised,2,2
 0.45,ticks,adverse selection at the back of the queue in the decomposition table,Zenodo 24782532,Example 13.2,stylised,2,2
@@ -75,8 +75,76 @@ value,unit,quantity,source,locator,conditions,owning_chapter,stated_in_chapters
 0.05,ticks,expected profit given a fill at the back of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
 0.24,ticks,unconditional expected profit at the front of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
 0.0125,ticks,unconditional expected profit at the back of the queue,Zenodo 24782532,Example 13.2,stylised,2,2
-80,%,share of samples in the majority class of a three-class target on a large-tick instrument,Zenodo 24782532,Example 2.1,"stylised; short horizon",2,2
+80,%,share of samples in the majority class of a three-class target on a large-tick instrument,Zenodo 24782532,Example 2.1,stylised; short horizon,2,2
 75,%,accuracy of a model that is useful while scoring below the majority-class rate,Zenodo 24782532,Example 2.1,stylised,2,2
 65,%,out-of-sample R-squared of the same-period regression on the best queues,Zenodo 24782532,§4.2 citing Cont Kukanov Stoikov 2014,large US stocks,4,"2,4"
 84,%,out-of-sample R-squared when imbalance is integrated over deeper levels,Zenodo 24782532,§4.2,large US stocks,4,"2,4"
 441,works,works cited by the survey,Zenodo 24782532,§2.2,"294 peer-reviewed, 69 preprints, 13 books, 65 other",2,2
+50,million,y/throughput lever. Akka's own microbenchmark reports on the order of 50 million messages per second on a single,Lightbend 2012,§2.2 of the chapter; paper section/table as cited there,see chapter text,2,2
+1.09,×,"ecent study found CAF only marginally ahead of Akka on average, about 1.09× at 20 threads, and behind it on nine o",Lohstroh et al. 2023 (Savina),§2.2 of the chapter; paper section/table as cited there,see chapter text,2,2
+7,µs,crosses a thread through an asynchronous mailbox the median is about 7 µs and part of the tail is mailbox-queu,arXiv:2609.21173,§2.5 of the chapter; paper section/table as cited there,see chapter text,2,2
+64,bytes,converged on the working set. Blocks are rounded up to a multiple of 64 bytes and the slab is aligned to 64 byt,arXiv:2609.21173,§2.12 of the chapter; paper section/table as cited there,see chapter text,2,2
+128,ns,"easurements of  n the reference host and the grouped round trip, give 128 ns against 92 ns for the mean and a max",arXiv:2609.21173,§2.12 of the chapter; paper section/table as cited there,see chapter text,2,2
+92,ns,"n the reference host and the grouped round trip, give 128 ns against 92 ns for the mean and a maximum of 5.5 ms",arXiv:2609.21173,§2.12 of the chapter; paper section/table as cited there,see chapter text,2,2
+5.5,ms,"d round trip, give 128 ns against 92 ns for the mean and a maximum of 5.5 ms against 33 µs for the tail.",arXiv:2609.21173,§2.12 of the chapter; paper section/table as cited there,see chapter text,2,2
+33,µs,ive 128 ns against 92 ns for the mean and a maximum of 5.5 ms against 33 µs for the tail.,arXiv:2609.21173,§2.12 of the chapter; paper section/table as cited there,see chapter text,2,2
+1.5,µs,"st a few microseconds: a thread-to-thread switch measures near 1.2 to 1.5 µs on a pinned core, rising to a few mi",arXiv:2609.21173,§2.13 of the chapter; paper section/table as cited there,see chapter text,2,2
+13.6,million,synchronous messaging path of the same runtime was measured at 5.5 to 13.6 million round trips per second after su,arXiv:2609.21173,§2.14 of the chapter; paper section/table as cited there,see chapter text,2,2
+74,ns,"s; in the saturated throughput regime a message costs on the order of 74 ns, while in the sparse regime an indiv",arXiv:2609.21173,§2.14 of the chapter; paper section/table as cited there,see chapter text,2,2
+3,µs,"al send costs 4 to 7 µs, with condition-variable wakeups costing 1 to 3 µs each. These are measurements of the",arXiv:2609.21173,§2.14 of the chapter; paper section/table as cited there,see chapter text,2,2
+2.46,×,**Batching the asynchronous path.** The batching-and-pooling gain of 2.46× is the cross-thread counterpart of `fa,arXiv:2609.21173,§2.14 of the chapter; paper section/table as cited there,see chapter text,2,2
+8.96,million,"y on the empty-to-non-empty transition, raised throughput from 5.5 to 8.96 million round trips per second, 1.63×;",arXiv:2609.21173,§2.14 of the chapter; paper section/table as cited there,see chapter text,2,2
+1.63,×,"n, raised throughput from 5.5 to 8.96 million round trips per second, 1.63×; adding the memory pool reached 13.6 m",arXiv:2609.21173,§2.14 of the chapter; paper section/table as cited there,see chapter text,2,2
+11.3,million,"instead, pushing many messages under one lock, lowered throughput to 11.3 million round trips per second, because",arXiv:2609.21173,§2.14 of the chapter; paper section/table as cited there,see chapter text,2,2
+370,ns,"leeping removes the wakeups and nothing else: the round trip falls to 370 ns. Of the 3.4 µs, therefore, some 3 µs",arXiv:2609.21173,§2.15 of the chapter; paper section/table as cited there,see chapter text,2,2
+185,ns,"ds to sleep and waking them, and about 370 ns, two crossings of about 185 ns, is moving the message and the queue",arXiv:2609.21173,§2.15 of the chapter; paper section/table as cited there,see chapter text,2,2
+37,×,"crossings as well and reduces the round trip to 90 ns, a reduction of 37×. Replacing the remaining mailbox push",arXiv:2609.21173,§2.15 of the chapter; paper section/table as cited there,see chapter text,2,2
+30,ns,"sh and pop with an inline `fast_send` reduces the round trip to about 30 ns, amortised, the per-sample median be",arXiv:2609.21173,§2.15 of the chapter; paper section/table as cited there,see chapter text,2,2
+380,ns,"x with a consumer that never sleeps). Three runs: spinning p50 370 to 380 ns (median 370), p99 400 to 410 ns. Fro",arXiv:2609.21173,§2.15 of the chapter; paper section/table as cited there,see chapter text,2,2
+410,ns,"eps). Three runs: spinning p50 370 to 380 ns (median 370), p99 400 to 410 ns. From [@Maciejewski2026actor,  ].",arXiv:2609.21173,§2.15 of the chapter; paper section/table as cited there,see chapter text,2,2
+2.2,×,"tinguishes none of them, because thread placement moves the figure by 2.2×, more than the gap between queues. In",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+"1,470",ns,"d, the same binary run twice thirty seconds apart returned medians of 1,470 ns and 7,010 ns; pinned with `taskset`,",tech_reports/articles/queue_types/queue_types_article_epyc.md,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+"7,010",ns,"inary run twice thirty seconds apart returned medians of 1,470 ns and 7,010 ns; pinned with `taskset`, the four que",tech_reports/articles/queue_types/queue_types_article_epyc.md,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+"3,240",ns,"moves the same number from 1,470 ns with both threads on one core, to 3,240 ns on a pair of SMT siblings, to about",tech_reports/articles/queue_types/queue_types_article_epyc.md,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+"7,000",ns,"threads on one core, to 3,240 ns on a pair of SMT siblings, to about 7,000 ns across two core complexes; and the f",tech_reports/articles/queue_types/queue_types_article_epyc.md,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+70,ns,"me. On a shared, grouped thread `LockFreeMPSC` has the lowest median, 70 ns, 1.3× below `BQueue`, because its pu",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+1.3,×,"a shared, grouped thread `LockFreeMPSC` has the lowest median, 70 ns, 1.3× below `BQueue`, because its push and p",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+584.9,ns,"e market-data regime of the case study, `BQueueBatched` is fastest at 584.9 ns per message, draining an entire pack",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+68,%,"fect  decomposes, and `BQueue` trails by under 4%; `ShardedBQueue` is 68% slower than `BQueueBatched` and stably",tech_reports/articles/queue_types/queue_types_article_epyc.md,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+6.6,µs,"four NUMA nodes, `ShardedBQueue` leads in every column, a push p99 of 6.6 µs against 69.9 µs for `BQueue`, 10.6×,",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+69.9,µs,", `ShardedBQueue` leads in every column, a push p99 of 6.6 µs against 69.9 µs for `BQueue`, 10.6×, and 3.6× the th",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+10.6,×,"s in every column, a push p99 of 6.6 µs against 69.9 µs for `BQueue`, 10.6×, and 3.6× the throughput, because its",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+3.6,×,"column, a push p99 of 6.6 µs against 69.9 µs for `BQueue`, 10.6×, and 3.6× the throughput, because its independen",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+16.5,µs,"he other two regimes. `LockFreeMPSC` is second under fan-in, a p99 of 16.5 µs, and the least stable row measured:",arXiv:2609.21173,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+1.8,×,"a p99 of 16.5 µs, and the least stable row measured: its p99.9 moved 1.8× across the three runs, and in the grou",tech_reports/articles/queue_types/queue_types_article_epyc.md,§2.16 of the chapter; paper section/table as cited there,see chapter text,2,2
+8.29,million,"stage data comes from a single 53-minute session on a busy afternoon, 8.29 million messages in all.",arXiv:2609.21173,§2.17 of the chapter; paper section/table as cited there,see chapter text,2,2
+7.3,µs,"On the two-stage path the book-update medians are 7.1 to 7.3 µs ( ), about 6 µs higher. The main str",arXiv:2609.21173,§2.18 of the chapter; paper section/table as cited there,see chapter text,2,2
+6,µs,"e two-stage path the book-update medians are 7.1 to 7.3 µs ( ), about 6 µs higher. The main structural differen",arXiv:2609.21173,§2.18 of the chapter; paper section/table as cited there,see chapter text,2,2
+0.42,µs,"The floor agrees to within 0.42 µs across six independent streams, 6.8",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+7.2,µs,"floor agrees to within 0.42 µs across six independent streams, 6.8 to 7.2 µs. It comprises the roughly 1 µs of de",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+4.6,×,"ruments, during a Federal Reserve release that raised the packet rate 4.6× to 9.8× within a second. The synchrono",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+9.8,×,during a Federal Reserve release that raised the packet rate 4.6× to 9.8× within a second. The synchronous per-h,arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+0.97,µs,"per-message service cost within the decode-and-book stage, is 0.31 to 0.97 µs; whether it is dominated by SBE deco",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+99.3,%,"erministically. On the trade streams a message is almost never alone, 99.3% to 99.6% having another message ahead",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+99.6,%,"cally. On the trade streams a message is almost never alone, 99.3% to 99.6% having another message ahead of them i",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+87,%,"lope rather than the mailbox queue, which is rarely occupied: between 87% and 99.7% of messages arrive to find t",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+99.7,%,"her than the mailbox queue, which is rarely occupied: between 87% and 99.7% of messages arrive to find the ring em",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+1.41,µs,"floor with no model interposed ( ); across six streams the spread is 1.41 µs, and across the three book streams 0",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+0.35,µs,"six streams the spread is 1.41 µs, and across the three book streams 0.35 µs. The second is the fitted $\mathit{i",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+6.5,×,"he Federal Open Market Committee statement, when the packet rate rose 6.5×, 4.6× and 9.8× on the three instrument",arXiv:2609.21173,§2.19 of the chapter; paper section/table as cited there,see chapter text,2,2
+0.2,µs,"ns cluster, three multicast channels and three instruments all within 0.2 µs, but the tails diverge: the p99 of E",arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+18.5,µs,"ments all within 0.2 µs, but the tails diverge: the p99 of ES book is 18.5 µs, of ZN book 57.0 µs, and of ZN trade",arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+57.0,µs,"µs, but the tails diverge: the p99 of ES book is 18.5 µs, of ZN book 57.0 µs, and of ZN trade 219.4 µs. Expressed",arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+219.4,µs,"e: the p99 of ES book is 18.5 µs, of ZN book 57.0 µs, and of ZN trade 219.4 µs. Expressed as amplification from med",arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+1.9,×,Expressed as amplification from median to p99 the streams range from 1.9× (NQ book) to 14.2× (ZN trade). A singl,arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+14.2,×,ification from median to p99 the streams range from 1.9× (NQ book) to 14.2× (ZN trade). A single figure of 8 µs wo,arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+90.5,µs,down ( ): book-update medians of 0.8 to 1.1 µs and a ZN trade p99 of 90.5 µs.,arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+6.9,µs,itional queued packet costing more than the last: ES book climbs from 6.9 µs at $\mathit{qlen}=0$ to 16.6 µs at $,arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+16.6,µs,"ore than the last: ES book climbs from 6.9 µs at $\mathit{qlen}=0$ to 16.6 µs at $\mathit{qlen}=6$, and ZN book fr",arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+21.7,µs,"{qlen}=0$ to 16.6 µs at $\mathit{qlen}=6$, and ZN book from 6.9 µs to 21.7 µs at $\mathit{qlen}=5$. This is queuei",arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+0.08,%,"th occupancy. It is a rare effect, $\mathit{qlen} \ge 3$ occurring on 0.08% of ES book messages, 2,311 of 2,861,51",arXiv:2609.21173,§2.20 of the chapter; paper section/table as cited there,see chapter text,2,2
+0.1,%,the book-update median of about 1 µs on the one-thread path and about 0.1% of the floor of about 7 µs on the two-,arXiv:2609.21173,§2.21 of the chapter; paper section/table as cited there,see chapter text,2,2
+9.10,ns,"thread, and about 30 ns by `fast_send`; a `fast_send` dispatch costs 9.10 ns against 1.63 ns for a non-inlined di",arXiv:2609.21173,§2.25 of the chapter; paper section/table as cited there,see chapter text,2,2
+966,ns,"stimators and a tenfold change in packet rate, plus a slope of 312 to 966 ns per in-packet position; 87% to 99.7%",arXiv:2609.21173,§2.25 of the chapter; paper section/table as cited there,see chapter text,2,2
+9.1,×,speedup of the spinning ungrouped round trip over the sleeping one,arXiv:2609.21173,Table 5,AMD EPYC 9374F,2,2
+110,×,"speedup of the fast_send round trip over the ungrouped asynchronous one, amortised",arXiv:2609.21173,Table 5,AMD EPYC 9374F,2,2

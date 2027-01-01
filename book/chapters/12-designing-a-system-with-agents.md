@@ -1,4 +1,4 @@
-# Chapter 9. Designing a system with agents
+# Chapter 12. Designing a system with agents
 
 ## Brief
 
@@ -30,7 +30,7 @@ the two articles on the design of a stock research system, 17,300 words, and the
 
 ## Sections
 
-<!-- draft the section list from the articles' own headings -->
+<!-- section list from the source's own headings -->
 
 ## Figures
 

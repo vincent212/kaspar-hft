@@ -1,4 +1,4 @@
-# Chapter 10. Strategy search with a language model
+# Chapter 13. Strategy search with a language model
 
 ## Brief
 
@@ -8,11 +8,11 @@ Why a language model asked for a trading strategy returns a fluent answer that f
 
 the LATSS paper, 11 pages, with its Substack article.
 
-<!-- length: 9,000 words. The method is off the trading path entirely, which is the one position for a language model that the measurements of Chapter 7 admit. -->
+<!-- length: 9,000 words. The method is off the trading path entirely, which is the one position for a language model that the measurements of Chapter 5 admit. -->
 
 ## Sections
 
-<!-- draft the section list from the articles' own headings -->
+<!-- section list from the source's own headings -->
 
 ## Figures
 

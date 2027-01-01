@@ -2,21 +2,21 @@
 """Style checks from STYLE.md section 12. Usage: tools/lint.py chapters/NN-*.md [...]"""
 import csv, re, sys, pathlib, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BANNED = r"\b(very|highly|extremely|powerful|elegant|simple|simply|just|remarkable|remarkably|compelling|seamless|seamlessly|leverage|leverages|cutting-edge|state-of-the-art|game-changing|arguably|somewhat|worth noting|it is important to note|in this section we|let us)\b"
+BANNED = r"\b(very|highly|extremely|powerful|elegant|simple(?! Binary Encoding)|simply|just|remarkable|remarkably|compelling|seamless|seamlessly|leverage|leverages|cutting-edge|state-of-the-art|game-changing|arguably|somewhat|worth noting|it is important to note|in this section we|let us)\b"
 FIGURATIVE = r"\b(worth only|is worth what|are worth what|survives? (?:the chain|every link|each link)|link of the chain|links of the chain|earns? (?:its|their) place|buys you|buys them|pays for itself|the race to|wins\b|rests? on|rested on|resting on(?! the)|builds? on|built on(?! the)|hinges? on|turns? on|stems? from|flows? from|(?<!call )(?<!synchronous )\bchains?\b(?! of (?:synchronous|fast_send|calls))|(?<!PCIe )(?<!network )(?<!Ethernet )\blinks?\b(?! layer| speed| width)|the whole point|at the end of the day|under the hood|holy grail|silver bullet|the market (?:punishes|rewards|knows|wants))"
 SLOP = r"\b(importantly|notably|crucially|fundamentally|at its core|it is worth noting|the key insight|the point is|it should be noted|needless to say|as one would expect|of course|insights?|landscape|journey|foundation(?:al)?|paradigm|ecosystem|lens|narrative|takeaways?|learnings|nuanced|sophisticated|rigorous(?:ly)?|robustly|this chapter (?:establishes|explores|examines|discusses|covers|introduces|lays)|in this chapter we|the (?:architecture|system|design|framework) (?:allows|enables|ensures|empowers)|the model captures)\b"
 TUTORIAL = r"(In words:|What it means:|In plain terms|Think of |Imagine |put simply|in other words|that is to say|a first course|like a Boolean|weather simulator)"
 COLLOQUIAL = r"\b(get|gets|got|getting|make sure|deal with|deals with|look at|looks at|come up with|end up|ends up|a lot|lots of|basically|kind of|sort of|pretty|huge|tiny|really|stuff|things?\b(?! the)|ok|okay|isn't|doesn't|don't|can't|won't|it's|that's|there's|we're|they're)\b"
 VISIBLE_NOTE = r"^\s*(?:>\s*)?(?:Status tag|Draft \d|Front matter|Stub, not drafted|To draw|TODO|FIXME|\*To draw)"
-PROCESS = r"\b(annotated tag|in this draft|in the first draft|pending extraction|to be replaced|pull request|the branch|commit [0-9a-f]{6,}|pushed|the ledger|NUMBERS\.csv|TERMS\.md|the lint|production text)\b"
-RELVERB = r"\b(fixes|fixed|drives|driven by|shapes|shaped|informs|informed by|underpins|underpinned|grounds|grounded in|anchors|anchored|(?<!packet )captures|captured|enables|enabled|allows|allowed|ensures|ensured|supports|supported by|reflects|reflected|speaks to|addresses|leverages|leveraged)\b"
+PROCESS = r"\b(annotated tag|in this draft|in the first draft|pending extraction|to be replaced|pull request|the branch(?! predictor)|commit [0-9a-f]{6,}|pushed|the ledger|NUMBERS\.csv|TERMS\.md|the lint|production text)\b"
+RELVERB = r"\b(fixes|fixed(?![- ](?:size|capacity|point|process count|number|set|tag|tree|fee|income|window|horizon|spread|grid|clock|rate))|drives|driven by|shapes|shaped|informs|informed by|underpins|underpinned|grounds|grounded in|anchors|anchored|(?<!packet )captures|captured|enables|enabled|allows|allowed|ensures|ensured|supports|supported by|reflects|reflected|speaks to|addresses|leverages|leveraged)\b"
 DEICTIC = r"\b(of this kind|such a system|such systems|these systems|the latter|the former|as above|this approach|the aforementioned|said system)\b"
 COINED = r"\bthe (?:measured|shipped|generated|designed|stated|assembled|observed|recorded|configured|chosen|selected) (?:[a-z]+ )?(?:feed|actors?|handlers?|book|maker|system|path|rules?|components?|model|graph|layer|stage|order)\b"
 PLACEVERB = r"\b(placed by|placed in the|situated in|located in|positioned as|framed as|framed by|cast as|set against the backdrop)\b"
 UNIVERSAL = r"\b(each|every|all|no|always|never)\b"
 ABOUT_BOOK = r"\b(this book|the book (?:describes|presents|covers|argues|treats|follows|shows|is about)|in this book|this chapter (?:describes|presents|covers|argues|treats|shows|states)|in this chapter)\b"
 ACCESS = r"\b(unavailable to|not obtained|could not be obtained|was not available|paywalled|at second hand|this author|the present author|we could not read)\b"
-WRITER_FACING = r"(owning chapter|owns it|at first use|first use|the ledger|stated once|referred to elsewhere|sentence ledger)"
+WRITER_FACING = r"(owning chapter|owns it\b|at first use|first use|the ledger|stated once|referred to elsewhere|sentence ledger)"
 PERISHABLE = r"(book-1\.\d+|\bat present\b|\bcurrently\b|\bto date\b|as of this writing|\bthe newest\b|\bso far\b|\brecently\b)"
 CASE_STUDY = {22, 23, 24}
 def syllables(w):
@@ -40,7 +40,7 @@ def strip_code(text):
 def numbers_in_ledger():
     rows = list(csv.DictReader(open(ROOT/"NUMBERS.csv")))
     return {r["value"] for r in rows}
-GROUPS = [(1,1,16000),(2,2,17000),(3,3,16000),(4,4,9000),(5,5,15000),(6,6,18000),(7,7,17000),(8,8,14000),(9,9,12000),(10,10,9000)]
+GROUPS = [(1,1,17000),(2,2,17000),(3,3,16000),(4,4,9000),(5,5,17000),(6,6,14000),(7,7,12000),(8,8,15000),(9,9,9000),(10,10,18000),(11,11,14000),(12,12,12000),(13,13,9000)]
 def terms():
     """(term, first-use chapter) rows from TERMS.md; rows without a numeric chapter are skipped."""
     out = []

@@ -1,17 +1,100 @@
 \documentclass[11pt,a4paper,oneside]{book}
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
+\setsansfont{Avenir Next}
 \usepackage[margin=1in]{geometry}
 \usepackage{microtype}
+\usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{longtable}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{fancyvrb}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{\begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ \let\@cite@ofmt\@firstofone
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelsep}
+\setlength{\csllabelsep}{0.6em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2]
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelsep}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelsep}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
 \usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
+\usepackage{draftwatermark}
+\DraftwatermarkOptions{text=DRAFT, fontsize=5cm, angle=55, color={[gray]{0.88}}, stamp=false}
 \titleformat{\chapter}[display]{\normalfont\Large\bfseries}{\chaptertitlename\ \thechapter}{10pt}{\Large}
 \setcounter{secnumdepth}{2}
 \linespread{1.08}
+\definecolor{ink}{HTML}{0B1A2E}
+\definecolor{bid}{HTML}{2EC4B6}
+\definecolor{ask}{HTML}{F4A259}
+\definecolor{paper}{HTML}{F2F4F7}
+\definecolor{mute}{HTML}{8A9BB3}
 \begin{document}
 \frontmatter
+% ---------- cover ----------
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+\fill[ink] (current page.south west) rectangle (current page.north east);
+% order-book ladder: bid depth to the left of the axis, ask depth to the right
+\begin{scope}[shift={($(current page.center)+(0,-1.6)$)}, scale=1.7]
+\foreach \i/\b/\a in {0/3.6/0.0, 1/2.9/0.0, 2/3.3/0.0, 3/2.1/0.0, 4/1.4/0.0, 5/0.9/0.0, 6/0.5/0.0}{
+  \fill[bid, opacity={0.35+0.09*(6-\i)}] (-0.12,{-0.42*\i}) rectangle ({-0.12-\b},{-0.42*\i+0.3});}
+\foreach \i/\a in {1/0.6, 2/1.1, 3/1.7, 4/2.4, 5/3.1, 6/2.6, 7/3.4}{
+  \fill[ask, opacity={0.35+0.09*(\i-1)}] (0.12,{0.42*\i-0.3}) rectangle ({0.12+\a},{0.42*\i});}
+\draw[paper, line width=0.6pt] (-7.5,0.12) -- (7.5,0.12);
+\draw[paper, line width=0.6pt] (-7.5,-0.12) -- (7.5,-0.12);
+\node[mute, font=\sffamily\scriptsize, anchor=east] at (-7.6,0) {bid};
+\node[mute, font=\sffamily\scriptsize, anchor=west] at (7.6,0) {ask};
+\end{scope}
+% title block
+\node[anchor=north west, text=paper, font=\sffamily\bfseries\fontsize{30}{36}\selectfont, text width=16cm, align=left]
+  at ($(current page.north west)+(2.2cm,-3.2cm)$) {High-Frequency\\Trading Systems};
+\node[anchor=north west, text=paper, font=\sffamily\fontsize{17}{22}\selectfont, text width=16cm]
+  at ($(current page.north west)+(2.2cm,-6.4cm)$) {From Market Data to Live Order};
+\node[anchor=north west, text=mute, font=\sffamily\fontsize{11.5}{15}\selectfont, text width=14cm]
+  at ($(current page.north west)+(2.2cm,-7.5cm)$) {Building a Trading System with the Open-Source Kaspar-HFT Repository};
+% author
+\node[anchor=south west, text=paper, font=\sffamily\fontsize{14}{18}\selectfont]
+  at ($(current page.south west)+(2.2cm,3.6cm)$) {Vincent Maciejewski (Mayeski)};
+\node[anchor=south west, text=mute, font=\sffamily\fontsize{10.5}{14}\selectfont]
+  at ($(current page.south west)+(2.2cm,3.0cm)$) {M2 Tech, Montreal};
+% draft band
+\fill[ask] ($(current page.south east)+(-6.2cm,2.9cm)$) rectangle ($(current page.south east)+(-2.2cm,3.7cm)$);
+\node[text=ink, font=\sffamily\bfseries\fontsize{11}{14}\selectfont] at ($(current page.south east)+(-4.2cm,3.3cm)$) {DRAFT \ 2027-01-01};
+\end{tikzpicture}
+\end{titlepage}
+\DraftwatermarkOptions{stamp=true}
+% ---------- title page ----------
 \begin{titlepage}
 \centering
 \vspace*{3cm}
@@ -31,25 +114,860 @@ carries the plan of its content and the source it is drawn from.\par}
 \tableofcontents
 \mainmatter
 
-\chapter{The system}
+\chapter{Introduction: the Kaspar-HFT trading system and the plan of the book}
 \noindent\textit{Source: the repository, \texttt{github.com/vincent212/kaspar-hft}, and its seventy-five documents, with the abstracts of the six publications for the closing section.}
 
 \bigskip
-\noindent The scope of the book, the repository it is the companion to, and the reader it assumes. The outline of the book: what each of the nine chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the subject of this chapter, which is the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
+\noindent Kaspar-HFT, the system the book describes: an open-source high-frequency trading system and queue-position-accurate order-book simulator, written in C++ on an actor framework, which runs one strategy, one execution algorithm and one order book unchanged through replay of packet captures, paper trading on live market data, and live execution, with a CME MDP3 market-data handler and an iLink 3 order-entry session that have passed CME certification, order routing through Trading Technologies FIX, and live simulation on Binance, Coinbase and Hyperliquid market data. The scope of the book, the implementation and architecture of high-frequency trading systems with Kaspar-HFT as the reference implementation, and the reader it assumes. The three types of traders that operate a high-frequency trading system, the quantity each optimises, and what each requires of the system. Market makers, who quote both sides of the book continuously and earn the spread against adverse selection and inventory, who account for the largest share of high-frequency volume and of limit-order traffic (Hagströmer and Nordén 2013; Menkveld 2013), and who require queue position, fill probability, a skew, inventory control, cancel latency and a risk layer that no order passes around. Proprietary traders, whose directional and arbitrage strategies profit from the trading process itself, measured in the latency races of Aquilina, Budish and O'Neill (2022) and in the aggressive-order direction of Brogaard, Hendershott and Riordan (2014), and who require tick-to-trade latency, a model that fits the latency budget, and a simulator that does not flatter the signal. Execution desks, which execute parent orders for institutional clients and are judged on implementation shortfall (Perold 1988; Almgren and Chriss 2001; Frazzini, Israel and Moskowitz 2018), and which require passive placement that earns the spread without a forecast, participation control, a cost benchmark and connectivity to every venue the client trades on. The requirement common to the three, an order-level book in which a resting order holds a queue position, against the strategy interface in which they differ; Shadow-PPOV of Chapter 8 is written for the execution desk, and the market maker of Chapter 6 for the first type. The outline of the book: what each of the twelve chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
 
 \medskip
 
-\noindent The outline of the book closes the chapter: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on; Chapter 5, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 6, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 7, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 8, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case; Chapter 9, the design of a second system by agents, which is the step the connectivity work did not test because a handler's design was fixed by the framework; and Chapter 10, the search for a trading strategy with a language model used as the operator that proposes structure, which is the one position for such a model that the measurements of Chapter 7 admit.
+\noindent The outline of the book closes the chapter. Part I, the actor model of computation: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on. Part II, models: Chapter 5, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 6, the market-making models, each stated by its state, its control and its output, and the design of a market maker on the actors of Chapter 2, which the repository does not contain. Part III, execution algorithms: Chapter 7, the cost of execution and the scheduled and optimal algorithms, each stated by its schedule and what it requires of the system; Chapter 8, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 9, the design of scheduled execution on the actor library, in which the shipped placement layer runs under a schedule. Part IV, systems design: Chapter 10, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 11, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case; Chapter 12, the design of a second system by agents, which is the step the connectivity work did not test because a handler's design was fixed by the framework. Then Chapter 13, the search for a trading strategy with a language model used as the operator that proposes structure, which is the one position for such a model that the measurements of Chapter 5 admit.
 
-\bigskip\noindent\textit{16,000 words, of which 2,000 are the scope, the reader and the outline. Sources within the repository: \texttt{README.md}, \texttt{FILE\_STRUCTURE.md}, \texttt{ACTORS\_INVENTORY.md}, \texttt{STRATEGY\_SIMULATOR\_GUIDE.md}, \texttt{actors/README.md} and \texttt{actors/cpp/BUILD.md}, \texttt{frame\_kaspr/src/OB\_SIMULATION.md}, \texttt{light/README.md} and \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{sim/README.md}, \texttt{sim/BINANCE.md}, \texttt{sim/CRYPTO.md}, \texttt{ilink/README.md}, \texttt{ttom/README.md}, \texttt{positionman/README.md}, \texttt{db/README.md}, \texttt{mq0/MQ0\_CLIENT\_GUIDE.md}, \texttt{mtd/README.md}, \texttt{mdp3/README.md}, \texttt{genschema/README.md}, \texttt{unit\_test/README.md}, `kaspr/perf/}
+\bigskip\noindent\textit{17,000 words, of which 3,000 are the scope, the reader, the three types of traders and the outline. Sources for the traders: \texttt{sources/industry-and-market-making-literature.md}; Zenodo 24782532 \S1.3, \S13.1. Sources within the repository: \texttt{README.md}, \texttt{FILE\_STRUCTURE.md}, \texttt{ACTORS\_INVENTORY.md}, \texttt{STRATEGY\_SIMULATOR\_GUIDE.md}, \texttt{actors/README.md} and \texttt{actors/cpp/BUILD.md}, \texttt{frame\_kaspr/src/OB\_SIMULATION.md}, \texttt{light/README.md} and \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{sim/README.md}, \texttt{sim/BINANCE.md}, \texttt{sim/CRYPTO.md}, \texttt{ilink/README.md}, \texttt{ttom/README.md}, \texttt{positionman/README.md}, \texttt{db/README.md}, \texttt{mq0/MQ0\_CLIENT\_GUIDE.md}, \texttt{mtd/README.md}, \texttt{mdp3/README.md}, \texttt{genschema/README.md}, \texttt{unit\_test/README.md}, `kaspr/perf/}
 
+\part{The actor model of computation}
 \chapter{The actor model adapted for high-frequency trading}
-\noindent\textit{Source: arXiv:2609.21173, 34 pages.}
+In the actor model a program is a collection of isolated actors, each with private state, a message handler and a mailbox, and the actors communicate only by asynchronous message passing: a sender places a message on the receiver's mailbox and proceeds without waiting, and the receiver dequeues and processes messages one at a time on its own thread (Hewitt et al. 1973; Agha 1986). The discipline is what gives the model its guarantees, isolation, sequential per-actor processing and location transparency, and the guarantees are what a distributed system requires of it. When the communicating actors reside in the same process on the same machine the asynchronous path carries overhead that the isolation guarantee does not require, and a single request and reply between two co-located actors incurs, on conventional implementations, a heap allocation, because the message must outlive the sender's current continuation and persist until it is processed at an indeterminate later time; two queue operations, an enqueue by the sender and a dequeue by the receiver, each under the mailbox's synchronisation; a scheduler dispatch and a context switch, the receiver having to be scheduled onto a thread, at a cost on the order of \(10^3\) to \(10^4\) processor cycles together with the eviction of cache and translation lookaside buffer state (Li et al. 2007; McVoy and Staelin 1996; Bendersky 2018); and, for the reply, the entire path in reverse, so that the request and reply cross the mailbox twice and the scheduler twice. For a same-process pair the sender's own thread could run the receiver's handler directly and take the reply as a return value, and the difficulty is in doing so without discarding the abstraction: a direct invocation of the receiver's handler as an ordinary method removes the receiver's exclusive-execution guarantee and exposes the receiver as a passive object. The design problem is to obtain the cost of a direct, same-thread call while preserving, from the receiver's point of view, the semantics of message passing.
 
-\bigskip
-\noindent The origins of the model and the implementations of it, with what each binds into the type of a receiver. The case for actors in this application and its cost. The requirements an HFT data path places on a runtime. The four adaptations: synchronous delivery, with receiver transparency and the detection of cyclic invocation; actor groups; selectable mailbox queues; the per-type memory pool. A representative architecture built on them. The microbenchmarks, and the selection of a mailbox. The socket-to-book study on live CME data: the setup, the per-message model, the distribution and its tail, latency against queue occupancy, the cost of a hand-off, and the limits of the measurement. The duality that makes one group serve both production and simulation. The limitations the paper states.
+Kaspar-HFT is built on an actor framework that makes four changes to the conventional design, and the changes are the subject of this chapter (Maciejewski 2026). The first, \texttt{fast\_send}, is a synchronous delivery in which the sending thread acquires exclusive access to the receiving actor, runs the receiver's handler on the sender's thread and takes the reply as a value; the receiver's handler is identical under synchronous and asynchronous delivery and does not depend on which was used, which is the property of \emph{receiver transparency}. The second is the \emph{actor group}, a set of actors co-scheduled on one thread behind one shared mailbox, so that a send between two members crosses no core and a servicing stage collapses onto one thread. The third is the per-actor selection of the mailbox queue implementation, matched to each actor's write pattern, since no one queue is fastest in every regime. The fourth is a memory pool that removes per-message allocation and the allocator's multi-millisecond tail from the latency distribution. The chapter states the origin of the model and the design point of its implementations, the case for actors in this application and its cost, the requirements a high-frequency trading data path places on a concurrency substrate, the four changes, the architecture built on them, the microbenchmarks of the framework in isolation, the socket-to-book latency of the framework on a live CME feed, and the duality by which one group serves as the production engine and the simulator.
 
-\bigskip\noindent\textit{17,000 words. Supplemented by the five short articles on the mailbox, the allocator, lock-free queues, sharding and batching, and by \texttt{actors/cpp/CLAUDE\_AGENT\_GUIDE.md} and `tech\_reports/articles/queue\_types/}
+\section{Origins of the actor model}\label{origins-of-the-actor-model}
+
+The actor model was introduced by Hewitt, Bishop and Steiger in 1973 as a single uniform notion, the actor, an entity that communicates only by sending messages to other actors (Hewitt et al. 1973), and was given a semantics over the following decade by Greif (Greif 1975), Clinger (Clinger 1981) and Agha (Agha 1986), who recast the model on the primitives create, send and become. A distinguishing feature of these semantics is unbounded nondeterminism: a message is guaranteed to arrive eventually but with no bound on how long it may be delayed, so that the set of possible outcomes can be infinite, in contrast to bounded nondeterminism, where a fixed process count and prompt scheduling keep that set finite. The most influential early deployed system with actor-like structure was Erlang (Armstrong et al. 1996), whose designers arrived at similar principles largely independently; Armstrong later placed Erlang closer to communicating sequential processes than to the actor model (Armstrong 2007). The subsequent decades produced actor runtimes on the JVM, .NET, C++, Rust, Swift and elsewhere, and Section 2.2 places them on the three axes that bear on synchronous delivery.
+
+\section{Implementations of the actor model}\label{implementations-of-the-actor-model}
+
+The runtimes are compared on how actors are mapped to operating-system threads, whether and how a synchronous or request--reply path is offered, and what is known of their performance. Two findings hold across the set: actors are multiplexed M:N over a small worker pool, and no mainstream system runs the receiver's handler on the sender's thread. Table 2.1 summarises the comparison.
+
+\textbf{BEAM: Erlang and Elixir.} The Erlang runtime multiplexes large numbers of lightweight processes, each with a private heap and mailbox, onto a small set of scheduler threads, one per logical core by default, with a per-scheduler run queue and work-stealing migration (Stenman, n.d.). Scheduling is preemptive by a reduction count: a process runs until it consumes its budget, 4000 reductions by default, and is then descheduled, which bounds tail latency. The synchronous path, \texttt{gen\_server:call}, blocks the caller for up to a timeout and returns a value, but the request is enqueued on the server process's mailbox and handled by \texttt{handle\_call/3} on the server's own scheduler; the caller performs a selective receive on the reply, and the caller's thread never runs the callee's handler (Armstrong et al. 1996).
+
+\textbf{JVM: Akka.} Akka does not bind actors to threads. A dispatcher binds a set of actors to a fork--join thread pool, and an actor occupies a thread only while it has messages to process (Lightbend, Inc., n.d.). A throughput setting caps how many messages an actor processes before the thread moves to the next actor, and this mailbox batching is the principal latency/throughput lever. Akka's own microbenchmark reports on the order of 50 million messages per second on a single machine in a ping-pong configuration, a figure its authors show to be dominated by that batching setting; it is a vendor microbenchmark and not an application measurement (Lightbend (Akka Team) 2012). The request--reply operator \texttt{ask} returns a \texttt{Future} rather than a value and never blocks the caller on the handler, and Akka's documentation discourages blocking inside actors because it starves the shared pool.
+
+\textbf{.NET: Orleans and Akka.NET.} Orleans introduced the virtual actor, the grain, which the runtime activates on demand and schedules turn-based and single-threaded over a shared pool; every grain method is asynchronous and returns a \texttt{Task}, so a caller obtains a promise and the grain body runs on the grain's own activation context, never on the caller's thread (Bykov et al. 2011). The Orleans team reported the Halo 4 presence service sustaining roughly 130,000 requests per second across 25 servers with near-linear scaling to 125 servers (Bykov et al. 2014). An independent empirical comparison of Akka, Akka.NET and Orleans on commodity cloud hardware found Akka.NET and Orleans comparable and both ahead of Akka in a non-distributed setup, with Orleans strongest in the distributed setup (Camilleri et al. 2023).
+
+\textbf{C++: CAF and SObjectizer.} The C++ Actor Framework schedules cooperatively-run actors over a work-stealing pool of one worker per core, with a lock-free mailbox; actors that must block opt into a detached mode that gives them a dedicated thread (Charousset et al. 2014). Its request--reply operation, \texttt{request}, does not occupy a CAF thread while waiting: the requesting actor processes no other message until the response arrives, and installs a typed continuation with \texttt{.then}; the caller does not execute the callee's handler. On the Savina cross-language benchmarks (Imam and Sarkar 2014) a recent study found CAF only marginally ahead of Akka on average, about 1.09× at 20 threads, and behind it on nine of sixteen benchmarks (Lohstroh et al. 2023), so the claim that native C++ actors dominate the JVM does not hold generally. SObjectizer binds agents to dispatchers backed by worker-thread pools and is asynchronous by default; its companion library offers a synchronous \texttt{request\_reply}, but the handler runs on the service provider's dispatcher and not on the caller's thread.
+
+\textbf{Rust: Actix.} Actix runs actors as tasks on Arbiter event loops atop the Tokio runtime, multiplexing many actors per thread (Actix Project, n.d.). \texttt{send} returns a \texttt{Request} future that resolves to the handler's result and \texttt{do\_send} is fire-and-forget; in both cases the handler runs on the target actor's Arbiter. The widely cited Actix TechEmpower results concern \texttt{actix-web} and not the actor library, and are not evidence about actor-message performance.
+
+\textbf{Pony.} Behaviours are asynchronous by construction, there being no synchronous send, so request--reply is built by hand from callback messages. Pony runs a work-stealing scheduler with one thread per core and gives each actor its own heap, which permits a fully concurrent per-actor garbage collector, ORCA, that needs neither read nor write barriers, relying instead on reference capabilities for data-race freedom and on causal message delivery for correctness (Clebsch et al. 2017). Its performance derives from cheap actors, local collection and the absence of blocking.
+
+\textbf{Swift.} Swift's language-level actors (SE-0306) give each actor a serial executor drawn from a cooperative thread pool; cross-actor access must be awaited and is therefore asynchronous, and the compiler prohibits synchronous cross-actor calls (Apple, Inc. 2021). Swift actors are reentrant: a suspended actor may interleave other work before resuming.
+
+\textbf{Distributed runtimes.} Ray, Dapr and Proto.Actor extend the actor idea across machines. A Ray actor is by default a single worker executing methods one at a time, and a call returns an object reference; Dapr enforces turn-based, single-threaded access to each actor through a per-actor lock and dispatches method calls over HTTP or gRPC; Proto.Actor processes each mailbox one message at a time on a shared thread-pool dispatcher. In all three the invocation is asynchronous and the sender never runs the receiver's handler.
+
+Table 2.1. Actor-to-thread mapping and synchronous messaging across implementations. The final column, whether the sender's thread ever executes the receiver's message handler, is negative for every surveyed system and positive only for \texttt{fast\_send}. From (Maciejewski 2026, Table 1).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+System
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Runtime
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Actor-to-thread mapping
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Synchronous or request--reply path
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sender runs handler
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Erlang/OTP, Elixir & BEAM & M:N green processes; one scheduler thread per core; per-scheduler run queues, work stealing & \texttt{gen\_server:call} blocks the caller and returns a value; the handler runs in the server process & no \\
+Akka & JVM & thread-pool dispatchers over a fork--join pool; actors not 1:1 with threads & \texttt{ask} returns a \texttt{Future}; \texttt{tell} is fire-and-forget & no \\
+Akka.NET, Orleans & .NET & thread pool, turn-based scheduling; grains single-threaded per activation & grain methods return \texttt{Task\textless{}T\textgreater{}}; always asynchronous & no \\
+CAF & C++ & cooperative work-stealing scheduler over one worker per core; detached actors receive a dedicated thread & \texttt{request} returns a response handle; \texttt{.then} continuation, non-blocking & no \\
+SObjectizer & C++ & agents bound to dispatchers supplying worker threads or pools & asynchronous by default; \texttt{so5extra} \texttt{request\_reply} blocks and runs on the provider's dispatcher & no \\
+Actix & Rust, Tokio & actors are tasks on Arbiter event-loop threads (M:N) & \texttt{send} returns a \texttt{Request} future; \texttt{do\_send} fire-and-forget & no \\
+Pony & Pony runtime & work-stealing scheduler, one thread per core; per-actor heaps & none; behaviours are asynchronous by design & no \\
+Swift actors & Swift runtime & serial executor per actor over a cooperative pool & cross-actor access requires \texttt{await}; synchronous cross-actor calls prohibited & no \\
+Ray, Dapr, Proto.Actor & distributed & one worker, process or mailbox per actor; M:N pools & remote call returns a future; turn-based dispatch & no \\
+\texttt{fast\_send} & C++ and Rust & per-actor exclusive-access lock; the sender's thread runs the handler & blocking call returns a value on the sender's thread & yes \\
+\end{longtable}
+}
+
+Two structural facts hold across the survey. On thread mapping, the dominant design multiplexes many actors M:N over a small pool of worker or scheduler threads, because a dedicated operating-system thread per actor does not scale to large actor populations; the one-thread-per-actor cases, CAF's detached actors, Ray's threaded actors and process-per-actor deployments, are reserved for blocking or isolation needs. On synchronous messaging, where a synchronous or request--reply path exists it is emulated over asynchronous mailbox delivery, the caller either blocking in a receive (Erlang) or receiving a future (Akka, Orleans, CAF, Actix, Ray), and in every case the receiver's handler runs on the receiver's own scheduled thread or context; Pony and Swift's cross-actor calls forbid a synchronous call altogether. Among the runtimes surveyed none was found that executes the receiver's handler on the sender's thread under the receiver's exclusive-access lock, and that combination, cross-thread synchronous execution under receiver transparency, is the design point \texttt{fast\_send} occupies. It requires protection against synchronous cycles, which Section 2.8 provides for cycles on one thread.
+
+\section{The case for actors and its cost}\label{the-case-for-actors-and-its-cost}
+
+A program can spawn operating-system threads and share memory under mutual exclusion, or run its concurrency through an event loop such as \texttt{boost::asio}, and those mechanisms are not deficient in capability. The case for actors is not that they compute something the alternatives cannot; it is the classes of error the discipline prevents by construction.
+
+\textbf{What the discipline removes.} Because each actor owns its state and communicates only by messages, there is no mutable state shared between actors and therefore no memory-level data race, the most common serious failure of lock-based concurrency. Data races and deadlocks are described in the empirical literature as two mistakes that are hard to make with actors (Tasharofi et al. 2013), and a study of 186 real-world actor bugs finds actor programs markedly less susceptible to low-level data races and deadlocks than multithreaded code, while admitting their own higher-level bug classes (Bagherzadeh et al. 2020; Torres Lopez et al. 2018). The programmer reasons about one message at a time against a consistent private state, sequentially, and never writes a lock; the apparatus that dominates the correctness burden of hand-written concurrent code, the choice of lock granularity, a global lock order against deadlock, the placement of memory barriers and the enumeration of the interleavings a thread scheduler or an \texttt{asio} callback chain admits, does not appear in an actor program. Fault isolation follows from the same isolation: a failing actor can be restarted by a supervisor without corrupting the state of others, which is the basis of Erlang's reliability discipline (Armstrong 2003).
+
+These properties belong to the asynchronous model, and the synchronous delivery of Section 2.6 gives one of them up: a \texttt{fast\_send} holds the receiver's lock while its handler runs, and a chain of \texttt{fast\_send} calls holds several actors' locks at once. A cycle of synchronous calls on one thread is caught by the detector of Section 2.8; a cycle across threads, where thread 1 holds A and waits for B while thread 2 holds B and waits for A, deadlocks, as a lock-ordering error does in lock-based code. The asynchronous path keeps the guarantee, and the synchronous path trades part of it for latency.
+
+\textbf{The cost.} The message-passing discipline that provides the isolation is also the source of the per-message overhead: heap allocation, mailbox queue operations, scheduling and context switches (Section 2.14). On latency-critical paths that overhead has historically led engineers to abandon the actor model and return to shared memory and locks, and the conflict between the model's safety and its per-message cost is what the four changes of this chapter resolve for co-located actors.
+
+\textbf{Determinism and simulation.} Because an actor's behaviour is a function of the message sequence on its mailbox and of nothing else, there being no shared state and no wall-clock or global-random side channel once the actor obtains time and randomness as messages, an actor is deterministically reproducible: the same input sequence yields the same states, outputs and faults on every run, and the actor is therefore a unit of simulation. When actors are co-scheduled behind one queue, that queue is fed by live sources in production or replayed from a recorded or synthetic sequence in simulation, and the actors cannot distinguish the two. The same code is at once a real-time execution engine and a deterministic simulator: a trading strategy is developed and backtested against recorded market data, debugged by replaying the sequence that produced a fault, and deployed to production without modification. Shared-memory and callback-based designs do not offer this without effort, since their behaviour depends on thread interleavings and ambient clocks that a simulator must otherwise mock away; for actors the property follows from the message discipline. Section 2.23 states the duality and its use in developing an execution algorithm.
+
+\textbf{Generation of actor code.} An actor is a small, regular unit of code, a class with private state and one handler per message type, whose entire observable contract is the set of messages it accepts and the replies it returns. The regularity makes actors amenable to construction by language-model code generators: a model can scaffold an actor, write its message handlers and, because an actor's behaviour is a function from an incoming message to a reply with no hidden shared state, generate self-contained unit tests that send messages in and assert on the replies, without the harness that testing shared-memory code requires. The contrast with the alternative is documented: a benchmark for concurrent code generation finds that current language models struggle to produce correct synchronisation and repeatedly introduce concurrency errors (Huang et al. 2026). The actor discipline removes the hazard that both human authors and code generators handle worst, shared mutable state guarded by hand-written locks. The paper states this as a design hypothesis and not a result, the supporting evidence being indirect, the measured difficulty of the lock-based alternative together with the measured data-race freedom of actor programs, and a systematic evaluation of generated actor implementations for correctness, concurrency safety and performance is left to future work; Chapters 11 and 12 report what the generation of actors in this system and in a second one produced.
+
+Taken together, the benefits of the actor model, data-race freedom, sequential per-actor reasoning, fault isolation and amenability to automatic generation and testing, have been offset by a performance penalty that put the model out of consideration on latency-critical paths. If the penalty is removed for the common case of co-located actors the trade-off changes: the isolation, the absence of hand-written locking and the amenability to code generation are retained while the per-message cost approaches that of a direct call.
+
+\section{Related mechanisms}\label{related-mechanisms}
+
+The actor model specifies asynchronous message passing as the sole means of inter-actor communication, and the original and subsequent treatments present the asynchrony as essential to isolation, fault tolerance and location transparency (Agha 1986; Sutter and Larus 2005). Several systems provide a second, synchronous-looking communication path, and each differs from \texttt{fast\_send} in a way that bears on receiver transparency or on multi-threaded execution.
+
+\emph{Single-threaded synchronous calls.} The E language offers an immediate call returning a value and an eventual send returning a promise; E vats are single-threaded, so the immediate call is a conventional method invocation with no lock, no cross-thread execution and no possibility of deadlock, and the model does not extend to actors running on multiple threads (Miller et al. 2005). AmbientTalk builds on communicating event loops in which cross-actor communication is always asynchronous ({Van Cutsem et al.} 2007). Actor4j optimises messaging between actors on the same thread (Bauer 2018), and reliable-actor systems such as the Kubernetes Application Runtime bypass the queue only for an actor's calls to itself ({Tardieu et al.} 2021).
+
+\emph{Blocking that still uses the receiver's thread.} Erlang's \texttt{gen\_server:call} blocks the caller, but the request traverses the receiver's mailbox and is processed on the receiver's own process. Akka's \texttt{ask} returns a future and remains asynchronous internally. Orleans presents grain methods in call syntax but is asynchronous underneath. Swift's actors require \texttt{await} for cross-actor access. CAF dispatches handlers on a scheduler's worker pool. In none of them does the caller's thread run the target's handler.
+
+\emph{Direct execution without message-passing semantics.} The Active Object pattern interposes a proxy, an activation queue and a scheduler so that the client's thread never runs the servant's method (Lavender and Schmidt 1996). The Monitor Object pattern does run a method on the caller's thread under a lock, and so shares the caller-thread-execution mechanism with \texttt{fast\_send}, but a monitor is a passive object invoked by a direct method call: it has no mailbox, offers no asynchronous alternative, and does not present the callee as an isolated actor that cannot observe how it was reached (Schmidt et al. 2000).
+
+\emph{Deterministic reactor concurrency.} Lingua Franca schedules reactors under a logical-time model to make concurrent execution deterministic (Lohstroh et al. 2023). That objective is orthogonal to \texttt{fast\_send}, which concerns the per-message cost of co-located delivery and preserves receiver transparency, and the two could be combined, since \texttt{fast\_send} does not alter the logical ordering of message handling.
+
+Across the systems cited a synchronous path either is confined to a single thread or to same-thread actors (E, AmbientTalk, Actor4j), blocks the caller while still executing on the receiver's thread through the mailbox (Erlang, Akka, Orleans, CAF), is prohibited (Swift), or abandons message-passing semantics for direct method calls on a passive object (Active Object, Monitor Object). What distinguishes \texttt{fast\_send} is the combination of cross-thread synchronous execution, in which the sender's thread runs the receiver's handler while holding the receiver's exclusive-access lock, under receiver transparency, with a cyclic-invocation detector that catches synchronous cycles on one thread before they deadlock or overflow the stack.
+
+\section{Requirements of a high-frequency trading data path}\label{requirements-of-a-high-frequency-trading-data-path}
+
+Two requirements dominate what a high-frequency trading data path asks of the concurrency substrate it is built on, and together they set the design target for the four changes.
+
+\textbf{Performance, specifically the tail.} The figure of merit is not the mean latency but the tail, the 99th, 99.9th and 99.99th percentiles. Market data decoded late and orders sent late are without value or produce a loss, so a strategy is judged on its worst-case reaction time and not its typical one, and a concurrency layer that is fast on average but occasionally slow is unacceptable in a way that has no analogue in throughput-oriented systems.
+
+\textbf{Arrivals are clustered, so tails are intrinsic.} Market events arrive in bursts rather than evenly, the feed being strongly non-Poisson, as Chapter 10 establishes over a year of packet captures, and the exchange coalesces the events available at each send into a single datagram, so that a burst of events becomes a long packet. A long packet becomes a long latency tail, because its messages are decoded in sequence. A path designed for the average arrival rate is therefore mis-designed: the system must stay fast enough under a burst that its servicing queue does not build, which makes the quantities to engineer the per-message service time and its tail rather than the mean throughput.
+
+The two requirements combine into a single target for the messaging substrate: it must add negligible per-message cost and no latency tail of its own, while preserving the actor model's isolation and single-message reasoning. The four changes of Sections 2.6 to 2.12 are built to that target, and the case study of Sections 2.17 to 2.22 measures the per-hop cost against it: with decode and book update on one thread the book-update median is about 1 µs, of which a \texttt{fast\_send} hop is about 1\%, and when each datagram instead crosses a thread through an asynchronous mailbox the median is about 7 µs and part of the tail is mailbox-queue backlog, so that where the path crosses threads is a design decision in its own right.
+
+\section{Synchronous delivery}\label{synchronous-delivery}
+
+The survey of Section 2.2 established the mainstream design point: actor runtimes deliver every message asynchronously, give each actor its own mailbox, and multiplex many actors M:N over a small pool of worker threads. On that design a request and reply between two actors in the same process pays a heap allocation, an enqueue and a dequeue, a scheduler dispatch and a context switch, and for the reply all of it again. That is the correct design across machines, where the asynchrony purchases isolation, fault tolerance and location transparency; it is over-provisioned for actors that share an address space. The four changes depart from that design along four dimensions, and Table 2.2 states them; each removes a specific per-message cost or its tail while preserving the isolation, the sequential per-actor reasoning and the receiver transparency that motivate the model.
+
+Table 2.2. The four changes as departures from the mainstream actor design. None alters the isolation or the message-passing semantics a handler observes. From (Maciejewski 2026, Table 2).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dimension
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mainstream actor model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kaspar-HFT
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Delivery & asynchronous only; the handler runs later on the receiver's scheduled thread & synchronous inline delivery on the sender's thread (\texttt{fast\_send}) for co-located actors; asynchronous retained for remote \\
+Actor to thread & one mailbox per actor, M:N over a worker pool, one scheduled turn per message & a group co-schedules actors on one thread behind one shared mailbox \\
+Mailbox queue & one queue implementation & four implementations, selectable per actor to its write pattern \\
+Message memory & heap-allocated per message & stack-allocated for synchronous requests; pooled when it must outlive the call \\
+\end{longtable}
+}
+
+Each actor has a message handler, a mailbox, private state, and a synchronisation mechanism that guarantees that at most one thread executes its handler at a time, a mutex by default, a lock-free primitive being admissible. Two delivery operations share this structure.
+
+\textbf{Asynchronous delivery (\texttt{send}).} The sender heap-allocates the message, enqueues it on the receiver's mailbox under the mailbox's synchronisation, and returns immediately with no value. Later, a thread assigned to the receiver dequeues the message, acquires the receiver's exclusive-access lock, and runs the handler. A reply, if any, is heap-allocated, wrapped in a response message, and enqueued on the sender's mailbox.
+
+\textbf{Synchronous delivery (\texttt{fast\_send}).} The sender may allocate the message on its stack, because the sending thread blocks until processing completes and the message's lifetime is therefore bounded by the call. The sender's thread acquires the receiver's exclusive-access lock, blocking if another thread holds it, pushes the receiver onto a thread-local call chain (Section 2.8), and invokes the receiver's handler directly on the sender's thread. The handler runs its identical code and optionally calls the reply operation; on return the receiver is popped from the call chain, the lock is released, and \texttt{fast\_send} returns the reply value, or null if none was set. A stack-allocated message is reclaimed when the sender's frame unwinds. In both modes the receiver's exclusive-access lock is held for the duration of handler execution, so the one-message-at-a-time guarantee holds identically under the conservative detection policy; the permissive refinement of Section 2.8 admits same-actor re-entrancy and relaxes it. The distinction from a direct call is that the synchronous path holds the receiver's exclusive-access lock and routes the reply through the same operation as the asynchronous path: it is delivery of a message that executes on the sender's thread. The implementation in \texttt{actors/cpp/Actor.cpp} takes the receiver's \texttt{fast\_send\_mutex}, marks the message synchronous, clears the reply slot, dispatches the handler, and returns the reply slot as a \texttt{std::unique\_ptr}:
+
+\begin{verbatim}
+std::unique_ptr<const Message> Actor::fast_send(const Message *m, Actor *sender) noexcept
+{
+  std::lock_guard<std::mutex> lock(fast_send_mutex);
+  // ...
+  m->sender = sender;
+  m->is_fast = true;
+  m->last = true;
+  reply_message = nullptr;
+  using_fast_send = true;
+  // ...
+  bool called = call_handler(m);
+  if (!called)
+    process_message(m);
+
+  return std::unique_ptr<const Message>(reply_message);
+}
+\end{verbatim}
+
+\textbf{Priority semantics.} A \texttt{fast\_send} invocation does not join the receiver's mailbox behind messages already queued there. It executes as soon as it acquires the receiver's exclusive-access lock, so synchronous delivery has priority over queued asynchronous delivery: if the receiver's mailbox holds \(m_1, m_2, m_3\) and a sender issues \texttt{fast\_send}\((m_4)\), then once the lock is free the handler of \(m_4\) runs first, and \(m_1, m_2, m_3\) run afterwards on the receiver's own turn. \texttt{fast\_send} is a high-priority synchronous request and response for a caller that needs the receiver's current state without waiting for the mailbox to drain; it is not a faster spelling of an ordinary asynchronous send, and it therefore reorders that one invocation ahead of the queue. The exclusive-access lock is respected: if the receiver is mid-handler when \texttt{fast\_send}\((m_4)\) arrives, the sender blocks on the lock and \(m_4\) runs after that handler returns but ahead of the remaining queue. A caller that requires strict FIFO with respect to other senders uses \texttt{send}.
+
+\textbf{Unified reply routing.} A single reply operation serves both modes and selects its behaviour from delivery-context information rather than from any argument the handler supplies. Under asynchronous delivery it heap-allocates the value, wraps it in a response message and enqueues it on the sender's mailbox; under synchronous delivery it heap-allocates the value and stores it in a return-value location that the blocked \texttt{fast\_send} reads and returns. The value is heap-allocated in both modes deliberately: if the synchronous path could stack-allocate the reply while the asynchronous path could not, the handler would have to know the mode. The reply may be invoked at most once per message. An opt-in optimised reply stores the value without heap allocation for code paths known to be synchronous-only; it raises an error if the message was delivered asynchronously, and by design forfeits transparency, so its use is explicit. In \texttt{actors/cpp/Actor.cpp} the routing is a test of the flag \texttt{fast\_send} set before dispatch:
+
+\begin{verbatim}
+void Actor::reply(const Message *m) noexcept
+{
+  if (using_fast_send) {
+    m->sender = this;
+    reply_message = m;
+  } else {
+    assert(reply_to != nullptr && "no return address");
+    reply_to->send(m, this);
+  }
+}
+\end{verbatim}
+
+\textbf{Chained synchronous execution.} If actor A synchronously invokes B, which synchronously invokes C, and so on, the entire chain executes on A's thread, which holds the exclusive-access locks of all actors in the chain simultaneously and, when those locks are uncontended, performs no context switches. An \(N\)-actor synchronous chain incurs \(O(1)\) context switches against \(O(N)\) for the equivalent asynchronous chain, and executes on a single core, avoiding the cross-core migration of state in cache lines that the asynchronous path incurs. A contended lock in the chain blocks its thread, which reintroduces a context switch at that step.
+
+\section{Receiver transparency}\label{receiver-transparency}
+
+\emph{Receiver transparency} is the property that the receiving actor's handler is written identically for both delivery modes and does not depend on whether it was reached synchronously or asynchronously, on which thread is executing it, or on whether the sender is blocked awaiting a reply. It is a property of how handlers are written, not isolation that the framework or the language enforces. A handler that inspects its execution context can infer the mode: C++ cannot prevent it from reading its thread identifier, the address of a local variable and hence which thread's stack it is on, or the time, and some message fields the framework sets are filled differently in the two modes. Transparency means that a handler has no reason to inspect them and that its code does not change between modes, and it is what keeps \texttt{fast\_send} within the actor abstraction rather than reducing it to a locked method call. Four elements bear on it.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{Identical interface.} The handler receives a message and invokes the same reply operation in both modes; there is no mode flag, and no conditional branch in the handler depends on the delivery mode.
+\item
+  \emph{Exclusive access in both modes.} The receiver's exclusive-access lock is held throughout handler execution whether the handler runs on the receiver's own thread or on the sender's, so the observable execution environment, single-writer and sequential, is the same.
+\item
+  \emph{Mode-independent reply and allocation.} The unified reply routes by delivery context with no handler involvement, and the reply value is heap-allocated in both modes, so neither the reply's behaviour nor its allocation side effects reveal the mode.
+\item
+  \emph{No delivery flag for handlers.} The flag recording how a message was delivered is private to the framework. Other message fields are not mode-neutral: the queue depth and the mailbox-empty flag describe the receiver's mailbox on asynchronous delivery and have constant values on synchronous delivery, and the destination field is set only on asynchronous delivery. They exist for instrumentation and routing, and a handler whose logic depends on them gives up transparency.
+\end{enumerate}
+
+Two consequences follow. The delivery mode becomes a sender-side decision: a sender may upgrade an asynchronous send to a synchronous one with no change, recompilation or redeployment of the receiver. And the mechanism is distinct from a direct procedure call, in which the callee is a passive object invoked on the caller's stack with no mailbox and no exclusive-execution guarantee; here the receiver remains an isolated actor that perceives the arrival of a message and is unaware that the sender's thread is the one running it.
+
+\section{Cyclic-invocation detection}\label{cyclic-invocation-detection}
+
+Synchronous invocation introduces a failure mode that asynchronous delivery does not have. If synchronous calls form a cycle, \(A \to B \to C \to A\), then under a non-reentrant lock the thread waits to acquire an actor's lock it already holds and the system deadlocks; under a reentrant lock the handler re-enters with the lock's recursion count incremented, producing unbounded nested execution that overflows the stack and exposes inconsistent intermediate state. The cycle cannot be discovered after the offending lock is taken, since by then the thread is stuck.
+
+\textbf{The call-chain membership test.} The mechanism maintains, per thread, a \emph{call chain}: the ordered set of actors whose handlers are executing on that thread by synchronous invocation. Because it is thread-local it requires no synchronisation and resets between tasks. It is initialised when a thread begins processing a dequeued asynchronous message, the dequeued actor being its first entry, and each synchronous invocation pushes its target on entry and pops it on completion. The chain may be represented as a stack or list, a hash set for \(O(1)\) membership, a bitmap indexed by actor identifier, or a hybrid. Before acquiring the target's lock a synchronous send queries whether the target is already present in the chain; if it is not the send proceeds, and if it is, a cyclic invocation has been detected and the mechanism signals it, by raising a cyclic-invocation exception carrying the target identity and the full chain or by returning an error indicator, without acquiring the lock or invoking the handler. Because the query precedes lock acquisition and reads only thread-local state, its cost is negligible against a lock acquisition and a handler invocation, and the chain depth is small in practice. Algorithm 2.1 states the check.
+
+Algorithm 2.1. Synchronous send with cyclic-invocation detection. Thread-local: the call chain \(C\), the set of actors executing synchronously on this thread. Input: target actor \(B\), message \(m\).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  If \(B \in C\), return the cyclic-invocation signal, before any lock is taken.
+\item
+  Acquire \(B\)'s exclusive-access lock.
+\item
+  \(C \leftarrow C \cup \{B\}\).
+\item
+  \(r \leftarrow B.\mathrm{handler}(m)\), on this thread.
+\item
+  \(C \leftarrow C \setminus \{B\}\).
+\item
+  Release \(B\)'s exclusive-access lock.
+\item
+  Return \(r\).
+\end{enumerate}
+
+\textbf{Refined detection with message classes.} Membership keyed on actor identity alone is conservative: it rejects callbacks in which \(A\) synchronously invokes \(B\) and \(B\) synchronously invokes a different handler of \(A\). A refined mode keys the call chain on (actor, message-class) pairs, where the message-class discriminator may be a type tag, a class identifier, a handler function pointer or any code-path discriminator, and a cycle is signalled only when the same pair recurs. This admits a callback pattern such as \(A/\mathrm{compute} \to B/\mathrm{validate} \to A/\mathrm{validated}\), three distinct pairs, while catching unbounded recursion such as \(A/\mathrm{foo} \to B/\mathrm{bar} \to A/\mathrm{foo}\), in which a pair repeats. Because permissive keying lets an actor's state be re-entered by a nested handler, reentrancy safety in that mode is the programmer's responsibility. The policy, conservative or permissive, is configurable system-wide, per actor or per invocation.
+
+\textbf{What the detector cannot see.} The call chain is per thread, so it detects only a cycle that stays on one thread. It cannot see a cycle spread across threads: thread 1 runs a \texttt{fast\_send} to \(A\) whose handler does a \texttt{fast\_send} to \(B\), while thread 2 runs a \texttt{fast\_send} to \(B\) whose handler does a \texttt{fast\_send} to \(A\); each thread's check passes, \(B \notin \{A\}\) and \(A \notin \{B\}\), and each thread then blocks on the lock the other holds. \texttt{fast\_send} is callable from any thread, so the case is real. Catching it needs shared state rather than a thread-local chain: a global wait-for graph checked before blocking, a global order on actor locks, or a bounded try-lock that falls back to asynchronous delivery, which is the \texttt{fast\_send\_void} policy of Section 2.9. The paper leaves the choice among these open.
+
+\section{The delivery operations}\label{the-delivery-operations}
+
+The same transparent handler interface admits five delivery operations that differ only in how the sender behaves when the receiver's lock is contended or a cycle is detected (Table 2.3). All synchronous variants perform the cyclic-invocation check of Section 2.8 before attempting the lock.
+
+Table 2.3. The five delivery operations. All share one receiver-transparent handler interface; they differ in sender-side behaviour under contention and cycles. From (Maciejewski 2026, Table 3).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Operation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Blocks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Returns
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lock unavailable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cycle detected
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{send} & no & nothing & enqueues & not applicable \\
+\texttt{fast\_send} & yes & value & waits, sleeping on the lock & exception \\
+\texttt{fast\_send\_spin} & yes & value & waits, busy-waiting & exception \\
+\texttt{fast\_send\_x} & no & value & \texttt{ActorBusy} exception & exception \\
+\texttt{fast\_send\_void} & no & nothing & asynchronous fallback & asynchronous fallback \\
+\end{longtable}
+}
+
+\texttt{fast\_send} blocks on the receiver's lock by sleeping and raises a cyclic-invocation exception on a cycle; it is the default synchronous operation. \texttt{fast\_send\_spin} is identical except that it busy-waits on the lock, optionally issuing a processor pause instruction between attempts, trading processor cycles for lower wake latency by avoiding the scheduler; it suits short critical sections on latency-sensitive paths with spare cores. \texttt{fast\_send\_x} attempts the lock without blocking: on success it runs the handler and returns the value, and on contention it raises an \texttt{ActorBusy} exception, distinct from the cyclic-invocation exception, so that the caller can fall back, retry or propagate; its execution time is bounded. \texttt{fast\_send\_void} attempts the lock without blocking and returns no value: on success it runs the handler, and on contention or on a detected cycle it enqueues the message asynchronously and returns, copying a stack-allocated message to the heap first if necessary. Because it never blocks on the target lock the operation itself cannot be the waiting party in a lock-wait deadlock, though the handler it runs on success may still block or recurse; it fits notification, forwarding, pipeline and broadcast patterns, and the ratio of synchronous completions to asynchronous fallbacks is a contention metric. An adaptive variant spins for a bounded count and then transitions to blocking acquisition. Selection among the operations is a sender-side decision governed by whether the caller needs a return value, can tolerate an unbounded wait, and has idle processor capacity; the receiver's handler is unaffected in every case.
+
+\section{Actor groups}\label{actor-groups}
+
+A \emph{group} co-schedules a set of actors on a single thread behind one shared mailbox: the members do not own separate queues, and an asynchronous send between two actors in the same group never crosses a core, being a push and a pop on a queue owned by the running thread with no cross-thread wakeup. This is the standard low-latency actor optimisation, same-thread messaging in Actor4j and a shared dispatcher in Akka, and it is the substrate on which \texttt{fast\_send} operates: grouping the actors of a servicing stage onto one thread lets an \(N\)-actor pipeline collapse to a single inline \texttt{fast\_send} call chain (Section 2.13). The single shared queue has a second consequence beyond latency: it imposes one total order on every message entering the group, which is what lets the same actor code run unchanged in live trading and in deterministic backtest (Section 2.23). In the repository the group is the class \texttt{Group} in \texttt{actors/cpp/include/actors/act/Group.hpp}, itself an actor, to which member actors are added before the group is handed to the \texttt{Manager} that owns the process's threads; a group in its coordinated mode connects to a \texttt{GroupManager} for deterministic execution across processes. Section 2.15 reports the grouped round-trip cost.
+
+\section{The mailbox}\label{the-mailbox}
+
+An actor's mailbox is the only channel through which a message reaches the actor: any thread may push a message, and the actor's own thread pops them one at a time. The mailbox is therefore a multi-producer, single-consumer queue, and the requirements on it follow from what the market-data path can and cannot tolerate when a consumer falls behind.
+
+\textbf{What a full mailbox may not do.} A bounded queue that blocks the producer when full stops the thread that is reading market data from the socket: a multicast feed applies no flow control to a receiver, packets queue in the kernel and then in the network interface and are then lost, and the receiver recovers from a sequence gap because one slow actor, a logging actor or a database writer, filled its mailbox. A queue that drops a message corrupts state silently: an order book is built from incremental updates, and with one removed every subsequent price level is wrong with no error raised, while a dropped fill message leaves the position wrong. An unbounded queue allocates on every push, on the hot path, at the moment the system is busiest, and grows without bound if a consumer stalls. The mailbox in the repository, \texttt{BQueue} in \texttt{actors/cpp/include/actors/BQueue.hpp}, is two containers under one mutex: a fixed-capacity ring buffer sized for normal operation, and a \texttt{std::deque} behind it that is used only once the ring is full.
+
+\begin{verbatim}
+    mutable std::mutex mut;
+    mutable std::condition_variable cv;
+    boost::circular_buffer<T> cb_;
+    std::deque<T> overflow_;
+    // ...
+    void push(const T& x) noexcept override
+    {
+      {
+        std::lock_guard<std::mutex> lock(mut);
+        if (!overflow_.empty() || cb_.full()) {
+          overflow_.push_back(x);
+        } else {
+          cb_.push_back(x);
+        }
+      }
+      cv.notify_one();
+    }
+\end{verbatim}
+
+In the common case the ring has room and the push is a write into preallocated contiguous memory with no allocation. When the ring fills, messages go to the deque: the producer is never blocked and nothing is dropped. A deque is a segmented array, a map of pointers to fixed-size blocks, so \texttt{push\_back} allocates once per block rather than once per message; a vector would reallocate and copy its entire contents on growth, an \(O(n)\) latency spike that grows with the backlog, and a list would allocate on every push and scatter the elements across the heap. The push predicate routes a message to the overflow whenever the overflow is non-empty, even after the ring has drained and has room again, because \texttt{pop} prefers the ring, and new messages entering the ring while older ones sat in the deque would be delivered first; the queue accepts the idle ring while the overflow drains in order to keep strict FIFO. The failure mode under sustained overload is memory growth, which is observable, rather than a sequence gap or a corrupted book, which are not. The notification is issued after the lock is released, since a thread woken while the mutex is still held blocks on it at once and takes a second context switch.
+
+\textbf{The \texttt{last} flag.} \texttt{pop} returns the message together with a boolean, \emph{the \texttt{last} flag}, stating whether the mailbox is now empty:
+
+\begin{verbatim}
+    std::tuple<T, bool> pop() noexcept override
+    {
+      std::unique_lock<std::mutex> lock(mut);
+      cv.wait(lock, [this]() {
+        return !cb_.empty() || !overflow_.empty();
+      });
+
+      T ret;
+      if (!cb_.empty()) {
+        ret = cb_.front();
+        cb_.pop_front();
+      } else {
+        ret = overflow_.front();
+        overflow_.pop_front();
+      }
+      bool last = cb_.empty() && overflow_.empty();
+      return std::make_tuple(ret, last);
+    }
+\end{verbatim}
+
+The flag is how an actor that has fallen behind recovers without dropping anything. The queue never drops, so a lagging actor's mailbox holds messages that are increasingly stale, and a message does not announce its own staleness; the actor that must decide whether a message is too old to act on is the strategy, which alone knows how much staleness its decision tolerates, and not the queue or the book, which must apply every update in order. The actor loops: pop, apply the update to state, do not act, test the flag. When \texttt{last} is true the actor holds the most recent message in the system and evaluates once, on current state. Under a burst the same loop is a batching mechanism: one MDP 3.0 datagram carries several incremental updates, and an actor that reacts on each would act on intermediate views of the book, whereas with the flag it applies them all and evaluates once. Chapter 10 states the same device for the actor that publishes book updates to the strategies.
+
+\textbf{Blocking rather than lock-free, off the hot path.} A lock-free queue does not wait; a thread that cannot make progress retries its compare-and-swap, and each attempt is an atomic operation on a shared cache line that forces the line into exclusive state on one core and invalidates it on the others, so that under contention the spinning threads generate coherence traffic on the line the productive thread needs, and throughput can fall as load rises. A thread blocked on a condition variable is asleep: it generates no coherence traffic and consumes no core. The system runs many actors, books, execution lights per instrument and side, order managers, timers, logging and monitoring, and a spin-waiting mailbox costs a fully consumed core per waiting actor, whereas an idle actor on a condition variable costs nothing, which is what makes it affordable to model the system as many small actors. The path from market data to order does not use this queue: the group and \texttt{fast\_send} exist so that the path runs on one thread by direct call, and the mailbox is what the actors off that path use.
+
+\textbf{Four implementations, selected per actor.} The mailbox is not one data structure. In \texttt{actors/cpp/include/actors/Actor.hpp} it is a \texttt{std::variant} over the concrete queue types, held by value, chosen per actor to match its write pattern: \texttt{BQueue}, the mutex and condition variable around a ring buffer described above; \texttt{BQueueBatched}, the same lock, under which the consumer drains the whole queue in one acquisition; \texttt{ShardedBQueue}, \(N\) independently locked lanes joined by an atomic cursor; and \texttt{LockFreeMPSC}, a bounded lock-free ring after Vyukov, in which a producer reserves a slot with one atomic operation. The actor selects its mailbox in its constructor, before its thread starts:
+
+\begin{verbatim}
+    using MailboxMsg = const Message *;
+    using Mailbox = std::variant<
+        BQueue<MailboxMsg>,
+        BQueueBatched<MailboxMsg>,
+        ShardedBQueue<MailboxMsg>,
+        LockFreeMPSC<MailboxMsg>,
+        FpgaLanes<MailboxMsg>>;
+    Mailbox msgq;
+    // ...
+    void set_mailbox(MailboxKind kind, size_t cap = 0)
+\end{verbatim}
+
+Because the variant holds the concrete type rather than a pointer to a \texttt{Queue\textless{}T\textgreater{}} base, \texttt{std::visit} hands the producer and the consumer a concrete queue reference: the push and the drain loop are devirtualised and inlined, and the consumer's run loop, \texttt{Actor::run\_loop\textless{}Q\textgreater{}} in \texttt{actors/cpp/Actor.cpp}, is instantiated once per queue type so that the pop and the handler dispatch fuse. The virtual call on the push was not the cost that motivated the design: a push already takes a mutex or performs a compare-and-swap, tens of nanoseconds beside which an indirect call of 1 to 2 ns is not measurable, and the producer reaches the queue only through an \texttt{Actor*} in any case. The cost was on the consumer, where a \texttt{Queue\textless{}T\textgreater{}*} forced an indirect call per pop and prevented the compiler from fusing the batch pop with the per-message dispatch. The set of queue types is closed, so a tagged union is the idiomatic zero-indirection form, and \texttt{Actor} remains one type, which the \texttt{Group}, the \texttt{Manager} and every \texttt{send} require. The fifth alternative in the variant, \texttt{FpgaLanes}, is the mailbox of an actor that receives messages from the card of Chapter 3. No one implementation is fastest in every regime, so the choice is exposed rather than set; Section 2.16 measures the four and states the selection rule.
+
+\section{The memory pool}\label{the-memory-pool}
+
+The message-passing discipline heap-allocates a message per interaction, and on a hot path that allocation is both a per-message cost and a source of tail latency when the general allocator takes its occasional slow path. Two mechanisms remove it. A synchronous \texttt{fast\_send} request needs no allocation: the sender blocks until the handler returns, so the message lives on the sender's stack (Section 2.6). A message that must outlive the call is drawn from a fixed-size \texttt{MemoryPool} rather than from \texttt{new} and \texttt{delete}, which lowers the mean cost and removes the allocator's multi-millisecond tail; Section 2.15 measures both effects.
+
+A general-purpose allocator serves requests whose size it cannot predict, and its cost follows from that: size classes, a free-list search for a block that fits, splitting and coalescing, fragmentation management, and per-thread arenas with the locking that crossing them requires. The actor pattern is the adverse case for per-thread arenas, because the thread that allocates a message is not the thread that frees it: the sender allocates on one core, and the receiving actor's handler deletes on another, so every message is a cross-thread transfer of ownership and blocks migrate between arenas. The pool in \texttt{actors/cpp/include/actors/MemoryPool.hpp} is a template parameterised on the message type, from which a message type inherits, so that every allocation of that type passes through an \texttt{operator\ new} for which \texttt{sizeof(T)} is a compile-time constant; the first action of the operator is to assert that the requested size equals it. With every block of one size there are no size classes to select, no free list to search, since any block fits, nothing to split or coalesce, and no fragmentation, since a freed block is always the shape of the next request. What remains of allocation is the removal of a pointer from a stack. The pool has three tiers, of which one is on the hot path: a thread-local cache of ready pointers in \texttt{thread\_local} storage, from which an allocation is a pop with no lock and no atomic operation; a shared free list under a mutex, from which the local cache is refilled in a batch of \texttt{AllocCacheCount} blocks, so the lock is taken once per batch; and a slab, obtained by \texttt{aligned\_alloc} when the shared list is empty and split between the local cache and the shared list, which is the only tier that touches the system allocator and which ceases to be entered once the pool has converged on the working set. Blocks are rounded up to a multiple of 64 bytes and the slab is aligned to 64 bytes, so that two messages never share a cache line and a message written on one core and read on another incurs no false sharing. Free blocks are reused last in, first out, because the block freed last is the one most likely resident in a near cache level. A thread keeps blocks in its allocation cache only if it has allocated, recorded in the flag \texttt{hasAllocated}; a pure consumer routes its frees into a separate \texttt{freedCache} of \texttt{FreedCacheCount} blocks and returns them to the shared list in batches, so that consumer threads do not accumulate blocks the producer threads need. The tier-two mutex is placed on its own cache line. The article reporting the pool measured message passing about 10× faster with the pool than with the general allocator; the measurements of Section 2.15, on the reference host and the grouped round trip, give 128 ns against 92 ns for the mean and a maximum of 5.5 ms against 33 µs for the tail.
+
+\section{A representative architecture}\label{a-representative-architecture}
+
+Figure 2.1 shows the thread architecture of a market-data-to-order pipeline drawn from the reference implementation. CME's MDP 3.0 market data arrives as two redundant multicast feeds, channel A and channel B, and the system decomposes into three sections connected by exactly two cross-thread hops.
+
+buffer (queue) --fast\_send--\textgreater{} arbitrate+decode --fast\_send--\textgreater{} order book --fast\_send--\textgreater{} signal --send--\textgreater{} order handler (TCP), with the three sections labelled. Not yet drawn. --\textgreater{}
+
+Figure 2.1. Thread architecture of a representative pipeline. The two asynchronous sends, reader to buffer and signal to order handler, are the only cross-thread hops on the path from wire to order; the decode, book and signal stages run on one thread by \texttt{fast\_send}.
+
+\textbf{Capture, two threads.} One socket-reader actor per channel does nothing but drain its UDP socket and hand each datagram to the next stage by an asynchronous send. The send must be asynchronous: a reader that made a synchronous, blocking call would stop draining its socket while the callee ran and would drop packets under a burst. In the reference implementation the reader pre-allocates message buffers and batches whatever the socket has available before sending, and its hand-off to the buffer stage is a \texttt{send} and never a \texttt{fast\_send}.
+
+\textbf{Decode, book and signal, one thread.} The datagrams land in a buffer actor, the queue, whose service handler forwards each message down the remainder of the chain by \texttt{fast\_send}: arbitration between the A and B feeds, Simple Binary Encoding decode, order-book construction and signal generation run synchronously, in sequence, on this one thread, with no intervening queue and no context switch between stages. This is the chained synchronous execution of Section 2.6, an \(N\)-stage chain with \(O(1)\) rather than \(O(N)\) context switches, and it is the queue-servicing code whose aggregate per-message time determines how fast the market-data queue drains.
+
+\textbf{Order out, one thread.} When the signal decides to act it hands an order to an order-management actor by an asynchronous send, and that actor performs the TCP write to the exchange session. The hop is asynchronous by design: the network write takes several microseconds, and blocking the decode-and-book thread on it would stall the servicing of the market-data queue and let it build.
+
+On the path from wire to order there are two cross-thread hops, reader to buffer and signal to order out. Each is an asynchronous send that may wake another thread, and when it does the wakeup and any attendant context switch cost a few microseconds: a thread-to-thread switch measures near 1.2 to 1.5 µs on a pinned core, rising to a few microseconds once cache working-set effects are included (Li et al. 2007; Bendersky 2018; McVoy and Staelin 1996). Everything between the two hops is collapsed onto a single thread by \texttt{fast\_send}. The design does not remove the two hand-offs, which are necessary because the capture and transmit stages must not block the servicing stage; it makes the servicing stage between them fast enough that its queue does not grow. The contribution of the mechanism is therefore measured not as a per-call latency but as the aggregate per-message service time it sustains on the servicing chain.
+
+\section{The per-message work removed, and the cost of the asynchronous path}\label{the-per-message-work-removed-and-the-cost-of-the-asynchronous-path}
+
+The synchronous path removes, rather than optimises, the per-message operations of the asynchronous path. Table 2.4 lists the operations eliminated for a co-located delivery.
+
+Table 2.4. Per-message operations on the asynchronous path and their status on the synchronous path, for co-located actors. An analytical account of work removed. From (Maciejewski 2026, Table 4).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Per-message operation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Asynchronous
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Synchronous
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Message heap allocations & 1 to 3 & 0 for the request (stack-allocated), 1 for the reply \\
+Mailbox queue operations & 2 (enqueue and dequeue) & 0 \\
+Scheduler invocations & 1 to 2 & 0 \\
+Context switches, request and reply & 2 to 4 & 0 \\
+Context switches, \(N\)-actor chain & \(O(N)\) & \(O(1)\) \\
+\end{longtable}
+}
+
+Each eliminated item has a cost. A context switch is on the order of \(10^3\) to \(10^4\) processor cycles and evicts cache and TLB state. Heap allocation of short-lived messages produces fragmentation and, in managed runtimes, collection pauses, whereas stack allocation reclaims the message on frame unwind with no allocator or collector involvement. Removing the mailbox operations removes their synchronisation traffic on the memory bus, a reduction the paper does not quantify. The chained-execution result, \(O(1)\) rather than \(O(N)\) context switches across an \(N\)-actor synchronous chain, is the largest structural effect for deep call graphs.
+
+\textbf{The measured cost of the asynchronous path.} The asynchronous messaging path of the same runtime was measured at 5.5 to 13.6 million round trips per second after successive batching and memory-pooling optimisations; in the saturated throughput regime a message costs on the order of 74 ns, while in the sparse regime an individual send costs 4 to 7 µs, with condition-variable wakeups costing 1 to 3 µs each. These are measurements of the asynchronous path and bound the per-message costs that synchronous delivery removes; they are not measurements of \texttt{fast\_send}.
+
+\textbf{Batching the asynchronous path.} The batching-and-pooling gain of 2.46× is the cross-thread counterpart of \texttt{fast\_send}: where \texttt{fast\_send} removes the mailbox from the co-located same-thread path, batching amortises it on the cross-thread path that must stay asynchronous, the two capture and transmit hops of Figure 2.1. The baseline pays a mailbox-lock acquisition on every push and pop, an actor-lock acquisition per dispatch and a condition-variable wakeup per send. Draining the whole queued burst under a single mailbox-lock acquisition, and signalling the condition variable only on the empty-to-non-empty transition, raised throughput from 5.5 to 8.96 million round trips per second, 1.63×; adding the memory pool reached 13.6 million, about 74 ns per message. This is the \texttt{BQueueBatched} mailbox of Section 2.11. The gain is regime-dependent in the way the workload requires: negligible on a near-empty queue and maximal when a burst has backed the queue up, the clustered-arrival regime of Section 2.5 that produces the latency tail, so that batch draining holds the asynchronous stage fast under the load that matters. One result determines where the batching must live: batching on the sender side instead, pushing many messages under one lock, lowered throughput to 11.3 million round trips per second, because it serialised producer and consumer and destroyed their pipeline overlap, and the fewer lock acquisitions did not compensate. Batching belongs on the drain side.
+
+\section{Microbenchmarks of the C++ implementation}\label{microbenchmarks-of-the-c-implementation}
+
+Table 2.4 predicts that eliminating each per-message operation produces a measurable reduction in latency. The framework's microbenchmark suite, \texttt{actors/cpp/perf/bench\_pingpong.cpp} and \texttt{actors/cpp/perf/bench\_dispatch.cpp}, measures the steps on a sequential round trip, ping to pong to reply with a single message in flight, so that each sample is a latency rather than a saturated throughput. The figures were taken on an AMD EPYC 9374F (RHEL 9, g++ 15), compiled \texttt{-O3\ -march=native} and pinned with \texttt{taskset} to two cores, and are reported as the median of three runs. Absolute values depend on hardware, allocator, thread placement and turbo state; the reproducible result is the ratio between rows, each of which isolates one eliminated operation. The \texttt{steady\_clock} resolution on this machine quantises to about 10 ns, so a per-sample \texttt{fast\_send} percentile is resolution-bound, and \texttt{fast\_send} costs are also reported as amortised nanoseconds, total wall time over \(N\) operations under a single pair of clock reads, which resolves costs below one tick.
+
+\textbf{The cost is thread-crossing, not messaging.} Table 2.5 holds the work constant, one ping-pong round trip with a reply, and varies only the delivery mechanism, so that each row adds back one operation. A cross-thread asynchronous send between two actors on separate cores costs about 3.4 µs at the median. The cost is dominated by the two cross-core mailbox wakeups per round trip, each a mutex acquisition and a condition-variable signal on which the receiving thread must be scheduled, and it is placement-sensitive, since the cross-core path depends on which cores the two threads occupy. Keeping both threads but letting each busy-poll its mailbox instead of sleeping removes the wakeups and nothing else: the round trip falls to 370 ns. Of the 3.4 µs, therefore, some 3 µs is putting threads to sleep and waking them, and about 370 ns, two crossings of about 185 ns, is moving the message and the queue slot between cores; the price of spinning is a core per actor, busy whether or not a message arrives. Co-scheduling the two actors on one thread removes the crossings as well and reduces the round trip to 90 ns, a reduction of 37×. Replacing the remaining mailbox push and pop with an inline \texttt{fast\_send} reduces the round trip to about 30 ns, amortised, the per-sample median being resolution-bound, because a \texttt{fast\_send} is mechanically a locked function call: it takes the receiver's lock and runs the handler inline. The 30 ns is the whole round trip, the ping and pong invocations and the reply.
+
+Table 2.5. One ping-pong round trip with a reply; only the delivery mechanism varies, and each row eliminates one operation relative to the row above. ``Wakeup'' is a cross-core mailbox wakeup of a sleeping thread (mutex and condition variable); ``queue'' is a mailbox push and pop. The p50 column is per-sample round-trip latency; the \texttt{fast\_send} figure is amortised, because its per-sample p50 is resolution-bound, and its speedup is computed on amortised figures. In the spinning row both actors keep their own threads on separate cores, but each thread busy-polls its mailbox (the lock-free mailbox with a consumer that never sleeps). Three runs: spinning p50 370 to 380 ns (median 370), p99 400 to 410 ns. From (Maciejewski 2026, Table 5).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Delivery mode
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Threads
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Wakeup
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Queue
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p50 round trip (ns)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Speedup
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{send}, ungrouped & 2 & yes & yes & about 3370 & 1× \\
+\texttt{send}, ungrouped, spinning & 2 & no & yes & 370 & 9.1× \\
+\texttt{send}, grouped & 1 & no & yes & 90 & 37× \\
+\texttt{fast\_send}, inline & 1 & no & no & about 30 & about 110× \\
+\end{longtable}
+}
+
+\textbf{Against hand-written dispatch.} Table 2.5 compares actor delivery paths with each other; the comparison that decides whether to use the framework at all is against the call a programmer would otherwise write. Table 2.6 measures that on the same machine: every arm does the same work on a stack-allocated message and differs only in how the work is reached. It measures dispatch alone, without a reply, so its \texttt{fast\_send} figure is below the round trip of Table 2.5. Direct and virtual calls are real, non-inlined calls. A virtual call costs little when the branch predictor knows its target and several nanoseconds when it does not, so the table reports both; a single figure for the cost of a virtual call would depend on how predictable the call site is.
+
+Table 2.6. \texttt{fast\_send} against hand-written dispatch. Same work in every arm; amortised ns per call, minimum of 15 runs of \(5 \times 10^6\) calls, AMD EPYC 9374F, RHEL 9.2, g++ \texttt{-O3\ -march=native}, pinned to two cores. Dispatch only, no reply. Source: \texttt{actors/cpp/perf/bench\_dispatch.cpp}. From (Maciejewski 2026, Table 6).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dispatch
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+ns
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+× direct
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+direct call, not inlined & 1.63 & 1.0 \\
+virtual call, one target, predicted & 1.86 & 1.1 \\
+virtual call, 2 to 8 targets, mispredicted & 7.53 to 9.32 & 4.6 to 5.7 \\
+\texttt{fast\_send} & 9.10 & 5.6 \\
+\end{longtable}
+}
+
+A \texttt{fast\_send} costs about one virtual call whose target the predictor cannot guess, and about 5× a predicted virtual call or a direct call: some 7.5 ns more per hop, for the receiver's lock, the message-field setup, the handler lookup and the reply plumbing. Against the socket-to-book median of about 1 µs on one thread (Section 2.18) it is about 1\%; on a hardware-timestamped wire-to-book path measured in hundreds of nanoseconds, such as the card of Chapter 3, the same 7.5 ns per hop would matter.
+
+\textbf{Grouping, and what \texttt{fast\_send} adds to it.} The grouped row is the strongest conventional alternative. Grouping co-schedules the two actors on one thread behind one shared mailbox, removing both cross-core wakeups and reducing the round trip from about 3.4 µs to 90 ns. Grouping still pays for the queue: the message is enqueued, the run loop dequeues it, and the handler runs on a later turn. \texttt{fast\_send} removes that layer: on the same thread it does not enqueue but takes the receiver's lock and runs the handler inline, returning the reply as a value, in about 30 ns, about 3× below grouping. Grouping removes the thread hop; \texttt{fast\_send} removes the thread hop and the queue. The intended use follows: group the actors of a servicing stage onto one thread and run them by \texttt{fast\_send}, so that an \(N\)-actor pipeline collapses to a single inline call chain, the middle section of Figure 2.1.
+
+\textbf{Allocation is the only variable cost.} Beyond the inline dispatch, the only per-message cost a caller pays is for memory it chooses to allocate. A request message kept on the stack requires none. For a message that must outlive the call, allocation from the \texttt{MemoryPool} of Section 2.12 replaces a general-purpose \texttt{new} and \texttt{delete}: on a grouped-send round trip with two allocations the pool reduces the amortised cost from about 128 ns with the pool off to about 92 ns with it on. The larger and platform-independent benefit is the tail: in a separate run the maximum round trip fell from 5.5 ms to 33 µs once pooled, because the pool never takes the general allocator's occasional slow path, a two-order-of-magnitude reduction of the p99.9 and beyond that an unpooled servicing stage would otherwise inject into the path.
+
+These are sequential latencies with one message in flight, not saturated throughput, and they do not vary contention or chain depth. The established results are that \texttt{fast\_send} costs tens of nanoseconds; that its overhead over a direct call is about 7.5 ns plus whatever memory the caller allocates; that it improves on same-thread grouping by about 3×; and that pooling removes the latency tail. A saturated, multi-axis evaluation is not among the paper's results.
+
+\section{Mailbox queue types and their selection}\label{mailbox-queue-types-and-their-selection}
+
+The four queue implementations of Section 2.11 separate on three regimes, which Table 2.7 measures on the EPYC host: a grouped single-thread round trip, a single bursty producer with 16 messages in flight, and a fan-in of 32 concurrent producers into one consumer. A fourth regime, a single cross-thread message with one in flight, distinguishes none of them, because thread placement moves the figure by 2.2×, more than the gap between queues. In that regime, unpinned, the same binary run twice thirty seconds apart returned medians of 1,470 ns and 7,010 ns; pinned with \texttt{taskset}, the four queues lie within 3\% to 7\% of one another at any given placement, while the placement moves the same number from 1,470 ns with both threads on one core, to 3,240 ns on a pair of SMT siblings, to about 7,000 ns across two core complexes; and the fastest configuration for a one-message round trip is both threads on one core, since a round trip with one message in flight has no parallelism to spend a second core on, and the second core costs an inter-processor interrupt to wake the peer and a cache line moved across the interconnect. For an actor reached by a single cross-thread request-and-response, the lever is therefore thread placement, and the mailbox type is not measurable against it.
+
+Table 2.7. Four mailbox queue types, one column per distinguishing regime (EPYC host, pinned, median of three runs). Grouped: single-thread round-trip median. Burst: single bursty producer, amortised cost per message. Fan-in: 32 concurrent producers, push p99. No type is best in all three. From (Maciejewski 2026, Table 7).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Queue type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Grouped p50 (ns)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Burst (ns per message)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fan-in p99 (µs)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{BQueue} & 90 & 605.8 & 69.9 \\
+\texttt{BQueueBatched} & 90 & 584.9 & 72.4 \\
+\texttt{ShardedBQueue} & 190 & 983.1 & 6.6 \\
+\texttt{LockFreeMPSC} & 70 & 672.0 & 16.5 \\
+\end{longtable}
+}
+
+No single queue is best in every regime. On a shared, grouped thread \texttt{LockFreeMPSC} has the lowest median, 70 ns, 1.3× below \texttt{BQueue}, because its push and pop are each an uncontended atomic operation with no lock or wakeup, whereas \texttt{BQueue} pays a lock, an unlock and a \texttt{notify\_one} on every push although no thread is waiting; \texttt{ShardedBQueue} is the slowest there, its lanes and atomic cursor managing a contention that does not exist. Under a bursty single producer, the market-data regime of the case study, \texttt{BQueueBatched} is fastest at 584.9 ns per message, draining an entire packet burst under one lock acquisition, the drain-side batching whose throughput effect Section 2.14 decomposes, and \texttt{BQueue} trails by under 4\%; \texttt{ShardedBQueue} is 68\% slower than \texttt{BQueueBatched} and stably the worst, because with one producer there is no contention to spread, and the lanes scatter consecutive messages across eight cache lines that the consumer must then visit. Under a 32-producer fan-in, with producers spread across the host's eight core complexes and four NUMA nodes, \texttt{ShardedBQueue} leads in every column, a push p99 of 6.6 µs against 69.9 µs for \texttt{BQueue}, 10.6×, and 3.6× the throughput, because its independent lanes remove the single-mutex serialisation under which 32 threads collide on every push and the losers park in the kernel; it pays for those lanes in the other two regimes. \texttt{LockFreeMPSC} is second under fan-in, a p99 of 16.5 µs, and the least stable row measured: its p99.9 moved 1.8× across the three runs, and in the grouped regime it has the best median of the four together with the worst maximum, 14 to 16 µs in two of three runs against 2.4 to 9 µs for \texttt{BQueue}. One further observation bears on how such tables are read: the minimum push for \texttt{BQueue} under fan-in is 20 ns, the uncontended push being as cheap as in any regime, but with 32 producers the lock is almost never free, so the 20 ns sample moves from the median, where it sits with a few producers, to the minimum, and the median rises to 12 µs. Which percentile misleads depends on the producer count.
+
+A selection rule for the tested EPYC configuration follows; it is a measured guideline for this hardware and these regimes and not a general rule. \texttt{BQueue} is the default: it is within about 30\% of \texttt{LockFreeMPSC} in the grouped regime and within 4\% of \texttt{BQueueBatched} in the bursty one, and it has the most stable tail of the four. \texttt{BQueueBatched} is preferable for bursty single-producer mailboxes such as a market-data ingest. \texttt{ShardedBQueue} is for the few actors written by many producers concurrently, a shared order-out actor or a fan-in aggregator, the one regime in which it leads by an order of magnitude, with one lane per expected producer; its lanes are counterproductive outside fan-in. \texttt{LockFreeMPSC} has the best grouped median and the least stable tail measured, and is not the default. For most actors the mailbox type is not the lever, the spread between the best and worst queue in three of the four regimes being smaller than the effect of thread placement or of grouping; for the actor that many threads write into, it is a 10× lever, and that actor is the one whose p99 is measured at the open, the print and the spike, when fan-in peaks and market events coincide.
+
+\section{Socket-to-book latency on a live feed: the setup}\label{socket-to-book-latency-on-a-live-feed-the-setup}
+
+The microbenchmarks of Section 2.15 measure the framework's per-message cost in isolation. The case study measures the market-data path of the reference implementation on production exchange data, in two configurations. In the \emph{one-thread} configuration the socket-reader thread decodes each datagram and updates the book itself. In the \emph{two-stage} configuration the reader hands each datagram to a decode-and-book actor on a second thread through an asynchronous mailbox. The one-thread path is the faster of the two and provides the main result; the two-stage path is reported for comparison, and because its mailbox makes queue occupancy observable it admits a finer decomposition of latency into a floor, an in-packet serialisation cost and a queueing component.
+
+The path under measurement is the market-data ingest of Section 2.13: read a UDP datagram off CME MDP 3.0 multicast, decode the Simple Binary Encoding messages inside it (FIX Trading Community 2020), apply them to an order book, and publish. Two timestamps are taken per message, \(t_0\) when the datagram comes up from the socket and \(t_1\) when the book update is published, and their difference is recorded for every message. Because \(t_0\) is a software timestamp taken at the socket read, time spent in the network interface, the kernel and the socket buffer is excluded: the measurement is \emph{socket-to-book latency}, not wire-to-book.
+
+On the two-stage path the reader passes each datagram to the decode-and-book actor by an asynchronous send, necessarily, since a blocking reader would stop draining its socket and drop packets, and decode and book construction then run together on the second thread. The hand-off between the two stages is the decoder's mailbox, a bounded ring of datagrams, a \texttt{BQueue}, and \(\mathit{qlen}\) denotes its occupancy: the number of datagrams already waiting in the ring when a given datagram is handed to the decoder, so that \(\mathit{qlen}=0\) means the ring was empty and the datagram was taken at once. The hand-off has a single bursty producer, the regime in which \texttt{BQueueBatched} is marginally faster than the \texttt{BQueue} used here; the difference is a few percent of the mailbox cost and negligible against the floor of about 7 µs on this path. The one-thread path has no hand-off, no ring and no \(\mathit{qlen}\).
+
+Both paths were measured on live CME futures for three instruments, the E-mini S\&P 500 (ES), the E-mini Nasdaq-100 (NQ) and the 10-year Treasury note (ZN), each with a book-update stream and a trade stream. Latency on the one-thread path was measured in two five-minute runs, discarding the first minute of each; the receiver used kernel-bypass networking (Onload) on a single feed, with feed B switched off, and threads were not pinned to cores. The two-stage data comes from a single 53-minute session on a busy afternoon, 8.29 million messages in all.
+
+\section{The one-thread path}\label{the-one-thread-path}
+
+Table 2.8 gives the distribution of socket-to-book latency on the one-thread path. The book-update medians are 0.8 to 1.1 µs. This is the cost of decode and book update themselves, the work every message pays when no cross-thread hand-off lies in its path; against it a \texttt{fast\_send} hop of about 9 ns (Table 2.6) is about 1\%.
+
+Table 2.8. Socket-to-book latency (µs) on the one-thread path, by stream. From (Maciejewski 2026, Table 8).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}llllllll@{}}
+\toprule\noalign{}
+Stream & Messages & p1 & p10 & p50 & p90 & p99 & p99.9 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ES book & 401,462 & 0.5 & 0.7 & 1.1 & 2.7 & 9.9 & 24.1 \\
+NQ book & 581,010 & 0.4 & 0.5 & 0.8 & 1.9 & 4.7 & 8.8 \\
+ZN book & 141,972 & 0.4 & 0.6 & 1.0 & 2.5 & 20.6 & 69.3 \\
+ES trade & 45,733 & 0.5 & 0.7 & 2.5 & 8.8 & 36.2 & 70.1 \\
+NQ trade & 21,093 & 0.4 & 0.6 & 0.9 & 3.3 & 17.8 & 31.5 \\
+ZN trade & 13,282 & 0.4 & 0.7 & 6.6 & 41.5 & 90.5 & 124.0 \\
+\end{longtable}
+}
+
+On the two-stage path the book-update medians are 7.1 to 7.3 µs (Table 2.12), about 6 µs higher. The main structural difference between the two paths is the cross-thread hand-off through the asynchronous mailbox, and the direction is the one the microbenchmarks predict, waking a sleeping thread costing microseconds (Table 2.5). The paper does not attribute the whole 6 µs to the hand-off, because the runs also differ in market load, in length and possibly in network stack and configuration; the floor and tail reported for the two-stage path below are properties of that path and not the cost of decode and book update.
+
+\section{The per-message model: floor plus serialisation}\label{the-per-message-model-floor-plus-serialisation}
+
+Latency on both paths follows one per-message model, and what differs is the floor. The decode-and-book work sets a floor of about 1 µs, as the one-thread path shows; on the two-stage path the floor is about 7 µs, because each datagram also crosses a thread through the mailbox, and because of the other differences between the runs. The coefficients and the serialisation evidence below come from the two-stage run, for which each message's in-packet position and queue occupancy were recorded.
+
+One UDP datagram carries many SBE messages, decoded in order. Let \(\mathit{idx}\) be a message's position within its packet, counted from zero. A message at position \(\mathit{idx}\) waits for the \(\mathit{idx}\) decodes ahead of it before its own runs, a wait that lies inside its measured latency and is zero exactly when \(\mathit{idx}=0\). Restricting to messages that arrive to an empty ring, so that the only remaining wait is in-packet, the median latency is linear in \(\mathit{idx}\),
+
+\[\text{median latency} \approx \mathit{floor} + \mathit{slope} \times \mathit{idx},\]
+
+with the two coefficients of Table 2.9, fitted on medians. The mean is unsuitable: a single multi-millisecond stall in a cell moves the mean by tens of microseconds, so every quantity in this section is a median or a percentile. The \emph{floor} is the intercept, the latency of a message first in its packet; the \emph{slope} is the per-message decode-and-book cost.
+
+Table 2.9. The per-message model on the two-stage path, fitted on medians at queue length zero. From (Maciejewski 2026, Table 9).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Stream & Floor (µs) & Slope (ns per message) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ES book & 6.98 & 566 \\
+NQ book & 7.23 & 312 \\
+ZN book & 6.83 & 966 \\
+ES trade & 6.81 & 714 \\
+NQ trade & 7.14 & 526 \\
+ZN trade & 6.81 & 965 \\
+\end{longtable}
+}
+
+The floor agrees to within 0.42 µs across six independent streams, 6.8 to 7.2 µs. It comprises the roughly 1 µs of decode-and-book work together with the cross-thread hand-off and whatever else differs between the runs, and is not the cost of decode and book alone. It is insensitive to queue length, and it is stable under load, moving by at most 0.4 µs, and falling on two of three instruments, during a Federal Reserve release that raised the packet rate 4.6× to 9.8× within a second. The synchronous per-hop cost is small against either floor: a \texttt{fast\_send} hop adds about 7.5 ns over a direct call, about 9 ns in all, about 1\% of the one-thread median. The asynchronous cross-thread hand-off is not small: it contributes to the floor of the two-stage path, and its queue to that path's tail (Section 2.20).
+
+The slope, the per-message service cost within the decode-and-book stage, is 0.31 to 0.97 µs; whether it is dominated by SBE decode, by book mutation or by cache effects the paper does not resolve. It is the dominant measured contributor to the within-packet component of the tail. In-packet position scales linearly into latency: the last message of a 45-message packet incurs \(44 \times 0.57 \approx 25\) µs on top of the floor, deterministically. On the trade streams a message is almost never alone, 99.3\% to 99.6\% having another message ahead of them in the same packet, which is why the trade medians sit above the book medians. Removing 100 ns from the floor moves every message by 100 ns; removing it from the slope moves a message by \(\mathit{idx} \times 100\) ns, and \(\mathit{idx}\) is largest in the tail. On the two-stage path the design lever for the tail is therefore the slope rather than the mailbox queue, which is rarely occupied: between 87\% and 99.7\% of messages arrive to find the ring empty. The floor itself is lowered by removing the hand-off, as the one-thread medians of 0.8 to 1.1 µs show.
+
+\textbf{Three estimates of the floor.} The floor of Table 2.9 is a fitted intercept, and two further estimates, constructed differently, agree with it. The first isolates the hot path directly: the subset of messages with \(\mathit{qlen}=0\) and \(\mathit{idx}=0\), for which neither the queue nor in-packet serialisation contributes, so that its median is the floor with no model interposed (Table 2.10); across six streams the spread is 1.41 µs, and across the three book streams 0.35 µs. The second is the fitted \(\mathit{idx}=0\) intercept of Table 2.9. The third is measured during the Federal Open Market Committee statement, when the packet rate rose 6.5×, 4.6× and 9.8× on the three instruments within a second; taking the floor from single-message packets in that window gives the third row of Table 2.11. The three agree to within a few tenths of a microsecond. During the release the floor moved by at most 0.4 µs and fell on two of the three instruments: the hot path is not rate-sensitive, three methods on three instruments all lying within 6.8 to 7.5 µs, and the floor is the most stable quantity in the two-stage measurements, moving negligibly when the sample tripled, when the estimator changed from mean to median, and when the packet rate rose tenfold.
+
+Table 2.10. Direct estimate of the floor: median latency (µs) and sample size of the messages at \(\mathit{qlen}=0\) and \(\mathit{idx}=0\). From (Maciejewski 2026, Table 10).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Stream & Median (µs) & \(n\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ES book & 7.01 & 1,781,767 \\
+NQ book & 7.24 & 1,841,447 \\
+ZN book & 6.89 & 671,271 \\
+ES trade & 7.62 & 1,008 \\
+NQ trade & 8.30 & 298 \\
+ZN trade & 7.96 & 474 \\
+\end{longtable}
+}
+
+Table 2.11. Three independent estimates of the floor (µs) for the book streams. The methods differ in their sample, their estimator and the load regime, and agree to within 0.4 µs. From (Maciejewski 2026, Table 11).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Method
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+ES
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NQ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+ZN
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Direct median (\(\mathit{qlen}=0\), \(\mathit{idx}=0\)) & 7.01 & 7.24 & 6.89 \\
+Fitted \(\mathit{idx}=0\) intercept & 6.98 & 7.23 & 6.83 \\
+Floor at single-message packets during the FOMC release & 7.1 & 7.5 & 7.0 \\
+\end{longtable}
+}
+
+\section{The distribution and its tail}\label{the-distribution-and-its-tail}
+
+For a trading system the relevant quantity is the tail. Table 2.12 gives the unconditional distribution on the two-stage path. The medians cluster, three multicast channels and three instruments all within 0.2 µs, but the tails diverge: the p99 of ES book is 18.5 µs, of ZN book 57.0 µs, and of ZN trade 219.4 µs. Expressed as amplification from median to p99 the streams range from 1.9× (NQ book) to 14.2× (ZN trade). A single figure of 8 µs would be accurate for the median and uninformative about the tail, and the one-thread path shows the same divergence one level down (Table 2.8): book-update medians of 0.8 to 1.1 µs and a ZN trade p99 of 90.5 µs.
+
+Table 2.12. Unconditional socket-to-book latency distribution (µs) on the two-stage path, over every admitted message of each stream. From (Maciejewski 2026, Table 12).
+
+{ % do not increment counter
+\small\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+Stream & Messages & p50 & p90 & p99 & p99.9 & max \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ES book & 2,861,519 & 7.1 & 10.6 & 18.5 & 41.2 & 1148.4 \\
+NQ book & 3,792,033 & 7.3 & 9.9 & 13.6 & 24.7 & 5567.0 \\
+ZN book & 1,119,746 & 7.1 & 12.1 & 57.0 & 180.9 & 2458.2 \\
+ES trade & 296,736 & 9.0 & 15.3 & 38.0 & 127.7 & 421.5 \\
+NQ trade & 110,003 & 8.3 & 12.5 & 31.2 & 83.7 & 694.2 \\
+ZN trade & 114,154 & 15.4 & 69.3 & 219.4 & 409.5 & 504.8 \\
+\end{longtable}
+}
+
+Two mechanisms produce the tail: queue occupancy, when a burst backs up the decoder's ring, and in-packet position, when a datagram carries many messages. The first exists only because the two-stage path hands datagrams across threads through a mailbox. Their full deconfounding, and the mitigation of the tail, are the subject of Chapter 10.
+
+\textbf{Latency against queue occupancy.} Figure 2.2 plots the median socket-to-book latency at each queue length for the three book streams, with in-packet position held at \(\mathit{idx}=0\) so that the curve isolates the queue from packet size. At \(\mathit{qlen}=0\) the path is at its floor: the median sits at the baseline of about 7 µs, and this is the state 87\% to 99.7\% of messages find, an empty ring adding no queueing wait. As the ring fills, latency rises convexly, each additional queued packet costing more than the last: ES book climbs from 6.9 µs at \(\mathit{qlen}=0\) to 16.6 µs at \(\mathit{qlen}=6\), and ZN book from 6.9 µs to 21.7 µs at \(\mathit{qlen}=5\). This is queueing: when a burst arrives faster than the decoder drains it, packets wait behind packets, and the wait grows with occupancy. It is a rare effect, \(\mathit{qlen} \ge 3\) occurring on 0.08\% of ES book messages, 2,311 of 2,861,519, so that the queue is a large effect at the far percentiles on a small fraction of messages and not a small effect everywhere.
+
+Figure 2.2. Median socket-to-book latency against queue occupancy \(\mathit{qlen}\) for the three book streams, in-packet position held at \(\mathit{idx}=0\). Deep-queue points (\(\mathit{qlen} \ge 5\)) are computed from few messages.
+
+\section{The per-hop cost and the hand-off}\label{the-per-hop-cost-and-the-hand-off}
+
+The framework enters the measured latency in two ways that differ by orders of magnitude. The synchronous per-hop cost is small: one \texttt{fast\_send} dispatch costs about one mispredicted virtual call, about 9 ns, which is about 1\% of the book-update median of about 1 µs on the one-thread path and about 0.1\% of the floor of about 7 µs on the two-stage path, and it does not grow with in-packet position. The asynchronous cross-thread hand-off is not small: it is the main structural difference between the medians of about 7 µs on the two-stage path and of 0.8 to 1.1 µs on the one-thread path, so it contributes to the floor, and through its ring it contributes to the tail.
+
+The tail of the two-stage path has two sources. Queue occupancy, when a burst backs the ring up, is a tail contributor but a rare one, 87\% to 99.7\% of messages finding an empty ring, and it exists because of the cross-thread hand-off. In-packet position, for most messages the larger effect, is a property of the feed, bursts of market events that the exchange coalesces into large packets, and applies on either path. The per-hop cost of synchronous delivery is about 1\% of the decode-and-book work, while an asynchronous cross-thread hand-off in the path raises the floor and adds a queueing tail; keeping the path on one thread brings the book-update median to about 1 µs. What an implementer must engineer is where the path crosses threads, the per-message service time, which is the decode-and-book slope, and the feed's batch structure, which Chapter 10 measures.
+
+\section{Limits of the measurements}\label{limits-of-the-measurements}
+
+Because \(t_0\) is a software timestamp at the socket read, both sets of measurements are socket-to-book rather than wire-to-book; hardware receive timestamps would close that gap and were not taken. The two-stage data comes from one machine and one 53-minute session, and the one-thread data from two short runs in a separate session, on a single feed with threads not pinned. Because the two paths were not measured side by side, the roughly 6 µs between their medians is not attributed to the hand-off alone. On the two-stage path the per-message service cost varies about 3× across instruments, ZN being the most expensive, and whether that is cold-cache residency or a heavier message mix cannot be separated without hardware counters. A separate population of multi-millisecond stalls, the largest latencies in the two-stage data, the maximum column of Table 2.12, is real and is not explained by the paper.
+
+\section{Production and simulation: the duality of the group}\label{production-and-simulation-the-duality-of-the-group}
+
+A group co-schedules its member actors on one thread behind one shared mailbox: the members do not own separate queues, the group's single queue holds every message addressed to any member, and the run loop dispatches them one at a time. Beyond the latency effect of Section 2.15, the collapse of the round trip from about 3.4 µs to 90 ns, the single queue imposes a single total order on all messages entering the group, so that the group's entire execution, every actor state transition and every outgoing message, is a deterministic function of that one input sequence.
+
+That property makes one group two systems. In production the queue is fed by live sources, socket readers, timers and market-data actors, and the run loop executes in real time. In simulation the queue is fed from a recorded or synthetic sequence, and the run loop executes as fast as the host permits. The member actors are identical in both modes: the framework gives a handler nothing that distinguishes a message from a live socket from one read from a file, which is the receiver transparency of Section 2.7 extended from the delivery mechanism to the data source, and, as there, a property of the interface rather than isolation the language enforces. No strategy actor is edited, recompiled or conditionally branched to move between live trading and backtest. Given the same ordered input sequence and deterministic injected services, replay reproduces the same state transitions and outputs, the single shared queue fixing the message order and the actors adding no other source of nondeterminism. That is the one discipline the duality imposes: an actor acquires time, randomness and external input through messages or injected interfaces rather than through global calls, so that the simulator can supply them deterministically.
+
+Two ingredients of the design have prior art, and their combination is uncommon. The single-shared-queue group is a first-class facility in Actor4j, where a group's actors run on one thread with their mailboxes outsourced to the thread's queue, presented there as a throughput optimisation and not as a simulation mechanism (Bauer 2018). The same-code production/simulation duality is the principle of deterministic simulation testing: FoundationDB's Flow runtime ({Zhou et al.} 2021) and systems such as TigerBeetle run unmodified production code inside a single-threaded deterministic simulator, but there the unit of determinism is an asynchronous continuation or an explicit state machine rather than a group of mailbox actors sharing a queue. Agent-based market simulators such as ABIDES drive actor-like agents behind one time-ordered event queue, but those agents exist only in simulation and are not a deployed production system (Byrd et al. 2020). The design here couples the two: the shared-queue group is what makes mode-agnostic actors run identically in real-time production and in deterministic backtest, and the paper states that it is not aware of the combination being described elsewhere.
+
+The duality is how the execution algorithm of Chapter 8 was developed. The strategy is an actor that consumes market-data and order-event messages and emits child-order messages; it was built and validated in simulation, driven from recorded CME sessions, and then deployed to production without modification, the same actor and the same handlers reading from a live feed instead of a file. The 246-session comparison reported in Chapter 8 was produced by the simulation mode of the same group that runs the strategy live, and the child-order logic is written once and is agnostic to the mode in which it executes. Chapter 1 states the three operating modes of the system, replay, simulation on live data and live trading, which are this duality as the system exposes it.
+
+\section{Limitations}\label{limitations}
+
+\textbf{The scope is co-located actors.} \texttt{fast\_send} applies only when sender and receiver share an address space; a synchronous cross-machine call would reintroduce the network round trip it exists to avoid, and the actor model's location transparency lets the sender fall back to asynchronous delivery when the receiver is remote. Receiver transparency is what makes that fallback free, since the same handler serves the remote asynchronous case and the local synchronous case.
+
+\textbf{The cost of transparency.} Heap-allocating the reply in both modes is a deliberate cost paid to keep the handler unable to distinguish them. The optimised synchronous-only reply removes that allocation but forfeits transparency and must therefore be confined to code paths statically known to be synchronous; mixing it with asynchronous delivery is an error the mechanism reports.
+
+\textbf{Blocking runs counter to conventional guidance.} Established actor frameworks discourage blocking inside actors because it can starve thread pools and cause deadlock (Lightbend, Inc., n.d.; Armstrong 2003; Apple, Inc. 2021). \texttt{fast\_send} blocks the sender by construction, and its safety depends on the cyclic-invocation detector and on the availability of the non-blocking and best-effort variants for paths that cannot tolerate an unbounded wait. The call-chain detector covers only cycles on one thread, and only cyclic waits; avoiding thread-pool starvation for acyclic blocking patterns, a sequence of synchronous calls that blocks on an actor whose handler is itself waiting on a scarce resource, remains a burden on the developer that asynchronous delivery does not impose.
+
+\textbf{Contention on a hot actor.} A synchronous send holds the receiver's exclusive-access lock for the duration of handler execution, so concurrent synchronous sends to one heavily contended actor serialise on that lock, and the blocking variants stall their caller threads while they wait. Under heavy contention this can perform worse than asynchronous delivery, in which senders enqueue and continue and the messages buffer without stalling the callers. The non-blocking and best-effort variants bound or remove the stall, \texttt{fast\_send\_void} by falling back to the mailbox, so that the ratio of synchronous completions to asynchronous fallbacks is a signal that a target has become hot enough for the asynchronous path to be preferable.
+
+\textbf{Permissive detection shifts a burden to the programmer.} The (actor, message-class) refinement admits callbacks by allowing an actor's state to be re-entered by a nested handler, which reintroduces the reentrancy hazards that strict per-actor sequential processing removes: a nested handler can observe and mutate the actor's state mid-update. The conservative policy avoids this at the cost of rejecting some legitimate callback structures, and the choice between them is exposed as configuration.
+
+\textbf{Evaluation not performed.} The microbenchmarks establish the per-operation latency reductions and the two-order-of-magnitude tail benefit of the memory pool directly; the measurement of the mechanism under load, synchronous against asynchronous throughput across contention levels, depths of the synchronous chain and message sizes, together with the distribution of synchronous completions against asynchronous fallbacks for \texttt{fast\_send\_void}, and the detection of cycles across threads, are the paper's stated future work. Appendix C records which of the mechanisms of this chapter the repository implements.
+
+\section{Results}\label{results}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Among the actor runtimes surveyed, Erlang, Akka, Orleans and Akka.NET, CAF, SObjectizer, Actix, Pony, Swift, Ray, Dapr and Proto.Actor, none executes the receiver's handler on the sender's thread under the receiver's exclusive-access lock; synchronous paths, where they exist, are emulated over asynchronous mailbox delivery.
+\item
+  \texttt{fast\_send} delivers a message by acquiring the receiver's exclusive-access lock and running the handler on the sender's thread, returning the reply as a value, with the handler written identically for both modes; a synchronous chain of \(N\) actors incurs \(O(1)\) context switches against \(O(N)\) asynchronously.
+\item
+  A thread-local call chain tested before lock acquisition detects a synchronous cycle on one thread before any lock is taken; a cycle across threads is outside what it can see and deadlocks.
+\item
+  On an AMD EPYC 9374F, a ping-pong round trip costs about 3.4 µs by asynchronous send across cores, 370 ns with both threads spinning, 90 ns with both actors grouped on one thread, and about 30 ns by \texttt{fast\_send}; a \texttt{fast\_send} dispatch costs 9.10 ns against 1.63 ns for a non-inlined direct call.
+\item
+  Drain-side batching raised asynchronous throughput from 5.5 to 8.96 million round trips per second and pooling to 13.6 million; sender-side batching lowered it to 11.3 million. The pool reduced the maximum grouped round trip from 5.5 ms to 33 µs.
+\item
+  Of the four mailbox implementations, \texttt{LockFreeMPSC} has the lowest grouped median (70 ns), \texttt{BQueueBatched} the lowest bursty cost (584.9 ns per message), and \texttt{ShardedBQueue} the lowest fan-in p99 (6.6 µs against 69.9 µs for \texttt{BQueue}); \texttt{BQueue} is the default, and in a single cross-thread round trip thread placement moves the figure by 2.2×, more than the difference between queues.
+\item
+  On live CME data with decode and book update on the socket-reader thread, socket-to-book book-update medians are 0.8 to 1.1 µs for ES, NQ and ZN, of which a \texttt{fast\_send} hop is about 1\%.
+\item
+  With a cross-thread hand-off, the median is 7.1 to 7.3 µs and latency decomposes into a floor of 6.8 to 7.2 µs, stable to within 0.4 µs across three estimators and a tenfold change in packet rate, plus a slope of 312 to 966 ns per in-packet position; 87\% to 99.7\% of messages find the mailbox empty, and queue occupancy of three or more occurs on 0.08\% of ES book messages.
+\item
+  A group's single shared queue imposes one total order on its input, so the same actors run in live trading and in deterministic replay without modification.
+\end{enumerate}
+
+\protect\section*{References}\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-Actix}
+Actix Project. n.d. \emph{Actix: Actor Framework for Rust, Documentation}. \url{https://docs.rs/actix/}.
+
+\bibitem[\citeproctext]{ref-Agha1986}
+Agha, Gul. 1986. \emph{Actors: A Model of Concurrent Computation in Distributed Systems}. MIT Press.
+
+\bibitem[\citeproctext]{ref-Swift2021}
+Apple, Inc. 2021. \emph{Swift Evolution Proposal SE-0306: Actors}.
+
+\bibitem[\citeproctext]{ref-Armstrong2003}
+Armstrong, Joe. 2003. {``Making Reliable Distributed Systems in the Presence of Software Errors.''} PhD thesis, Royal Institute of Technology (KTH), Stockholm.
+
+\bibitem[\citeproctext]{ref-Armstrong2007}
+Armstrong, Joe. 2007. {``A History of Erlang.''} \emph{Proc. 3rd ACM SIGPLAN Conference on the History of Programming Languages (HOPL III)}. \url{https://doi.org/10.1145/1238844.1238850}.
+
+\bibitem[\citeproctext]{ref-Armstrong1996}
+Armstrong, Joe, Robert Virding, Claes Wikström, and Mike Williams. 1996. \emph{Concurrent Programming in Erlang}. 2nd ed. Prentice Hall.
+
+\bibitem[\citeproctext]{ref-Bagherzadeh2020}
+Bagherzadeh, Mehdi, Nicholas Fireman, Anas Shawesh, and Raffi Khatchadourian. 2020. {``Actor Concurrency Bugs: A Comprehensive Study on Symptoms, Root Causes, API Usages, and Differences.''} \emph{Proc. ACM Program. Lang.} 4 (OOPSLA): 214. \url{https://doi.org/10.1145/3428282}.
+
+\bibitem[\citeproctext]{ref-Bauer2018}
+Bauer, David. 2018. \emph{Actor4j: A Software Framework for the Actor Model Focusing on the Optimization of Message Passing}.
+
+\bibitem[\citeproctext]{ref-Bendersky2018}
+Bendersky, Eli. 2018. \emph{Measuring Context Switching and Memory Overheads for Linux Threads}. \url{https://eli.thegreenplace.net/2018/measuring-context-switching-and-memory-overheads-for-linux-threads/}.
+
+\bibitem[\citeproctext]{ref-Bykov2011}
+Bykov, Sergey, Alan Geller, Gabriel Kliot, James R. Larus, Ravi Pandya, and Jorgen Thelin. 2011. {``Orleans: Cloud Computing for Everyone.''} \emph{Proc. 2nd ACM Symposium on Cloud Computing (SoCC)}.
+
+\bibitem[\citeproctext]{ref-Bykov2014}
+Bykov, Sergey, Alan Geller, Gabriel Kliot, James R. Larus, Ravi Pandya, and Jorgen Thelin. 2014. \emph{Orleans: Distributed Virtual Actors for Programmability and Scalability}. MSR-TR-2014-41. Microsoft Research.
+
+\bibitem[\citeproctext]{ref-Byrd2020}
+Byrd, David, Maria Hybinette, and Tucker Hybinette Balch. 2020. {``ABIDES: Towards High-Fidelity Multi-Agent Market Simulation.''} \emph{Proc. ACM SIGSIM-PADS}. \url{https://doi.org/10.1145/3384441.3395986}.
+
+\bibitem[\citeproctext]{ref-Camilleri2023}
+Camilleri, Carl, Joseph G. Vella, and Vitezslav Nezval. 2023. {``Actor Model Frameworks: An Empirical Performance Analysis.''} In \emph{Advances in Information and Communication (FICC 2023)}, vol. 652. Lecture Notes in Networks and Systems. Springer. \url{https://doi.org/10.1007/978-3-031-31153-6_37}.
+
+\bibitem[\citeproctext]{ref-Charousset2014}
+Charousset, Dominik, Thomas C. Schmidt, Raphael Hiesgen, and Matthias Wählisch. 2014. {``CAF: The c++ Actor Framework for Scalable and Resource-Efficient Applications.''} \emph{Proc. 4th Int. Workshop on Programming Based on Actors, Agents, and Decentralized Control (AGERE!)}.
+
+\bibitem[\citeproctext]{ref-Clebsch2017}
+Clebsch, Sylvan, Juliana Franco, Sophia Drossopoulou, Albert Mingkun Yang, Tobias Wrigstad, and Jan Vitek. 2017. {``Orca: GC and Type System Co-Design for Actor Languages.''} \emph{Proc. ACM Program. Lang.} 1 (OOPSLA): 72.
+
+\bibitem[\citeproctext]{ref-Clinger1981}
+Clinger, William D. 1981. {``Foundations of Actor Semantics.''} PhD thesis, MIT.
+
+\bibitem[\citeproctext]{ref-FIXSBE}
+FIX Trading Community. 2020. \emph{Simple Binary Encoding (SBE), Version 1.0}. \url{https://www.fixtrading.org/standards/sbe/}.
+
+\bibitem[\citeproctext]{ref-Greif1975}
+Greif, Irene G. 1975. {``Semantics of Communicating Parallel Processes.''} PhD thesis, MIT.
+
+\bibitem[\citeproctext]{ref-Hewitt1973}
+Hewitt, Carl, Peter Bishop, and Richard Steiger. 1973. {``A Universal Modular ACTOR Formalism for Artificial Intelligence.''} \emph{Proceedings of the 3rd International Joint Conference on Artificial Intelligence}, 235--45.
+
+\bibitem[\citeproctext]{ref-Huang2026concur}
+Huang, J., T. Mahmud, C. Păsăreanu, and G. Yang. 2026. \emph{CONCUR: Benchmarking LLMs for Concurrent Code Generation}. \url{https://arxiv.org/abs/2603.03683}.
+
+\bibitem[\citeproctext]{ref-Imam2014}
+Imam, Shams M., and Vivek Sarkar. 2014. {``Savina: An Actor Benchmark Suite.''} \emph{Proc. 4th Int. Workshop on Programming Based on Actors, Agents, and Decentralized Control (AGERE!)}. \url{https://doi.org/10.1145/2687357.2687368}.
+
+\bibitem[\citeproctext]{ref-Lavender1996}
+Lavender, R. Greg, and Douglas C. Schmidt. 1996. {``Active Object: An Object Behavioral Pattern for Concurrent Programming.''} In \emph{Pattern Languages of Program Design 2}. Addison-Wesley.
+
+\bibitem[\citeproctext]{ref-Li2007}
+Li, Chuanpeng, Chen Ding, and Kai Shen. 2007. {``Quantifying the Cost of Context Switch.''} \emph{Proc. Workshop on Experimental Computer Science (ExpCS)}.
+
+\bibitem[\citeproctext]{ref-Lightbend2012}
+Lightbend (Akka Team). 2012. \emph{50 Million Messages Per Second on a Single Machine}. \url{https://letitcrash.com/post/20397701710/50-million-messages-per-second-on-a-single}.
+
+\bibitem[\citeproctext]{ref-Akka}
+Lightbend, Inc. n.d. \emph{Akka Documentation}. \url{https://akka.io/docs/}.
+
+\bibitem[\citeproctext]{ref-Lohstroh2023}
+Lohstroh, Marten, Christian Menard, Soroush Bateni, and Edward A. Lee. 2023. \emph{High-Performance Deterministic Concurrency Using Lingua Franca}. \url{https://arxiv.org/abs/2301.02444}.
+
+\bibitem[\citeproctext]{ref-Maciejewski2026actor}
+Maciejewski, Vincent. 2026. {``Adapting the Actor Model of Concurrency for High-Frequency Trading: Synchronous Message Delivery (Fast\_send) and a Tick-to-Book Latency Study.''} \emph{arXiv Preprint}. \url{https://arxiv.org/abs/2609.21173}.
+
+\bibitem[\citeproctext]{ref-McVoy1996}
+McVoy, Larry, and Carl Staelin. 1996. {``Lmbench: Portable Tools for Performance Analysis.''} \emph{Proc. USENIX Annual Technical Conference}.
+
+\bibitem[\citeproctext]{ref-Miller2005}
+Miller, Mark S., E. Dean Tribble, and Jonathan Shapiro. 2005. {``Concurrency Among Strangers: Programming in e as Plan Coordination.''} \emph{Symposium on Trustworthy Global Computing}.
+
+\bibitem[\citeproctext]{ref-Schmidt2000}
+Schmidt, Douglas C., Michael Stal, Hans Rohnert, and Frank Buschmann. 2000. \emph{Pattern-Oriented Software Architecture, Volume 2: Patterns for Concurrent and Networked Objects}. Wiley.
+
+\bibitem[\citeproctext]{ref-Stenman}
+Stenman, Erik. n.d. \emph{The Erlang Runtime System (the BEAM Book), Chapter {``Scheduling''}}. \url{https://github.com/happi/theBeamBook}.
+
+\bibitem[\citeproctext]{ref-Sutter2005}
+Sutter, Herb, and James Larus. 2005. {``Software and the Concurrency Revolution.''} \emph{ACM Queue} 3 (7): 54--62.
+
+\bibitem[\citeproctext]{ref-Tardieu2021}
+{Tardieu, Olivier et al.} 2021. \emph{Reliable Actors with Retry Orchestration}. IBM Research.
+
+\bibitem[\citeproctext]{ref-Tasharofi2013}
+Tasharofi, Samira, Peter Dinges, and Ralph E. Johnson. 2013. {``Why Do Scala Developers Mix the Actor Model with Other Concurrency Models?''} \emph{Proc. 27th European Conference on Object-Oriented Programming (ECOOP)}, LNCS, vol. 7920: 302--26.
+
+\bibitem[\citeproctext]{ref-TorresLopez2018}
+Torres Lopez, Carmen, Stefan Marr, Hanspeter Mössenböck, and Elisa Gonzalez Boix. 2018. {``A Study of Concurrency Bugs and Advanced Development Support for Actor-Based Programs.''} In \emph{Programming with Actors}, vol. 10789. LNCS. Springer.
+
+\bibitem[\citeproctext]{ref-VanCutsem2007}
+{Van Cutsem, Tom et al.} 2007. {``AmbientTalk: Object-Oriented Event-Driven Programming in Mobile Ad Hoc Networks.''} \emph{XXVI Int. Conf. Of the Chilean Computer Science Society}.
+
+\bibitem[\citeproctext]{ref-Zhou2021}
+{Zhou, Jingyu, Meng Xu, Alexander Shraer, et al.} 2021. {``FoundationDB: A Distributed Unbundled Transactional Key Value Store.''} \emph{Proc. ACM SIGMOD}. \url{https://doi.org/10.1145/3448016.3457559}.
+
+\end{CSLReferences}
+
 
 \chapter{The actor model on an FPGA}
 \noindent\textit{Source: Zenodo 24573048, 45 pages.}
@@ -67,22 +985,7 @@ carries the plan of its content and the source it is drawn from.\par}
 
 \bigskip\noindent\textit{9,000 words, of which the calculus and the proofs are set as an appendix to the chapter.}
 
-\chapter{Passive execution without a model}
-\noindent\textit{Source: arXiv:2609.18019, 29 pages.}
-
-\bigskip
-\noindent The execution methods in use: scheduled slicing, percentage of volume and its control loop, smart order routing, liquidity seeking, quote matching. The related literature and the prior patents. The method: the message model; shadowing a participant by the venue's identifier; the placement rate; the quantity; the information the method retains; cancellation driven by the identifier; venue selection inherited from the flow. The reference implementation: the simulation facilities, the passive arm and the aggressive arm in one actor class. The evaluation: what the experiment is, what is measured, the results, the sensitivity to delay, the control on information thirty seconds old, and the threats to validity. Participation rate against parent-order size. The method as the floor that a placement model must clear.
-
-\bigskip\noindent\textit{15,000 words. Supplemented by \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{sim/README.md} and the patent specifications.}
-
-\chapter{Packets, transactions and queues}
-\noindent\textit{Source: arXiv:2609.32848, 125 pages.}
-
-\bigskip
-\noindent The analytical framework: the burst-limit throughput result and the exact reduction of a tandem to one server. The measurement: the corpus, the clustering of arrivals, and the simulator. The empirical results: the tails of one thread against a tandem, the effect of grouping packets, and the design equation. The feed itself: the two exchange timestamps, the transactions of the matching engine, and the publisher with its period. The validation of the framework against simulation, and the cross-validation against a live receiver. The rules: where a boundary is made asynchronous, where a stage is cut, where a stateless stage is pooled, and what a cut costs when it does not shorten the slowest stage. Pre-spinning and pre-warming, and why they are not applied. The recommendations the paper closes with.
-
-\bigskip\noindent\textit{18,000 words, compressed from 125 pages: the theory stated with its results and not its derivations, and about ten of the paper's thirty-six figures. Supplemented by the design-principles article and by `kaspr/perf/}
-
+\part{Models}
 \chapter{Order-book models, simulators and hardware}
 \noindent\textit{Source: Zenodo 24782532, 291 pages.}
 
@@ -90,6 +993,156 @@ carries the plan of its content and the source it is drawn from.\par}
 \noindent What the book of orders carries, and what the models extract from it: imbalance and the micro-price; the queue and first-passage models, which give the probability that a resting order is executed; the self-exciting point processes; the models learned from the book, and the generative models that are the only learned models answering the question a resting order asks. What a simulator must capture: queue position, adverse selection conditional on the execution, and the delay between a forecast and an order. The simulators in use and how each places an order in a queue. The hardware: where the time goes in a model-driven path, why recurrence and attention are expensive per event, the published inference times, the audited benchmarks, and the classes of hardware. What the evidence leaves open.
 
 \bigskip\noindent\textit{17,000 words, compressed from 291 pages by a factor of seventeen: the models stated by what each reads and produces and what the system must supply it, with the survey named as the place to read the literature itself.}
+
+\chapter{Market-making models and the design of a market maker on the actor library}
+\noindent\textit{Source: the market-making literature recorded in \texttt{sources/industry-and-market-making-literature.md}, and Zenodo 24782532 \S6.1.4, \S7.3.4, \S9.5, \S11 and \S13.1 for the inputs the order-book models supply. The repository contains no market maker; the chapter states the models and designs the component, and nothing in it is measured.}
+
+\bigskip
+\noindent \textbf{6.1 The market maker's problem.} Inventory $q_t$, cash $X_t$ and mid-price $S_t$; a bid and an ask at distances $\delta^b_t$ and $\delta^a_t$ from the mid; fills as counting processes $N^b_t$ and $N^a_t$ with intensities $\lambda^b(\delta^b_t)$ and $\lambda^a(\delta^a_t)$; the objective as the expected utility, or the mean and variance, of terminal wealth $X_T + q_T S_T$ with a penalty on the inventory held. The two costs every model below prices: adverse selection, in which the fill is correlated with the next move of $S$ (Glosten and Milgrom 1985; Kyle 1985), and inventory risk, the variance of $S$ applied to $q_t$ (Ho and Stoll 1981). Menkveld's (2013) decomposition of one market maker's result into the spread earned and the inventory lost.
+
+\medskip
+
+\noindent \textbf{6.2 Reservation price and optimal spread.} Avellaneda and Stoikov (2008): arithmetic Brownian mid-price with volatility $\sigma$, exponential utility with risk aversion $\gamma$, fill intensity $\lambda(\delta)=A e^{-k\delta}$. The reservation price $r_t = S_t - q_t\gamma\sigma^2(T-t)$ and the total spread $\delta^a_t+\delta^b_t = \gamma\sigma^2(T-t) + \tfrac{2}{\gamma}\ln(1+\gamma/k)$, from the first-order expansion of the Hamilton--Jacobi--Bellman equation. What the model reads ($S_t$, $q_t$, and $\sigma$, $A$, $k$ estimated offline) and what it outputs (two prices). What it omits: the tick grid, the queue, and the dependence of the fill on the order's position in the queue.
+
+\medskip
+
+\noindent \textbf{6.3 Inventory bounds and the closed form.} Guéant, Lehalle and Fernandez-Tapia (2013): inventory confined to $\{-Q,\dots,Q\}$; the Hamilton--Jacobi--Bellman system reduced by a change of variables to a linear system of ordinary differential equations solved by a matrix exponential; the stationary quotes as $T\to\infty$ and their approximation $\delta^{b*}(q) \approx \tfrac{1}{\gamma}\ln(1+\gamma/k) + \tfrac{2q+1}{2}\sqrt{\tfrac{\sigma^2\gamma}{2kA}(1+\gamma/k)^{1+k/\gamma}}$, with the ask symmetric in $-q$. Guéant (2017): general intensity functions and several assets, the quotes in the stationary regime functions of inventory alone. The output in the form of 6.2, bounded, and computable offline as a table indexed by $q$.
+
+\medskip
+
+\noindent \textbf{6.4 Order flow, adverse selection and a short-term alpha.} Cartea, Jaimungal and Ricci (2014): buy and sell market orders as mutually exciting Hawkes processes; a short-term alpha $\alpha_t$ on the mid-price moved by the flow; the impact of the market order that fills a quote as the adverse-selection term; the quotes skewed in the direction of $\alpha_t$ and widened when the intensities are high. Cartea, Jaimungal and Penalva (2015) for the general treatment. Fodra and Labadie (2012): directional bets under inventory constraints. The inputs these models take from Chapter 5: the intensity estimates, and the imbalance or the micro-price as $\alpha_t$.
+
+\medskip
+
+\noindent \textbf{6.5 Latency, competition and model uncertainty.} Gao and Wang (2018): a quote computed at $t$ applies at $t+\ell$, the loss as a function of $\ell$, and the quotes that minimise it. The formulations in which the fill intensity depends on the quotes of competitors (arXiv:2407.17393) and the robust formulation in which the market maker may withdraw its quote under uncertainty about the intensity (arXiv:2508.16588). Hedging and market impact for a market maker that also trades aggressively (Guéant et al., arXiv:2106.06974).
+
+\medskip
+
+\noindent \textbf{6.6 The tick grid and impulse control.} Guilbaud and Pham (2013): the spread as a Markov chain on the tick grid; on each side the choice between quoting at the best and one tick inside it, a limit order whose execution is uncertain; a market order as an impulse control that clears inventory; the value function on the finite grid of spread and inventory, and its numerical solution. The first model in which the placement is a discrete choice on the grid, which is the form the execution class of 6.13 takes.
+
+\medskip
+
+\noindent \textbf{6.7 Queue-reactive market making.} Huang, Lehalle and Rosenbaum (2015): arrival, cancellation and market-order intensities as functions of the queue sizes at each level; the book as a Markov process on the queue sizes. Lu and Abergel (2018): market-making strategies by dynamic programming on that state, the market maker's fill as the first passage of its own queue. What the model reads, the order-level book with its queue sizes, and what it outputs, place, keep or cancel per side. The relation to the queue and first-passage models of Chapter 5, which give the probability the same quote is executed.
+
+\medskip
+
+\noindent \textbf{6.8 Imbalance, the value of a resting order, and latency.} Lehalle and Mounjid (2017, 2018): the imbalance at the best as the state; the expected gain of a resting order conditional on the imbalance; the optimal stopping problem of keeping or cancelling it; and the erosion of the gain by the latency between the observation of the imbalance and the action. The skew rule that follows, and the latency budget it imposes on the design, against the socket-to-book and publisher measurements of Chapters 2 and 10.
+
+\medskip
+
+\noindent \textbf{6.9 Persistent flow.} Jusselin (2021): market making under Hawkes flow with non-Markovian kernels. The quote-placement problem under the state-dependent Hawkes model of the survey's \S7.5.1, tested on LOBSTER data against constant-spread benchmarks. Kumar (2024): queue position, fill rate, latency and adverse selection in one intensity model.
+
+\medskip
+
+\noindent \textbf{6.10 Reinforcement-learning market makers.} Spooner, Fearnley, Savani and Koukorinis (2018); the twenty-two papers reviewed by Gašperov, Begušić, Posedel Šimović and Kostanjčar (2021), nine trained on one replayed path, thirteen in simulators of which four were calibrated; Gašperov and Kostanjčar (2022) and Lalor and Swishchuk (2025) in Hawkes and neural Hawkes environments; the multi-level formulation with the full book, queue positions and past flow in the state (arXiv:2608.18195); the non-stationary simulator (arXiv:2509.12456). For each: the state, the action, the reward, the environment and the fill rule the environment assumed, in one table. Coletta et al. (2023), in which the agent fitted the generator rather than the market.
+
+\medskip
+
+\noindent \textbf{6.11 What the models require of the system.} For each model of 6.2 to 6.10, the inputs ($S_t$, $q_t$, $\sigma$; the intensities; the queue sizes; the imbalance; the queue position of the system's own order), the period at which each input must be refreshed, and the latency each tolerates between observation and quote, in one table against the measurements of Chapters 2, 8 and 10. The models that can run on the path between packet and order, and the models whose output must be precomputed and indexed.
+
+\medskip
+
+\noindent \textbf{6.12 The market maker against Shadow-PPOV.} Shadow-PPOV of Chapter 8 follows a displayed order and inherits its price, venue and lifecycle, holds no view of its own and carries no two-sided inventory. A market maker chooses its quote prices from a reservation price and a skew, carries inventory on both sides, and reprices when the book moves rather than when a followed order leaves. The quoting class of 6.13 is therefore a second class and not a parameter of \texttt{light22}.
+
+\medskip
+
+\noindent \textbf{6.13 The design.} In the form the architecture of Chapter 11 uses for every actor. A \texttt{MarketMaker} actor per instrument, whose state is the inventory, the reservation price, the skew and the distance per side, and whose handlers are \texttt{EndOfBurst}, which recomputes the reservation price and the skew from the table of 6.3 and the imbalance rule of 6.8 and moves the two position targets held in \texttt{PCoord}; \texttt{Fill}, which updates the inventory and hedges through an \texttt{Order} to \texttt{SOM} when an inventory band is breached; and \texttt{Timeout}, which decays the skew. A \texttt{QuoteLight} execution class, which places on the tick grid as in 6.6, keeps or cancels on its queue position as in 6.7, and quotes under the same \texttt{Order}, \texttt{Cancel} and \texttt{Fill} contract to \texttt{SOM} and the same completion and over-hedge guards as \texttt{light22}, coordinated per instrument through \texttt{QCoord} and \texttt{PCoord}. A risk actor through which every order passes, with the limits it holds and the rejections it returns. The contract on each handler as precondition, postcondition and invariant, and the closure check over the message graph that every message sent is handled.
+
+\medskip
+
+\noindent \textbf{6.14 The evaluation the design specifies.} The simulator of Chapter 5 with queue position and with adverse selection conditional on the fill; the quantities recorded, spread earned, inventory cost, adverse selection per fill, fill rate and time in queue; the comparison against Shadow-PPOV on the same sessions of Chapter 8; and the position this occupies in the literature, in which no published market maker has been evaluated on a queue-position replay of a full year of exchange data with independent order, cancel and feed latencies.
+
+\bigskip\noindent\textit{14,000 words, of which 8,000 are the models of 6.1 to 6.11 and 6,000 the design and its evaluation. No number in the chapter is a measurement of the design.}
+
+\part{Execution algorithms}
+\chapter{Execution algorithms and the cost of execution}
+\noindent\textit{Source: the execution literature, with arXiv:2609.18019 \S2 and \S3 for the operational account of each method and Zenodo 24782532 \S11 for the benchmarks used in the learning literature. No method in the chapter is the author's; Chapter 8 is.}
+
+\bigskip
+\noindent \textbf{7.1 The cost of executing a parent order.} Implementation shortfall (Perold 1988): the difference between the value of the paper portfolio at the decision price and the value realised, decomposed into the delay cost before the first child order, the execution cost of spread and impact on the filled quantity, and the opportunity cost of the quantity not filled. The arrival price as the benchmark that makes the decomposition; the time-weighted and volume-weighted average prices as the benchmarks that do not. The measured magnitude: Frazzini, Israel and Moskowitz (2018) on 1.7 trillion dollars of institutional trades, an order of magnitude below the earlier estimates; the persistence of desk performance (Anand, Irvine, Puckett and Venkataraman 2012).
+
+\medskip
+
+\noindent \textbf{7.2 Scheduling and placement.} Every execution algorithm is two decisions: the schedule, which maps the parent quantity $X$ onto a trajectory $X(t)$ of quantity to be done by time $t$, and the placement, which turns the next increment of the schedule into child orders, each at a price, on a side of the book, in a queue. The schedule is where the literature of this chapter sits; the placement is where the fill and queue models of Part II enter and where Chapter 8 operates. The two are separable in the system because the schedule produces a position target and the placement consumes it.
+
+\medskip
+
+\noindent \textbf{7.3 Time-weighted average price.} The schedule $X(t)=X\,t/T$; the child order at each slice; the benchmark it tracks and the one it does not. The result of Bertsimas and Lo (1998) that under linear permanent impact and no risk aversion the even schedule minimises expected cost, which is the case in which TWAP is optimal.
+
+\medskip
+
+\noindent \textbf{7.4 Volume-weighted average price.} The schedule $X(t)=X\,\hat V(t)/\hat V(T)$ from a forecast $\hat V$ of the cumulative intraday volume; the estimation of the curve from past sessions, its shape, and its error; the benchmark $\sum p_i v_i / \sum v_i$ over the session and the tracking error against it; the requirement to post ahead of where volume will be. Kissell (2013) for the practice.
+
+\medskip
+
+\noindent \textbf{7.5 Percentage of volume.} The target participation rate $\rho$; the control loop that compares the executed quantity $x_t$ with $\rho V_t$ for the cumulative market volume $V_t$ and trades more when behind and less when ahead; the lag of the loop, the aggregate statistic it requires and the latency at which the statistic must be known; its cost as a function of $\rho$; the variant in Chapter 8 in which participation emerges from following individual orders at a bounded rate without the loop.
+
+\medskip
+
+\noindent \textbf{7.6 Optimal execution under temporary and permanent impact.} Almgren and Chriss (2001): liquidation of $X$ over $[0,T]$ in $N$ steps; permanent impact $g(v)=\gamma v$ and temporary impact $h(v)=\epsilon\,\mathrm{sgn}(v)+\eta v$ on the rate $v$; the mean--variance objective $E[C]+\lambda\,\mathrm{Var}[C]$; the trajectory in closed form, $x_j = X\,\sinh(\kappa(T-t_j))/\sinh(\kappa T)$ with $\kappa^2 \approx \lambda\sigma^2/\tilde\eta$; the efficient frontier of expected cost against its variance; the limits $\lambda\to0$ (the even schedule) and $\lambda\to\infty$ (immediate execution). What the model reads: $\sigma$, $\gamma$, $\eta$ estimated offline, and $\lambda$ chosen; what it outputs: a trajectory computed before trading begins.
+
+\medskip
+
+\noindent \textbf{7.7 Transient impact and resilience.} Obizhaeva and Wang (2013): the book as a block of constant density that a trade consumes and that refills at the resilience rate $\rho$; the optimal trajectory as a block at the start, a block at the end and a constant rate between. Gatheral (2010): the propagator model $S_t = S_0 + \int_0^t f(\dot x_s)\,G(t-s)\,ds$ plus noise, and the constraints on $f$ and $G$ under which no round trip has negative expected cost. Cartea and Jaimungal (2015) and Cartea, Jaimungal and Penalva (2015) for execution with limit and market orders, in which the placement decision enters the control.
+
+\medskip
+
+\noindent \textbf{7.8 Learned schedulers and the benchmarks they are judged against.} The reinforcement-learning execution agents of the survey's \S11, judged against TWAP, VWAP and the Almgren--Chriss schedule; what their environments assumed about fills; the execution agent in ABIDES that converged to TWAP.
+
+\medskip
+
+\noindent \textbf{7.9 What each algorithm requires of the system.} For each of 7.3 to 7.7: the inputs (the clock; the volume curve; the cumulative volume statistic; $\sigma$, $\gamma$, $\eta$; the position and the fills), the period at which each must be refreshed, and the latency each tolerates, in one table against the measurements of Chapters 2 and 10; which of them can run as a schedule computed once, and which run a loop on the path.
+
+\bigskip\noindent\textit{12,000 words. The models stated by their state, their control and their output; the derivations are in the papers cited.}
+
+\chapter{Passive execution without a model}
+\noindent\textit{Source: arXiv:2609.18019, 29 pages.}
+
+\bigskip
+\noindent The execution methods in use against which the method is placed, smart order routing, liquidity seeking and quote matching, with the scheduled methods and the percentage-of-volume control loop as Chapter 7 states them. The related literature and the prior patents. The method: the message model; shadowing a participant by the venue's identifier; the placement rate; the quantity; the information the method retains; cancellation keyed to the identifier; venue selection inherited from the flow. The reference implementation: the simulation facilities, the passive arm and the aggressive arm in one actor class. The evaluation: what the experiment is, what is measured, the results, the sensitivity to delay, the control on information thirty seconds old, and the threats to validity. Participation rate against parent-order size. The method as the floor that a placement model must clear.
+
+\bigskip\noindent\textit{15,000 words. Supplemented by \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{sim/README.md} and the patent specifications.}
+
+\chapter{Design of scheduled execution on the actor library}
+\noindent\textit{Source: Chapters 7 and 8 and the repository's \texttt{light/SHADOW\_ALGORITHM.md}, \texttt{light/src/PCoord.cpp} and \texttt{frame\_kaspr/include/frame/som/act/SOM.hpp}. The repository contains the placement layer and no scheduler; the chapter is a design, and nothing in it is measured.}
+
+\bigskip
+\noindent \textbf{9.1 The separation the system already makes.} \texttt{PCoord} holds the per-instrument position target and \texttt{light22} trades toward it, so the shipped passive placement is the child-order layer under any schedule that writes the target. The design adds the schedule and leaves the placement as Chapter 8 measured it.
+
+\medskip
+
+\noindent \textbf{9.2 The scheduler actor.} One \texttt{Scheduler} per parent order, whose state is the parent quantity $X$, the horizon $[0,T]$, the schedule function $X(t)$, the executed quantity $x_t$ and the catch-up band. Three schedule functions: TWAP, $X\,t/T$; VWAP, $X\,\hat V(t)/\hat V(T)$ from the volume-curve actor of 9.3; and Almgren--Chriss, $X\,\sinh(\kappa(T-t))/\sinh(\kappa T)$ with $\kappa$ from parameters estimated offline. Handlers: \texttt{Timeout}, on which the actor evaluates $X(t)$ and writes the new target into \texttt{PCoord}; \texttt{Fill}, on which it updates $x_t$; and the parent-order messages that start, amend and cancel the schedule.
+
+\medskip
+
+\noindent \textbf{9.3 The volume-curve actor.} \texttt{VolumeCurve}, one per instrument, which accumulates the trade feed into the intraday curve over past sessions, holds the estimate $\hat V(t)$ and its error, and answers the scheduler's request. The sessions it uses, the binning, and the treatment of the open and the close.
+
+\medskip
+
+\noindent \textbf{9.4 Catch-up and the aggressive arm.} When $x_t$ falls behind $X(t)$ by more than the band, the scheduler sends a marketable \texttt{Order} through \texttt{SOM} for the shortfall, under the same completion and over-hedge guards as the aggressive arm of \texttt{light22}; when ahead, it lowers the target and the passive layer stops placing. The band as the one parameter that trades tracking error against spread paid.
+
+\medskip
+
+\noindent \textbf{9.5 Percentage of volume as a fourth schedule.} The control loop of 7.5 as a \texttt{Scheduler} whose $X(t)$ is $\rho V_t$ read from the cumulative volume statistic rather than from a function of $t$; the latency of the statistic and the lag of the loop; the comparison this design makes possible between the loop and the following rule of Chapter 8 under one placement layer.
+
+\medskip
+
+\noindent \textbf{9.6 Risk, contracts and closure.} Every order from the scheduler or the placement layer passes the risk actor of Chapter 6; the contract on each handler as precondition, postcondition and invariant; the closure check over the message graph that every message sent is handled.
+
+\medskip
+
+\noindent \textbf{9.7 The evaluation the design specifies.} The protocol of Chapter 8 on the same sessions: each schedule against its own benchmark, TWAP against the time-weighted price, VWAP against the session's volume-weighted price, Almgren--Chriss against the arrival price; the cost separated into the schedule's and the placement layer's; the tracking error against the band; the quantities recorded. Nothing in the chapter is a measurement of the design.
+
+\bigskip\noindent\textit{9,000 words, of which 2,000 are the evaluation protocol.}
+
+\part{Systems design}
+\chapter{Packets, transactions and queues}
+\noindent\textit{Source: arXiv:2609.32848, 125 pages.}
+
+\bigskip
+\noindent The analytical framework: the burst-limit throughput result and the exact reduction of a tandem to one server. The measurement: the corpus, the clustering of arrivals, and the simulator. The empirical results: the tails of one thread against a tandem, the effect of grouping packets, and the design equation. The feed itself: the two exchange timestamps, the transactions of the matching engine, and the publisher with its period. The validation of the framework against simulation, and the cross-validation against a live receiver. The rules: where a boundary is made asynchronous, where a stage is cut, where a stateless stage is pooled, and what a cut costs when it does not shorten the slowest stage. Pre-spinning and pre-warming, and why they are not applied. The recommendations the paper closes with.
+
+\bigskip\noindent\textit{18,000 words, compressed from 125 pages: the theory stated with its results and not its derivations, and about ten of the paper's thirty-six figures. Supplemented by the design-principles article and by `kaspr/perf/}
 
 \chapter{Kaspar-HFT architecture and agentic software engineering}
 \noindent\textit{Source: the architecture article; "Don't Vibe Code. Vibe Architect and Design."; the Binance simulator and global connectivity case studies; and the remaining articles in \texttt{substack/}.}
@@ -149,36 +1202,39 @@ carries the plan of its content and the source it is drawn from.\par}
 \bigskip
 \noindent Why a language model asked for a trading strategy returns a fluent answer that fails under backtest, which the paper attributes to structure rather than to scale: the model has no access to ground truth while it reasons, cannot run a backtest, and cannot separate a durable effect from a pattern that fits the history by chance. The method, which does not ask the model what to trade but uses it as the mutation operator in an evolutionary search over programs. The representation: structure as code over a fixed vocabulary of causal indicators, declared separately from the parameters and their ranges. The vocabulary. The fitting of the parameters. The population and the feedback the model receives. The design of the evaluation, and the adjustment for the breadth of the search, since the best of many trials looks better than it is. The rationale for each choice. Two cases: one in which the holdout detected overfitting, and one in which an in-sample edge did not persist. What the cases establish. The limitations the paper states.
 
-\bigskip\noindent\textit{9,000 words. The method is off the trading path entirely, which is the one position for a language model that the measurements of Chapter 7 admit.}
+\bigskip\noindent\textit{9,000 words. The method is off the trading path entirely, which is the one position for a language model that the measurements of Chapter 5 admit.}
 
 \appendix
-\chapter{Building and running the system.}
-\noindent The clone, the build, the tests, and the configurations used in Chapters 1 and 8.
+\chapter{Building and running the system}
+\noindent The clone, the build, the tests, and the configurations used in Chapters 1 and 11.
 
-\chapter{The calculus and the proofs.}
+\chapter{The calculus and the proofs}
 \noindent From Chapter 4.
 
-\chapter{What the repository implements.}
-\noindent One table, and the only statement of implementation status in the book.
+\chapter{What the repository implements}
+\noindent One table, and the only statement of implementation status in the book; the market maker of Chapter 6 appears in it as a design.
 
-\chapter{The actor inventory and the message catalogue.}
+\chapter{The actor inventory and the message catalogue}
 
-\chapter{Notation and glossary.}
+\chapter{Notation and glossary}
 
 \backmatter
 \chapter{Word budget}
 \noindent\begin{tabular}{lr}\toprule Chapter & Words \\ \midrule
-1. The system, with the outline of the book & 16,000 \\
+1. Introduction: Kaspar-HFT and the plan of the book & 17,000 \\
 2. The actor model adapted for HFT & 17,000 \\
 3. The actor model on an FPGA & 16,000 \\
 4. The formal semantics & 9,000 \\
-5. Passive execution without a model & 15,000 \\
-6. Packets, transactions and queues & 18,000 \\
-7. Order-book models, simulators and hardware & 17,000 \\
-8. Architecture and agentic software engineering & 14,000 \\
-9. Designing a system with agents & 12,000 \\
-10. Strategy search with a language model & 9,000 \\
+5. Order-book models, simulators and hardware & 17,000 \\
+6. Market-making models and the design of a market maker & 14,000 \\
+7. Execution algorithms and the cost of execution & 12,000 \\
+8. Passive execution without a model & 15,000 \\
+9. Design of scheduled execution on the actor library & 9,000 \\
+10. Packets, transactions and queues & 18,000 \\
+11. Architecture and agentic software engineering & 14,000 \\
+12. Designing a system with agents & 12,000 \\
+13. Strategy search with a language model & 9,000 \\
 Appendices & 10,000 \\
-Total & 153,000 \\
+Total & 189,000 \\
 \bottomrule\end{tabular}
 \end{document}

@@ -12,7 +12,7 @@ Zenodo 24572807, 34 pages.
 
 ## Sections
 
-<!-- draft the section list from the source's own table of contents -->
+<!-- section list from the source's own headings -->
 
 ## Figures
 
