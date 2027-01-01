@@ -363,6 +363,19 @@ TEST_P(OBBookTest, OnlyReadyToTradeCountsAsMatching) {
   }
 }
 
+// A recording that starts BEFORE the 17:00 ET break (ours start 16:30 ET) and
+// then crosses in the pre-open: not counted, by the clock.
+TEST_P(OBBookTest, ACrossInTheDailyBreakIsNotCountedEvenIfTheRecordingStartedBefore) {
+  const uint64_t t1655 = 1736978100000000000ULL;   // 2025-01-15 16:55 ET
+  const uint64_t t1730 = 1736980200000000000ULL;   // 2025-01-15 17:30 ET
+  add(en::bs::BUY, 100, 5, t1655);
+  add(en::bs::SEL, 102, 5, t1655 + 1000);
+  add(en::bs::BUY, 104, 5, t1730);
+  add(en::bs::SEL, 106, 5, t1730 + 1000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 0u);
+  EXPECT_EQ(bbo(), std::make_pair(104, 102));
+}
+
 // Silence is not permission: a session that never carries a status record has
 // to keep enforcing the invariant, because catching our own reconstruction
 // bugs is the entire point of it.

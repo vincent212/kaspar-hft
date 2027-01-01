@@ -2891,7 +2891,14 @@ void act::OB::process_market_data(
     // The live uncross in add() is NOT enabled here: it fires mid-transaction
     // on every ordinary sweep (2,025 real orders cancelled in 90 min of
     // 12/27 ES) and left a stale best ask in the sweep unit test.
-    if (do_cross_check && best_bid > best_ask)
+    // Not checked at all inside CME's 17:00-18:00 ET break / pre-open (by the
+    // clock, whatever the first record was): a crossed book there is CME's own
+    // state. 1/1/2027: recordings start 16:30 ET, so the first-record rule in
+    // data_handler never fired and every Sunday pre-open cross was counted.
+    if (do_cross_check && best_bid > best_ask && in_cme_daily_break(xcheck_tx))
+    {
+    }
+    else if (do_cross_check && best_bid > best_ask)
     {
       ++num_cross_seen;
       if (!first_cross_tx) first_cross_tx = xcheck_tx;
