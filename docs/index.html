@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaspar-HFT: Open-Source High-Frequency Trading System in C++20</title>
+<meta name="description" content="Kaspar-HFT is an open-source high-frequency trading system and queue-position-accurate order book simulator in C++20. CME MDP3 and iLink 3 included and CME-certified, TT FIX order routing, PCAP replay, live crypto simulation, and an agent that generates connectivity to any venue from its specification.">
+<link rel="canonical" href="https://kaspar-hft.m2te.ch/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kaspar-HFT: Open-Source High-Frequency Trading System in C++20">
+<meta property="og:description" content="Production HFT engine and queue-position-accurate order book simulator. MIT licence. CME-certified MDP3 and iLink 3, TT FIX, PCAP replay, live crypto simulation.">
+<meta property="og:url" content="https://kaspar-hft.m2te.ch/">
+<meta property="og:image" content="https://kaspar-hft.m2te.ch/img/venues.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Kaspar-HFT",
+  "alternateName": "Kaspar",
+  "description": "Open-source high-frequency trading system and queue-position-accurate order book simulator in C++20.",
+  "url": "https://kaspar-hft.m2te.ch/",
+  "codeRepository": "https://github.com/vincent212/kaspar-hft",
+  "programmingLanguage": ["C++", "Rust"],
+  "runtimePlatform": "Linux",
+  "license": "https://opensource.org/licenses/MIT",
+  "applicationCategory": "FinanceApplication",
+  "keywords": "high-frequency trading, HFT, order book simulator, market data handler, CME MDP3, iLink 3, actor framework, C++20, low latency",
+  "author": {"@type": "Person", "name": "Vincent Mayeski", "url": "https://www.linkedin.com/in/vmayeski/"},
+  "publisher": {"@type": "Organization", "name": "M2 Tech", "url": "https://m2te.ch"},
+  "citation": ["https://arxiv.org/abs/2609.21173", "https://arxiv.org/abs/2609.18019", "https://arxiv.org/abs/2609.32848"]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="brand" href="./">Kaspar-HFT</a>
+  <nav>
+    <a href="#what">What it is</a>
+    <a href="#venues">Venues</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#papers">Papers</a>
+    <a href="compare.html">Compared</a>
+    <a href="https://github.com/vincent212/kaspar-hft">GitHub</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">Open source · MIT · C++20</p>
+  <h1>Kaspar-HFT: an open-source high-frequency trading system and order book simulator</h1>
+  <p class="lede">A production HFT engine and a queue-position-accurate order book simulator in one codebase. The same strategy, execution algorithm and order book run in packet-capture replay, in live paper trading and against the live exchange; moving between them is a configuration change.</p>
+  <div class="cta">
+    <a class="primary" href="https://github.com/vincent212/kaspar-hft">Source on GitHub</a>
+    <a href="https://github.com/vincent212/kaspar-hft#build">Build and run</a>
+    <a href="https://discord.gg/fUZxdf8g9">Discord</a>
+  </div>
+  <div class="facts">
+    <div><b>Language</b><span>C++20, strategies in C++ or Rust</span></div>
+    <div><b>Licence</b><span>MIT</span></div>
+    <div><b>Certified</b><span>CME MDP3 and iLink 3; TT FIX 4.4</span></div>
+    <div><b>Book</b><span>Order by order, exact queue position</span></div>
+    <div><b>Messaging</b><span>Actor framework, ~7.5 ns over a direct call</span></div>
+    <div><b>Author</b><span>Vincent Mayeski, M2 Tech, Montréal</span></div>
+  </div>
+</section>
+
+<h2 id="what">What it is</h2>
+<p>Kaspar-HFT is two things sharing one codebase. It is a production trading system: multicast market data in, full order books reconstructed order by order, an execution algorithm on top, and an order-entry session out to the exchange. It is also a position-aware order book simulator: the same books rebuilt from recorded packet captures, with your orders placed in the price-time queue and filled only when the market trades through them.</p>
+<p>The feed handler and the order-entry session are the venue-specific pieces. The included CME pair, MDP 3.0 multicast in and iLink 3 out, has passed CME autocertification; order routing through Trading Technologies over FIX 4.4 is TT-certified. A live crypto simulator runs the same book and execution on Binance, Coinbase and Hyperliquid market data with no API key.</p>
+
+<div class="tiles">
+  <div class="tile"><h3>Backtest equals production</h3><p>One binary, three modes: PCAP replay, paper trading on live data, live execution. Replay is deterministic: a session replayed twice gives identical fills.</p></div>
+  <div class="tile"><h3>Exact queue position</h3><p>Every resting order is held individually in the sequence it joined its level, so the simulator knows where your order stands and when it is really filled.</p></div>
+  <div class="tile"><h3>Actor framework</h3><p>Every component is an actor with private state and message passing; no locks in strategy code. <code>fast_send</code> runs the receiver inline and returns the reply as a value.</p></div>
+  <div class="tile"><h3>Shadow-POV execution</h3><p>A model-free percentage-of-volume algorithm, passive and aggressive, that follows other participants' orders; measured on a year of ES data.</p></div>
+  <div class="tile"><h3>FPGA actors (upcoming)</h3><p>The same actor model compiled to an AMD Alveo card with Vitis HLS; CPU and FPGA actors exchange the same messages across PCIe. First application: an MDP3 handler at 250 MHz.</p></div>
+  <div class="tile"><h3>Any venue from its spec (upcoming)</h3><p>A Claude Code skill turns a venue's public specification into its market-data handler, order manager and post-trade client as Kaspar actors, and tests them. 19 venues built so far.</p></div>
+</div>
+
+<h2 id="venues">Venues</h2>
+<figure>
+  <img src="img/venues.png" alt="Star diagram of venues connected to Kaspar-HFT: existing connectivity, handlers generated by the agent, and venues next" width="1600" height="900">
+  <figcaption>Blue: connectivity that existed before the generator (CME, Trading Technologies, Binance and Hyperliquid market data in Kaspar-HFT; BrokerTec, Fenics, Dealerweb and Currenex in the author's private code). Green: handlers generated by the agent from public specifications, on the <a href="https://github.com/vincent212/kaspar-hft/tree/global_connectivity"><code>global_connectivity</code></a> branch, not yet certified on any venue. Amber: venues whose specifications are public and which the agent can take next.</figcaption>
+</figure>
+<p>The generated handlers cover US, European and Asian equities (Nasdaq, NYSE, Cboe, IEX, Deutsche Börse T7, HKEX, Japannext, Aquis, Cboe Europe), FX (LMAX, EBS), US Treasuries (Currenex), crypto (Coinbase Exchange, Bybit, OKX, Kraken, Deribit) and two US equities brokers (Clear Street, Lime). How the generator works, and what was checked, is in the article <a href="https://vincentmayeski.substack.com/p/global-connectivity-for-kaspar-hft">Global connectivity for Kaspar-HFT: agent-generated gateways to any venue</a>.</p>
+
+<h2 id="architecture">Architecture</h2>
+<figure>
+  <img src="img/layers.png" alt="The layers of Kaspar-HFT: actor framework, core order books and router, venue actors at the edge, strategy on top" width="1400" height="897">
+  <figcaption>The actor framework provides mailboxes, message passing, the lifecycle of every component and groups of actors that share a thread. Kaspar's core (order books, order router and order-state component, trade ledger) sits on it, the strategy and execution layer above, and the venue actors at the edge.</figcaption>
+</figure>
+<p>Each actor owns its private state and communicates only by messages, so no mutable state is shared between actors: no data races, no torn reads, no locks in your own code. The usual objection to the actor model is the messaging overhead; Kaspar answers it with <code>fast_send</code>, which runs the receiver's handler inline on the caller's thread and returns the reply as a value, at about 7.5 ns of overhead over a direct call. Asynchronous and synchronous delivery are interchangeable for a handler, so the mapping of actors to threads is a deployment decision.</p>
+<figure>
+  <img src="img/decision.png" alt="How the agent decides what to generate: the form of the specification selects the decoder generator, the transport selects the template actor" width="1400" height="709">
+  <figcaption>How the connectivity agent decides what to generate. The form of the specification (offset tables, SBE schema, FIX dictionary, JSON, a vendor library) selects how the decoder is produced; the transport selects which existing Kaspar actor is the template.</figcaption>
+</figure>
+
+<h2 id="papers">Papers and articles</h2>
+<ul>
+  <li><a href="https://arxiv.org/abs/2609.21173">Adapting the actor model of concurrency for high-frequency trading</a> (arXiv:2609.21173)</li>
+  <li><a href="https://arxiv.org/abs/2609.18019">Model-free passive execution via order-level shadowing</a> (arXiv:2609.18019)</li>
+  <li><a href="https://arxiv.org/abs/2609.32848">Packets, transactions and queues: a measurement study of CME market data</a> (arXiv:2609.32848)</li>
+  <li><a href="https://github.com/vincent212/kaspar-hft/blob/main/tech_reports/fpga_actors.pdf">Adapting the actor model of concurrency to hybrid CPU/FPGA architectures</a> (draft)</li>
+  <li><a href="https://github.com/vincent212/kaspar-hft/blob/main/tech_reports/kaspar_onepager.pdf">One-page capability sheet</a> (PDF)</li>
+</ul>
+<p>Articles on <a href="https://vincentmayeski.substack.com/">Substack</a>, among them:</p>
+<ul>
+  <li><a href="https://vincentmayeski.substack.com/p/global-connectivity-for-kaspar-hft">Global connectivity for Kaspar-HFT: agent-generated gateways to any venue</a></li>
+  <li><a href="https://vincentmayeski.substack.com/p/removing-latency-tails-in-market">Removing latency tails in market data handlers using FPGAs</a></li>
+  <li><a href="https://vincentmayeski.substack.com/p/build-a-live-trading-simulator-for">Build a live trading simulator for Binance using Kaspar-HFT in 5 minutes</a></li>
+  <li><a href="https://vincentmayeski.substack.com/p/a-survey-of-limit-order-book-models">A survey of limit-order-book models, simulators and hardware acceleration</a></li>
+  <li><a href="https://vincentmayeski.substack.com/p/shadow-pov-execution-trade-where">Shadow POV execution: trade where the market is going to trade</a></li>
+</ul>
+
+<h2 id="start">Get started</h2>
+<pre>git clone https://github.com/vincent212/kaspar-hft
+cd kaspar-hft
+./build.sh schema        # generate the CME SBE codecs
+./build.sh               # libraries
+./build.sh -C kaspr/src  # the kaspr binary</pre>
+<p>The README covers the three operating modes, running a simulation from a recorded week of CME data, the live crypto simulator, and the actor framework guide. Questions and discussion: the <a href="https://discord.gg/fUZxdf8g9">Kaspar HFT Discord</a>, or <a href="mailto:mayeski@gmail.com">mayeski@gmail.com</a>.</p>
+
+<footer class="site">
+  <span>Vincent Mayeski · M2 Tech, Montréal · <a href="https://www.linkedin.com/in/vmayeski/">LinkedIn</a></span>
+  <span><a href="https://github.com/vincent212/kaspar-hft">github.com/vincent212/kaspar-hft</a> · MIT</span>
+</footer>
+</div>
+</body>
+</html>

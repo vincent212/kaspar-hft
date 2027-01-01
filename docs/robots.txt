@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kaspar-hft.m2te.ch/sitemap.xml

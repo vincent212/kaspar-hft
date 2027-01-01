@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaspar-HFT compared with hftbacktest and NautilusTrader</title>
+<meta name="description" content="How Kaspar-HFT, hftbacktest and NautilusTrader differ: language, licence, order book and fill model, backtest-to-live parity, venues and protocols. Every claim cites the project's own documentation.">
+<link rel="canonical" href="https://kaspar-hft.m2te.ch/compare.html">
+<meta property="og:title" content="Kaspar-HFT compared with hftbacktest and NautilusTrader">
+<meta property="og:description" content="Three open-source trading systems side by side, from their own READMEs.">
+<meta property="og:url" content="https://kaspar-hft.m2te.ch/compare.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="brand" href="./">Kaspar-HFT</a>
+  <nav>
+    <a href="./#what">What it is</a>
+    <a href="./#venues">Venues</a>
+    <a href="./#papers">Papers</a>
+    <a href="https://github.com/vincent212/kaspar-hft">GitHub</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">Comparison</p>
+  <h1>Kaspar-HFT compared with hftbacktest and NautilusTrader</h1>
+  <p class="lede">The three are the open-source projects most often named together for high-frequency and latency-sensitive trading. They were built for different jobs. Every statement below comes from the project's own README or documentation, linked in the notes; star counts are from GitHub on 2027-01-01.</p>
+</section>
+
+<h2>In one sentence each</h2>
+<ul>
+  <li><strong>Kaspar-HFT</strong> is a production trading system and a queue-position-accurate order book simulator in C++20, with CME-certified market data and order entry built in.<sup><a href="#n1">1</a></sup></li>
+  <li><strong>hftbacktest</strong> is a backtesting framework for high-frequency and market-making strategies that models feed and order latency and order queue position, in Python (Numba) and Rust, with live trading for Binance Futures and Bybit in Rust.<sup><a href="#n2">2</a></sup></li>
+  <li><strong>NautilusTrader</strong> is a Rust-native, event-driven engine for multi-asset backtesting and live trading with Python as the control plane, connected to venues through adapters.<sup><a href="#n3">3</a></sup></li>
+</ul>
+
+<h2>Side by side</h2>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>Kaspar-HFT</th><th>hftbacktest</th><th>NautilusTrader</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td>C++20; strategies in C++ or Rust through an in-process FFI<sup><a href="#n1">1</a></sup></td><td>Python with Numba JIT, and Rust<sup><a href="#n2">2</a></sup></td><td>Rust core, Python API; systems can be written entirely in Rust<sup><a href="#n3">3</a></sup></td></tr>
+<tr><td>Licence</td><td>MIT<sup><a href="#n1">1</a></sup></td><td>MIT<sup><a href="#n4">4</a></sup></td><td>LGPL-3.0<sup><a href="#n5">5</a></sup></td></tr>
+<tr><td>GitHub stars</td><td>99</td><td>5,306</td><td>33,058</td></tr>
+<tr><td>Primary job</td><td>Production trading system and simulator on one code path<sup><a href="#n1">1</a></sup></td><td>Market-replay backtesting of HFT and market-making strategies<sup><a href="#n2">2</a></sup></td><td>Research, deterministic simulation and live execution in one event-driven architecture<sup><a href="#n3">3</a></sup></td></tr>
+<tr><td>Order book</td><td>Rebuilt order by order from the feed; every resting order held individually in price-time sequence<sup><a href="#n1">1</a></sup></td><td>Full book reconstruction from Level-2 (market-by-price) and Level-3 (market-by-order) feeds<sup><a href="#n2">2</a></sup></td><td>Backtests on quote ticks, trade ticks, bars, order book and custom data with nanosecond resolution<sup><a href="#n3">3</a></sup></td></tr>
+<tr><td>Fill simulation</td><td>Your order placed in the real queue and filled only when the market trades through it; fills inferred from exact queue accounting<sup><a href="#n1">1</a></sup></td><td>Fill simulation that accounts for queue position, with provided or custom models, and for feed and order latency<sup><a href="#n2">2</a></sup></td><td>Simulated venues in the backtest engine (see its documentation)<sup><a href="#n3">3</a></sup></td></tr>
+<tr><td>Backtest to live</td><td>Same strategy, execution algorithm and book in PCAP replay, paper trading and live; switching is a configuration change<sup><a href="#n1">1</a></sup></td><td>Same algorithm code deployable as a live bot for Binance Futures and Bybit (Rust only)<sup><a href="#n2">2</a></sup></td><td>Same strategy and execution-algorithm code across backtest and live, with documented backtest-live differences<sup><a href="#n3">3</a></sup></td></tr>
+<tr><td>Venues and protocols</td><td>CME MDP 3.0 and iLink 3 (CME-certified), Trading Technologies FIX 4.4 (TT-certified), live crypto simulation on Binance, Coinbase and Hyperliquid; agent-generated, non-certified handlers for 19 further venues on a separate branch<sup><a href="#n1">1</a></sup></td><td>Live: Binance Futures and Bybit; backtesting on multi-asset, multi-exchange data<sup><a href="#n2">2</a></sup></td><td>Adapters for Binance, Bybit, Coinbase, Deribit, dYdX, Hyperliquid, Interactive Brokers, Kraken, OKX, Polymarket and others, plus data providers such as Databento and Tardis<sup><a href="#n3">3</a></sup></td></tr>
+<tr><td>Concurrency model</td><td>Actor framework: private state, message passing, <code>fast_send</code> inline delivery at about 7.5 ns over a direct call<sup><a href="#n1">1</a></sup></td><td>Not a stated design goal of the README</td><td>Rust type- and thread-safety; optional Redis-backed state persistence<sup><a href="#n3">3</a></sup></td></tr>
+<tr><td>Hardware path</td><td>FPGA actors: the same actor model compiled to an AMD Alveo card, MDP3 handler at 250 MHz (upcoming)<sup><a href="#n1">1</a></sup></td><td>None stated</td><td>None stated</td></tr>
+<tr><td>Stated scope</td><td>Production system and simulator, venue-independent<sup><a href="#n1">1</a></sup></td><td>Accurate market-replay backtesting; live trading for quick prototyping and testing<sup><a href="#n2">2</a></sup></td><td>Single-node backtesting and live trading for individual and small-team quantitative traders<sup><a href="#n3">3</a></sup></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>When each fits</h2>
+<p><strong>Kaspar-HFT</strong> when the target is exchange-native connectivity (CME today; other venues through the generator) and the question is where an order would sit in the queue and when it would really fill, with the same code going live.</p>
+<p><strong>hftbacktest</strong> when the work is research on crypto order-book data in Python or Rust, with explicit latency and queue models, and live deployment on Binance Futures or Bybit.</p>
+<p><strong>NautilusTrader</strong> when the priority is breadth: many venues and data providers through adapters, a Python control plane over a Rust core, and one event-driven architecture from research to live.</p>
+
+<h2>Notes</h2>
+<ol class="sources">
+  <li id="n1">Kaspar-HFT README, <a href="https://github.com/vincent212/kaspar-hft#readme">github.com/vincent212/kaspar-hft</a>: highlights, "Production-grade session handling — CME- and TT-certified", "Upcoming: FPGA actors", "Upcoming: any venue, generated from its spec", and the <code>fast_send</code> figure under "Why actors?". Licence: <a href="https://github.com/vincent212/kaspar-hft/blob/main/LICENSE">LICENSE</a>.</li>
+  <li id="n2">hftbacktest README, <a href="https://github.com/nkaz001/hftbacktest#readme">github.com/nkaz001/hftbacktest</a>: "designed for developing high frequency trading and market making strategies. It focuses on accounting for both feed and order latencies, as well as the order queue position for order fill simulation"; key features list (Numba, Level-2 and Level-3 reconstruction, latency and queue-position models, multi-asset and multi-exchange backtesting, live trading for Binance Futures and Bybit, Rust-only).</li>
+  <li id="n3">NautilusTrader README, <a href="https://github.com/nautechsystems/nautilus_trader#readme">github.com/nautechsystems/nautilus_trader</a>: introduction ("open-source, production-grade, Rust-native engine for multi-asset" trading; "Python serving as the control plane"; "The same strategy and execution-algorithm code can run across backtest and live systems"), features list, Integrations table, and "Project scope" ("single-node backtesting and live trading for individual and small-team quantitative traders").</li>
+  <li id="n4">hftbacktest licence: MIT, per the repository's licence metadata on GitHub.</li>
+  <li id="n5">NautilusTrader README, section "License": "available on GitHub under the GNU Lesser General Public License v3.0".</li>
+</ol>
+<p class="sources">Corrections are welcome: open an issue at <a href="https://github.com/vincent212/kaspar-hft/issues">github.com/vincent212/kaspar-hft/issues</a> with the source that contradicts a cell.</p>
+
+<footer class="site">
+  <span>Vincent Mayeski · M2 Tech, Montréal · <a href="https://www.linkedin.com/in/vmayeski/">LinkedIn</a></span>
+  <span><a href="https://github.com/vincent212/kaspar-hft">github.com/vincent212/kaspar-hft</a> · MIT</span>
+</footer>
+</div>
+</body>
+</html>
