@@ -1,4 +1,4 @@
-# Chapter 9. Strategy search with a language model
+# Chapter 10. Strategy search with a language model
 
 ## Brief
 
@@ -12,7 +12,7 @@ the LATSS paper, 11 pages, with its Substack article.
 
 ## Sections
 
-<!-- draft the section list from the paper's own table of contents -->
+<!-- draft the section list from the articles' own headings -->
 
 ## Figures
 

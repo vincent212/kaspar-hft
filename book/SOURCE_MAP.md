@@ -123,3 +123,9 @@ The survey's subject is the literature of models, simulators and hardware, which
 ## The repository
 
 Read throughout. The documents that are chapter-grade on their own: `frame_kaspr/src/OB_SIMULATION.md` (10), `mdp3_fpga/DESIGN.md` (23), `sim/README.md` (19), `STRATEGY_SIMULATOR_GUIDE.md` (13), `actors/cpp/CLAUDE_AGENT_GUIDE.md` (4, 5), `kaspr/perf/*` (8), `ACTORS_INVENTORY.md` (9), `light/SHADOW_ALGORITHM.md` (14), `sim/BINANCE.md` and `sim/CRYPTO.md` (20), `ilink/README.md` and `ttom/README.md` (12).
+
+## The design of a second system with agents (added 2027-01-01)
+
+`~/stock_screaner/docs/articles/part1-designing-with-agents.md` (10,007 words) and `part2-it-started-like-this.md` (7,281 words), with `SERIES_OUTLINE.md`, the diagrams under `~/stock_screaner/docs/diagrams/`, and the records the process produced in that repository: the numbered decisions, the agents' readings, the per-run reports, and the tables of loop and agent runs. All of it is Chapter 9.
+
+The two articles are the case that Chapter 8 leaves open. In the venue work a handler's design was fixed by the framework and only the venue-specific code was generated; in this one the design itself was produced by agents from a dictated specification, which is the step the earlier case did not test.

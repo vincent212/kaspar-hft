@@ -4,7 +4,7 @@
 
 Vincent Maciejewski (Mayeski), M2 Tech, Montreal
 
-Revision 7, 2026-12-04. One chapter per source, and Chapter 1 carries the outline of the book. The publications are chapters; the articles are the eighth; the strategy-search paper is the ninth. Each chapter's sections are the source's own, and the repository is read in every chapter that describes code.
+Revision 7, 2026-12-04. One chapter per source, and Chapter 1 carries the outline of the book. The publications are chapters; the articles are the eighth; the design of a second system with agents is the ninth; the strategy-search paper is the tenth. Each chapter's sections are the source's own, and the repository is read in every chapter that describes code.
 
 ## Scope
 
@@ -16,9 +16,9 @@ This book is about implementing high-frequency trading systems and their archite
 
 *Source: the repository, `github.com/vincent212/kaspar-hft`, and its seventy-five documents, with the abstracts of the six publications for the closing section.*
 
-The scope of the book, the repository it is the companion to, and the reader it assumes. The outline of the book: what each of the eight chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the subject of this chapter, which is the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
+The scope of the book, the repository it is the companion to, and the reader it assumes. The outline of the book: what each of the nine chapters that follow contains and which publication it comes from, so that a reader can take any one of them on its own. Then the subject of this chapter, which is the system as it is built and run. The three operating modes and what is substituted between them. The components, by directory: the actor framework, the market-data handlers, the order books, the execution layer, the order managers and venue sessions, the position manager, the trade database, the console and monitoring, the simulator. How it is built and tested. The configuration: the universe file, the channel selection, the instrument parameters. A session run end to end, with the commands and the output. What is certified, what is on a development branch, and what is a design.
 
-The outline of the book closes the chapter: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on; Chapter 5, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 6, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 7, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 8, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case; and Chapter 9, the search for a trading strategy with a language model used as the operator that proposes structure, which is the one position for such a model that the measurements of Chapter 7 admit.
+The outline of the book closes the chapter: Chapter 2, the actor framework and the measurement of its latency, from the paper on adapting the model to this application; Chapter 3, the same framework on a field-programmable gate array and the market-data handler built there; Chapter 4, the formal semantics of the synchronous primitive the two preceding chapters rest on; Chapter 5, the execution algorithm the system ships and what it cost over a year of futures data; Chapter 6, the measurement of a CME feed over more than a year and the rules for assigning actors to threads that follow from it; Chapter 7, the models the literature offers for the book of orders, the simulators in which they are tested, and the hardware on which they run; Chapter 8, the architecture of the system as a whole and the method by which parts of its code were generated, with the gateway software for nineteen venues as the case; Chapter 9, the design of a second system by agents, which is the step the connectivity work did not test because a handler's design was fixed by the framework; and Chapter 10, the search for a trading strategy with a language model used as the operator that proposes structure, which is the one position for such a model that the measurements of Chapter 7 admit.
 
 *Length: 16,000 words, of which 2,000 are the scope, the reader and the outline. Sources within the repository: `README.md`, `FILE_STRUCTURE.md`, `ACTORS_INVENTORY.md`, `STRATEGY_SIMULATOR_GUIDE.md`, `actors/README.md` and `actors/cpp/BUILD.md`, `frame_kaspr/src/OB_SIMULATION.md`, `light/README.md` and `light/SHADOW_ALGORITHM.md`, `sim/README.md`, `sim/BINANCE.md`, `sim/CRYPTO.md`, `ilink/README.md`, `ttom/README.md`, `positionman/README.md`, `db/README.md`, `mq0/MQ0_CLIENT_GUIDE.md`, `mtd/README.md`, `mdp3/README.md`, `genschema/README.md`, `unit_test/README.md`, `kaspr/perf/*`, `mk_kaspr/*`.*
 
@@ -78,7 +78,33 @@ Five sections and twenty-four subsections, as set out in `CHAPTER_PROPOSAL.md`: 
 
 *Length: 14,000 words.*
 
-### 9. Strategy search with a language model
+### 9. Designing a system with agents
+
+*Sources: the two articles on the design of a stock research system, 17,300 words, and the records the process produced: the decision register, the readings, the per-run reports, and the tables of loop and agent runs.*
+
+The case the preceding chapter leaves open. In the connectivity work a handler's design was fixed by the framework and only the venue-specific code was generated; here the design itself was produced by agents, from a specification that was a few hundred words of dictated speech, reproduced verbatim so that a reader can judge what the process was given.
+
+The platform fixed before the design, and why an agent asked to design a system from a sentence can produce anything while an agent given a named language, framework, database and host has a target every proposal can be checked against.
+
+Why a design cannot be produced in one pass: most of it is decisions the operator owns; every decision pulls others behind it; and a defect shows only when a second agent looks. The loop in three nested parts, and the condition under which it terminates.
+
+One standard, one agent: the eleven roles, what each owns, and what each found. The design agent writing down the reading it used wherever the specification was silent, 134 times, so that a guess becomes a decision for the operator rather than an unreviewable choice. The contract agent as the only check that asks what a handler guarantees on exit and assumes on entry, written before any code existed, and the seven defects it found in prose that read correctly. The platform agent reading the framework's source and finding seven facts its documentation did not state, each of which changed the design.
+
+The checks on the process itself. The supervisor, which held the gate three times, twice against the operator, and whose catch-up found six failures in thirteen passes that had skipped it. The alignment review, which asks of each rewritten paragraph whether it says only what the cited decision says, and the script that checks the change table against the actual change before the reviewer's judgment begins. Every finding carrying the name of its owner, so that a review passes when nothing is left for the design agent rather than when nothing is left at all. The plan, checked as one more document that has to agree with the rest, which is how a decision row that said the opposite of the operator's answer was found.
+
+Simplicity as a role. Why a loop of agents rewarded for finding gaps has no pressure towards a smaller design, and what that produced: an administrative page that grew through seven passes and sixteen decisions into a startup state, a timeout, a thread per step, a restart count and an alert, all of which disappeared when the four inserts behind it moved into the database migrations. The razor stated as a rule, placed first in every agent's instructions because halfway down it lost to the rules that reward thoroughness, and the entity defined as anything that must be built, run or explained. The anti-overengineering agent, what it looks for, and the counts: about 1,385 entities estimated at the first audit, about 935 after it, about 740 at the second. The sweep for entities that trace to no decision, and the finding that two thirds of them came from one trusted document.
+
+The order of work as a program rather than a judgment. The loop as a script: six steps, which agents run in parallel and which in sequence, and the eight conditions under which it stops, two of which are convergence rules. What a program exposed that an orchestrator had decided silently.
+
+What the process cost and what it produced: the runs, the rounds, the agent runs, the tokens and the time; and the design, in actors, handlers, contract clauses, messages, specifications, event types and reports, amounting to more words than this book.
+
+What the operator must review at the gate, in the order the gate presents it, and the three judgments no agent can make: the readings, the entries against what was meant, and the decisions against each other.
+
+Changing the design after the code exists: the three paths by which a change is approved, and the rules that were missing until the change agent was added.
+
+*Length: 12,000 words. The numbers are the records', and each is stated with the run it came from.*
+
+### 10. Strategy search with a language model
 
 *Source: the LATSS paper, 11 pages, with its Substack article.*
 
@@ -106,9 +132,10 @@ Why a language model asked for a trading strategy returns a fluent answer that f
 | 6. Packets, transactions and queues | 18,000 |
 | 7. Order-book models, simulators and hardware | 17,000 |
 | 8. Architecture and agentic software engineering | 14,000 |
-| 9. Strategy search with a language model | 9,000 |
+| 9. Designing a system with agents | 12,000 |
+| 10. Strategy search with a language model | 9,000 |
 | Appendices | 10,000 |
-| Total | 141,000 |
+| Total | 153,000 |
 
 ## Production notes
 
