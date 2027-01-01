@@ -41,12 +41,12 @@ One row per term or repeated fact. Chapter numbers are revision 8 (2027-01-01). 
 | shadow | 8 | 8 | | yes |
 | shadow order | 8 | 8 | | yes |
 | grace window | 8 | 8 | | yes |
-| fill inference | 5 | 5 | | no |
-| chunk | 5 | 5 | | yes |
+| fill inference | 5 | 5 | the rule by which a simulator decides from recorded events whether and when a simulated order executes | no |
+| chunk | – | – | (unassigned: no chapter of revision 8 uses the term; row kept for reassignment) | no |
 | implementation shortfall | 1 | 7 | | yes |
 | reservation price | 6 | 6 | | yes |
 | skew | 6 | 6 | | yes |
 | slippage probe | 9 | 9 | | no |
 | paced replay | 9 | 9 | | no |
-| half-life | 5 | 5 | | yes |
-| batch one | 5 | 5 | | yes |
+| half-life | 5 | 5 | the delay over which the expected value of a signal falls to one half | yes |
+| batch one | 5 | 5 | inference on one input per forward pass, the case of a trading system that needs one prediction for the event that has just arrived | yes |
