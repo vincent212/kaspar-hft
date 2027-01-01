@@ -23,15 +23,15 @@ One row per term or repeated fact. Chapter numbers are revision 8 (2027-01-01). 
 | order-placement rate | 8 | 8 | the fraction of qualifying adds the algorithm shadows | yes |
 | cancel mirroring | 8 | 8 | cancellation of a shadow on the delete or trade message carrying the followed order's identifier | yes |
 | socket-to-book latency | 2 | 2 | the interval from the software timestamp at the socket read to the publication of the book update | yes |
-| publisher | 3 | 10 | | yes |
-| publisher period | 3 | 10 | | yes |
-| burst | 2 | 10 | | yes |
-| transaction | 3 | 10 | | yes |
-| stage | 2 | 10 | | yes |
-| service time | 2 | 10 | | yes |
-| queueing wait | 2 | 10 | | yes |
+| publisher | 3 | 10 | the exchange system that packs matching-engine messages into packets and sends them | yes |
+| publisher period | 3 | 10 | the minimum period between two consecutive packets from the exchange's market-data publisher, its service time per packet; about 7.5 µs on NQ | yes |
+| burst | 2 | 10 | a run of packets arriving closer together than a stage's service time; used in its plain sense, not defined in italics | yes |
+| transaction | 3 | 10 | one matching-engine event, all messages carrying one transactTime | yes |
+| stage | 2 | 10 | one actor of a tandem with the service it performs | yes |
+| service time | 2 | 10 | the time a stage spends on a message when nothing is queued ahead of it | yes |
+| queueing wait | 2 | 10 | the time a message spends behind predecessors before its service begins | yes |
 | end-of-burst | 8 | 10 | | yes |
-| the six rules | 10 | 10 | | no |
+| the six rules | – | – | (unassigned: Chapter 10 states eight rules in Section 10.16 and does not use this phrase) | no |
 | ingest chain | 11 | 11 | the sequence of actors through which a datagram passes before it reaches a book | yes |
 | tach book | 11 | 11 | | no |
 | light | 8 | 8 | | yes |
