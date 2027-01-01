@@ -2881,14 +2881,28 @@ void act::OB::process_market_data(
     // skips the BBO re-walk, the very case cited as motivation -- survives to
     // the next transaction and lands here. do_cross_check is exactly the flag
     // that says which of the two we are, and it was missing from this test.
-    if (do_cross_check)
+    // 1/1/2027 (user): NOT fatal in simulation any more. A book still crossed
+    // once a whole transaction is applied is logged (first 20, then every
+    // 1000th), counted in num_cross_seen and reported at shutdown; the run
+    // goes on. Reason: our recordings start 16:30 ET Sunday, before CME's
+    // 17:00-18:00 ET pre-open, and `matching` is only switched off there when
+    // the FIRST record is already in the break or a status message says so.
+    // 12/27 ESH7 aborted here at 17:45 ET on a legitimate pre-open cross.
+    // The live uncross in add() is NOT enabled here: it fires mid-transaction
+    // on every ordinary sweep (2,025 real orders cancelled in 90 min of
+    // 12/27 ES) and left a stale best ask in the sweep unit test.
+    if (do_cross_check && best_bid > best_ask)
     {
-      ASSERTF(best_bid <= best_ask,
-              boost::format("CROSSED book %s after transaction %llu: best_bid %d > best_ask %d "
-                            "(next record: %s px=%d sz=%d exordid=%llu tim=%llu)")
-                % get_name() % xcheck_tx % best_bid % best_ask
-                % en::to_string(got_payload->side) % got_payload->px.to_int()
-                % got_payload->sz % got_payload->ex_order_id % got_payload->tim);
+      ++num_cross_seen;
+      if (!first_cross_tx) first_cross_tx = xcheck_tx;
+      last_cross_tx = xcheck_tx;
+      if (num_cross_seen <= 20 || num_cross_seen % 1000 == 0)
+        std::cerr << "OB: CROSSED book " << get_name() << " after transaction " << xcheck_tx
+                  << ": best_bid " << best_bid << " > best_ask " << best_ask
+                  << " (next record: " << en::to_string(got_payload->side) << " px=" << got_payload->px.to_int()
+                  << " sz=" << got_payload->sz << " exordid=" << got_payload->ex_order_id
+                  << " tim=" << got_payload->tim << ") -- not fatal in sim (pre-open books can be crossed);"
+                  << " n=" << num_cross_seen << std::endl;
     }
     else if (best_bid > best_ask)
     {
@@ -3697,6 +3711,10 @@ void act::OB::shutdown_handler(const actors::msg::Shutdown *) noexcept
   // Say it twice when it is non-zero: the line above is one of many at
   // shutdown, and this one means real exchange orders were deleted to uncross
   // the book, so any fill priced in those windows is suspect.
+  if (num_cross_seen)
+    std::cerr << get_name() << " *** book CROSSED after " << num_cross_seen
+              << " transaction(s) (sim, not fatal), first tx " << first_cross_tx
+              << " last tx " << last_cross_tx << std::endl;
   if (num_cross_recover)
   {
     // stderr FIRST. Shutdown order is not guaranteed, and the Logger actor may

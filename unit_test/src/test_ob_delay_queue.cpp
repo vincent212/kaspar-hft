@@ -1043,3 +1043,70 @@ INSTANTIATE_TEST_SUITE_P(Ladder, FeedDelayTest, ::testing::Values(0, 1024),
                          [](const ::testing::TestParamInfo<int> &i) {
                            return i.param ? "Ring" + std::to_string(i.param) : std::string("Full");
                          });
+
+// ---------------------------------------------------------------------------
+// Added in review (1/1/2027): the cancel path under the sending clock, and
+// our own fills paying the network hop but not our service time.
+// ---------------------------------------------------------------------------
+
+TEST_P(OBDelayQueueTest, ACancelLeavesWhenTheLightCouldSeeTheRecord) {
+  // A cancel reacting to a record published late reaches the engine at
+  // send time + cancel delay, not engine time + cancel delay.
+  constexpr int kCancelUs = 2000;
+  constexpr uint64_t kCancelNs = uint64_t(kCancelUs) * 1000;
+  ob->set_feed_clock(ob::act::OB::FeedClock::SENDING);
+  ob->set_delay(kDelayUs, kCancelUs);
+  seed_book(kT0);
+  place_ours(kOurPx, kT0 + 10);
+  market_add(en::bs::SEL, kAskPx + 5, 1, kT0 + 10 + kDelayNs + 1);
+  ASSERT_EQ(our_size_at(kOurPx), 1) << "precondition: our order is resting";
+
+  const uint64_t r = kT0 + 10000000;
+  market_add(en::bs::SEL, kAskPx + 6, 1, r, nullptr, r + kPubLagNs);
+  cancel_ours(kOurPx, r);
+  market_add(en::bs::SEL, kAskPx + 7, 1, r + kCancelNs + 1);
+  EXPECT_EQ(our_size_at(kOurPx), 1)
+      << "cancel arrived at engine time + cancel delay: before the record was published";
+  market_add(en::bs::SEL, kAskPx + 8, 1, r + kPubLagNs + kCancelNs + 1);
+  EXPECT_EQ(our_size_at(kOurPx), 0) << "cancel not in once send time + cancel delay passed";
+}
+
+TEST_P(OBDelayQueueTest, UnderTransactTheSameCancelArrivesOnEngineTime) {
+  // Control for the test above: same records, the engine clock.
+  constexpr int kCancelUs = 2000;
+  constexpr uint64_t kCancelNs = uint64_t(kCancelUs) * 1000;
+  ob->set_delay(kDelayUs, kCancelUs);
+  seed_book(kT0);
+  place_ours(kOurPx, kT0 + 10);
+  market_add(en::bs::SEL, kAskPx + 5, 1, kT0 + 10 + kDelayNs + 1);
+  ASSERT_EQ(our_size_at(kOurPx), 1);
+  const uint64_t r = kT0 + 10000000;
+  market_add(en::bs::SEL, kAskPx + 6, 1, r, nullptr, r + kPubLagNs);
+  cancel_ours(kOurPx, r);
+  market_add(en::bs::SEL, kAskPx + 7, 1, r + kCancelNs + 1);
+  EXPECT_EQ(our_size_at(kOurPx), 0);
+}
+
+TEST_P(FeedDelayTest, OurFillPaysTheNetworkHopButNotOurServiceTime) {
+  // Service time is our system reading market data. Our fill comes back over
+  // order entry and pays the network hop only; the public burst of the same
+  // record also waits for our system to read it.
+  constexpr int kFeedUs = 100, kServiceUs = 50;
+  constexpr uint64_t kFeedNs = uint64_t(kFeedUs) * 1000, kServiceNs = uint64_t(kServiceUs) * 1000;
+  ob->set_feed_delay(kFeedUs);
+  ob->set_service_delay(kServiceUs);
+  ob->set_delay(kDelayUs);
+  seed_book(kT0);
+  const uint64_t sent = kT0 + 1000000;
+  tick(sent);                                    // the record our order reacts to
+  our_order(en::bs::BUY, kAskPx, 1, sent, 7, en::md::ADD, en::mt::NONE);
+  // Seen at sent + feed + service, at the engine a delay later.
+  const uint64_t p = sent + kFeedNs + kServiceNs + kDelayNs + 1;
+  tick(p);                                       // lets the order in: it crosses and fills
+  tick(p + kFeedNs + 1);                         // network hop passed, service not
+  EXPECT_EQ(probe.count_messages_of_type<frame::som::msg::Fill>(), 1u)
+      << "the fill waited for more than the network hop";
+  EXPECT_EQ(bursts_for(p), 0u) << "public data was seen before our system had read it";
+  tick(p + kFeedNs + kServiceNs + 1);
+  EXPECT_EQ(bursts_for(p), 1u);
+}

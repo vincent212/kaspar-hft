@@ -276,20 +276,19 @@ TEST_P(OBBookTest, AnIntraTransactionCrossDuringASweepIsAllowed) {
   EXPECT_EQ(bbo(), std::make_pair(103, 105));
 }
 
-// A genuine inversion that survives to end-of-transaction must kill the run.
-// An invariant that only logs is one that gets ignored, and this one exists to
-// stop a replay producing plausible fills against a corrupt ladder.
-TEST_P(OBBookTest, AGenuineCrossAbortsTheRun) {
-  EXPECT_DEATH(
-      {
-        add(en::bs::BUY, 100, 5, kT0);
-        add(en::bs::SEL, 102, 5, kT0 + 1000);
-        // A bid above the ask, left standing: no deletes follow it.
-        add(en::bs::BUY, 104, 5, kT0 + 2000);
-        // First record of the next transaction -> the check runs.
-        add(en::bs::SEL, 106, 5, kT0 + 3000);
-      },
-      "CROSSED book");
+// A genuine inversion that survives to end-of-transaction is logged and
+// counted, and the run goes on (1/1/2027: it used to abort; recordings that
+// start before CME's Sunday pre-open died on its legitimate crosses). The book
+// is left exactly as the exchange's records made it.
+TEST_P(OBBookTest, AGenuineCrossIsCountedAndTheRunGoesOn) {
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  // A bid above the ask, left standing: no deletes follow it.
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  // First record of the next transaction -> the check runs.
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 1u);
+  EXPECT_EQ(bbo(), std::make_pair(104, 102));
 }
 
 // The check is deferred to the next transaction, so a cross that is still open
@@ -328,17 +327,24 @@ TEST_P(OBBookTest, ACrossWhileHaltedIsAllowed) {
       << "a crossed book is legitimate while the instrument is not matching";
 }
 
-TEST_P(OBBookTest, ACrossAfterTheMarketReopensStillAborts) {
-  EXPECT_DEATH(
-      {
-        status(21, 2);                          // halted
-        add(en::bs::BUY, 100, 5, kT0);
-        add(en::bs::SEL, 102, 5, kT0 + 1000);
-        status(17);                             // ReadyToTrade: matching again
-        add(en::bs::BUY, 104, 5, kT0 + 2000);
-        add(en::bs::SEL, 106, 5, kT0 + 3000);
-      },
-      "CROSSED book");
+TEST_P(OBBookTest, ACrossAfterTheMarketReopensIsStillCounted) {
+  status(21, 2);                          // halted
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  status(17);                             // ReadyToTrade: matching again
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 1u);
+}
+
+// While not matching, a cross is the exchange's own state and is not counted.
+TEST_P(OBBookTest, ACrossWhileHaltedIsNotCounted) {
+  status(21, 2);
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 0u);
 }
 
 // Only ReadyToTrade means matching. Everything else -- halt, close, pre-open,
@@ -360,15 +366,12 @@ TEST_P(OBBookTest, OnlyReadyToTradeCountsAsMatching) {
 // Silence is not permission: a session that never carries a status record has
 // to keep enforcing the invariant, because catching our own reconstruction
 // bugs is the entire point of it.
-TEST_P(OBBookTest, WithNoStatusMessageTheInvariantIsStillEnforced) {
-  EXPECT_DEATH(
-      {
-        add(en::bs::BUY, 100, 5, kT0);
-        add(en::bs::SEL, 102, 5, kT0 + 1000);
-        add(en::bs::BUY, 104, 5, kT0 + 2000);
-        add(en::bs::SEL, 106, 5, kT0 + 3000);
-      },
-      "CROSSED book");
+TEST_P(OBBookTest, WithNoStatusMessageTheInvariantIsStillChecked) {
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 1u);
 }
 
 // ---------------------------------------------------------------------------

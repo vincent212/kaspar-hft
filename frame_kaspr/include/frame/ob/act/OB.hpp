@@ -217,6 +217,10 @@ namespace frame
         // priced in that window is suspect. Reported at shutdown beside
         // num_bad_px.
         uint64_t num_cross_recover = 0;
+        // Transactions after which the book was crossed in SIMULATION. Not fatal
+        // (1/1/2027, see process_market_data); reported at shutdown.
+        uint64_t num_cross_seen = 0;
+        uint64_t first_cross_tx = 0, last_cross_tx = 0;
 
         std::ofstream obfile;
 
@@ -276,6 +280,8 @@ namespace frame
         int ex_sym_id_ = -1;
 
       public:
+        // Transactions after which the book was crossed (sim, not fatal).
+        uint64_t get_num_cross_seen() const noexcept { return num_cross_seen; }
 
         inline int get_ex_id(int sym) override
         {
