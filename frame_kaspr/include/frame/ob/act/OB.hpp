@@ -493,7 +493,12 @@ namespace frame
           auto it = vis_of_tx.find(tx);
           if (it == vis_of_tx.end())
           {
-            ++vis_misses;
+            // Not a record this book has seen lately (evicted, or stamped by
+            // something else): the network hop and one service time, and say so
+            // once -- a run full of these is not modelling the publisher.
+            if (vis_misses++ == 0)
+              std::cerr << "OB: seen_time: no record with transactTime " << tx
+                        << "; falling back to it + feed + service (reported once)" << std::endl;
             return tx + feed_ns + uint64_t(service_delay) * 1000;
           }
           return it->second.seen;
@@ -601,6 +606,11 @@ namespace frame
           return feed_clock != FeedClock::TRANSACT || service_delay > 0;
         }
         uint64_t last_seen = 0;  // when our system finished the previous packet
+        uint64_t last_pkt = 0;   // that packet's key: its sendingTime, or its transactTime
+        // A sendingTime this far after its transactTime is a bad stamp (or a
+        // recovery / snapshot record replaying old state), not publisher lag:
+        // the paper's worst NQ tail is ~15 ms. Used as the engine time instead.
+        static constexpr uint64_t MAX_PUB_LAG_NS = 1000ULL * 1000 * 1000;   // 1 s
         // engine time -> visible time of the records seen lately, for
         // visible_time(). Bounded: the oldest engine times are forgotten first.
         // A strategy stamps an order with the engine time of the record that
@@ -611,30 +621,36 @@ namespace frame
         std::unordered_map<uint64_t, Seen> vis_of_tx;
         std::deque<uint64_t> vis_order;
         mutable uint64_t vis_misses = 0;
-        void note_visible(uint64_t tx, uint64_t send) noexcept
+        void note_visible(uint64_t tx, uint64_t send, bool recovery = false) noexcept
         {
           if (tx == 0) return;
-          // SENDING: the publisher's time, never before it happened. TRANSACT
-          // with a service time: the engine's time.
-          const uint64_t vis = (feed_clock == FeedClock::SENDING && send > tx) ? send : tx;
+          // SENDING: the publisher's time, never before it happened, and not a
+          // stamp too far after it (see MAX_PUB_LAG_NS) or a recovery record's.
+          // TRANSACT with a service time: the engine's time.
+          const bool use_send = feed_clock == FeedClock::SENDING && !recovery &&
+                                send > tx && send - tx <= MAX_PUB_LAG_NS;
+          const uint64_t vis = use_send ? send : tx;
           const uint64_t arrive = vis + uint64_t(feed_delay) * 1000;
-          const uint64_t service_ns = uint64_t(service_delay) * 1000;
-          auto [it, fresh] = vis_of_tx.try_emplace(tx, Seen{vis, 0});
+          // Our system is charged ONCE PER PACKET, not per record: the records
+          // of one packet (one sendingTime) are read together. Without a send
+          // time the transaction is the packet.
+          const uint64_t pkt = use_send ? send : tx;
+          uint64_t seen;
+          if (pkt == last_pkt && last_pkt != 0)
+            seen = std::max(arrive, last_seen);          // same packet: already paid
+          else
+            seen = std::max(arrive, last_seen) + uint64_t(service_delay) * 1000;
+          last_pkt = pkt;
+          last_seen = seen;
+          auto [it, fresh] = vis_of_tx.try_emplace(tx, Seen{vis, seen});
           if (!fresh)
           {
             // A transaction spread over several packets: the strategy has the
             // whole of it only once its last packet is out, read and handled.
             if (vis > it->second.vis) it->second.vis = vis;
-            const uint64_t seen = std::max(arrive, last_seen) + service_ns;
-            if (seen > it->second.seen)
-            {
-              it->second.seen = seen;
-              last_seen = seen;
-            }
+            if (seen > it->second.seen) it->second.seen = seen;
             return;
           }
-          it->second.seen = std::max(arrive, last_seen) + service_ns;
-          last_seen = it->second.seen;
           vis_order.push_back(tx);
           if (vis_order.size() > VIS_KEEP)
           {

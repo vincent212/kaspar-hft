@@ -944,6 +944,31 @@ TEST_P(OBDelayQueueTest, ServiceTimeQueuesInABurst) {
       << "the tenth packet did not wait for the nine before it";
 }
 
+TEST_P(OBDelayQueueTest, ServiceTimeIsChargedOncePerPacketNotPerRecord) {
+  // A sweep: many records in ONE packet (one sendingTime). Our system reads
+  // the packet once, so the whole packet pays one service time.
+  constexpr int kServiceUs = 5;
+  constexpr uint64_t kServiceNs = uint64_t(kServiceUs) * 1000;
+  ob->set_feed_clock(ob::act::OB::FeedClock::SENDING);
+  ob->set_service_delay(kServiceUs);
+  seed_book(kT0);
+  const uint64_t tx = kT0 + 1000000, send = tx + 50000;
+  for (int i = 0; i < 30; i++)
+    market_add(en::bs::SEL, kAskPx + 10 + i, 1, tx + uint64_t(i), nullptr, send);
+  EXPECT_EQ(ob->seen_time(tx + 29), send + kServiceNs)
+      << "30 records of one packet were charged more than one service time";
+}
+
+TEST_P(OBDelayQueueTest, ABadSendTimeDoesNotHoldBackEverythingAfterIt) {
+  ob->set_feed_clock(ob::act::OB::FeedClock::SENDING);
+  seed_book(kT0);
+  // A send time an hour after its transactTime is a bad stamp, not lag.
+  market_add(en::bs::SEL, kAskPx + 5, 1, kT0 + 10, nullptr, kT0 + 3600ULL * 1000000000ULL);
+  EXPECT_EQ(ob->visible_time(kT0 + 10), kT0 + 10);
+  market_add(en::bs::SEL, kAskPx + 6, 1, kT0 + 20);
+  EXPECT_EQ(ob->seen_time(kT0 + 20), kT0 + 20) << "a later record was held behind the bad stamp";
+}
+
 TEST_P(OBDelayQueueTest, AnOrderLeavesWhenOurSystemHasDecided) {
   // An order reacting to the last packet of a burst leaves when our system
   // has worked through the burst, not when that packet arrived.

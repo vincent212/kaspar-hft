@@ -363,6 +363,11 @@ int main(int argc, char* argv[])
       return 1;
     }
     const int feed_clock = fc == "sending" ? 1 : 0;
+    if (vm["ob-service-us"].as<int>() < 0)
+    {
+      cerr << "ERROR: --ob-service-us must be >= 0, got " << vm["ob-service-us"].as<int>() << "\n";
+      return 1;
+    }
     mgr = new sim::SimKaspr(vm["datafile"].as<string>(),
                             vm["universe"].as<string>(),
                             vm["contract"].as<string>(),

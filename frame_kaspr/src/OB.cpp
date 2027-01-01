@@ -2784,7 +2784,8 @@ void act::OB::process_market_data(
     // Remember when the strategy could first see this record, for the
     // market data it produces and for the orders that react to it.
     if (timing_on())
-      note_visible(got_payload->txtim_epoch, got_payload->sendtim_epoch);
+      note_visible(got_payload->txtim_epoch, got_payload->sendtim_epoch,
+                   got_payload->recovery);
   }
 
   // No-cross invariant, checked once a whole TRANSACTION has been applied —
