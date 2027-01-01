@@ -31,3 +31,6 @@ void ob_set_delay(cfsmp ob, int order_us, int cancel_us = -1);
 // short outbound hop and still pays the feed's own propagation and handling.
 // 0 (the default) publishes market data immediately, exactly as before.
 void ob_set_feed_delay(cfsmp ob, int feed_us);
+// Which exchange clock decides when the strategy sees a record: 0 = transactTime
+// (the book's default, right for live and paper), 1 = sendingTime (replays).
+void ob_set_feed_clock(cfsmp ob, int clock);

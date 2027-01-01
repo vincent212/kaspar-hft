@@ -56,7 +56,8 @@ namespace sim
              int probe_size = 0,
              std::string probe_out = "",
              std::vector<std::vector<uint64_t>> probe_days = {},
-             int ob_ladder = 0);
+             int ob_ladder = 0,
+             int ob_feed_clock = 1);
     ~SimKaspr() override = default;
 
   private:
@@ -89,6 +90,11 @@ namespace sim
     int      ob_feed_delay_us_;
     // Ring price ladder, slots per side; 0 = the full ladder (OB.hpp ring_mask).
     int      ob_ladder_ = 0;
+    // Which exchange clock the strategy sees a record on: 1 = sendingTime
+    // (the default: the exchange's own publisher delay is in the recording),
+    // 0 = transactTime, the behaviour before it. Orders race on transactTime
+    // either way.
+    int      ob_feed_clock_ = 1;
     // How deep the light will rest, in ticks from the touch. The binding
     // limit on working size: (max_dist + 1) levels x lev_orders_max.
     // -1 = leave lights.ini alone.

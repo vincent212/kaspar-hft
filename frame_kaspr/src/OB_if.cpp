@@ -49,3 +49,14 @@ void ob_set_feed_delay(actor_ptr ob, int feed_us)
         ob_ptr->set_feed_delay(feed_us);
     }
 }
+
+void ob_set_feed_clock(actor_ptr ob, int clock)
+{
+    ASSERTF(clock == 0 || clock == 1,
+            boost::format("feed clock %d: 0 = transact, 1 = sending") % clock);
+    auto ob_ptr = dynamic_cast<frame::ob::act::OB*>(ob);
+    if (ob_ptr) {
+        ob_ptr->set_feed_clock(clock ? frame::ob::act::OB::FeedClock::SENDING
+                                     : frame::ob::act::OB::FeedClock::TRANSACT);
+    }
+}

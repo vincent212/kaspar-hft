@@ -12,6 +12,8 @@
 #include <limits>
 #include <vector>
 #include <list>
+#include <deque>
+#include <unordered_map>
 #include <set>
 #include <queue>
 #include <iostream>
@@ -368,13 +370,83 @@ namespace frame
         // results irreproducible. (The gunning timer made exactly that mistake.)
         void publish_delayed(actors::Actor *sub, actors::Message *m, uint64_t now) noexcept
         {
-          if (feed_delay <= 0 || now == 0)
+          if (feed_clock == FeedClock::TRANSACT)
+          {
+            // The path that existed before the feed clock: bit-identical.
+            if (feed_delay <= 0 || now == 0)
+            {
+              sub->send(m, this);
+              return;
+            }
+            pub_q.emplace_back(now + uint64_t(feed_delay) * 1000, sub, m);
+            return;
+          }
+          // SENDING. `now` is a market-data record's VISIBLE time or, for our
+          // own fills and acks, the engine time of the record that produced
+          // them. A release that is already due goes out now -- with feed_delay
+          // 0 that is every fill and ack, exactly as before.
+          if (now == 0)
           {
             sub->send(m, this);
             return;
           }
-          pub_q.emplace_back(now + uint64_t(feed_delay) * 1000, sub, m);
+          const uint64_t release = now + uint64_t(feed_delay) * 1000;
+          if (release <= last_processed_ts)
+          {
+            sub->send(m, this);
+            return;
+          }
+          // Keep pub_q sorted by release stamp. Market data now waits for its
+          // send time while a fill of the same record waits only for the
+          // network hop, so stamps no longer arrive in order -- and
+          // drain_pub_q stops at the first entry that is not due. Equal stamps
+          // keep arrival order: insert after them.
+          auto it = pub_q.end();
+          while (it != pub_q.begin())
+          {
+            auto prev = std::prev(it);
+            if (std::get<0>(*prev) <= release) break;
+            it = prev;
+          }
+          pub_q.emplace(it, release, sub, m);
         }
+
+        // Which exchange clock decides when the strategy SEES a record.
+        //
+        //   TRANSACT  the engine's time (transactTime) + feed_delay. The
+        //             default of the book itself: live and paper trading
+        //             already pay the real delays, so the book must not add
+        //             the exchange's on top.
+        //   SENDING   the publisher's time (sendingTime) + feed_delay. What a
+        //             replay should use: the exchange's own publisher delay,
+        //             bursts and all, is in the recording. `sim` sets it.
+        //
+        // Either way our orders race the market on the ENGINE clock -- an
+        // order arrives at (visible time of the record it reacted to) +
+        // feed_delay + delay and is compared with each record's transactTime
+        // -- and our own fills and acks come back over order entry, stamped
+        // with the engine time of the record that produced them, paying the
+        // network hop only.
+        enum class FeedClock : uint8_t { TRANSACT = 0, SENDING = 1 };
+        void set_feed_clock(FeedClock c) noexcept { feed_clock = c; }
+        FeedClock get_feed_clock() const noexcept { return feed_clock; }
+
+        // The visible time of the record whose engine time is `tx`: its
+        // sendingTime under SENDING, never earlier than tx; tx itself under
+        // TRANSACT, or when the record is no longer remembered (counted in
+        // visible_misses()).
+        uint64_t visible_time(uint64_t tx) const noexcept
+        {
+          if (feed_clock == FeedClock::TRANSACT || tx == 0) return tx;
+          auto it = vis_of_tx.find(tx);
+          if (it == vis_of_tx.end())
+          {
+            ++vis_misses;
+            return tx;
+          }
+          return it->second;
+        }
+        uint64_t visible_misses() const noexcept { return vis_misses; }
 
         // Release everything whose stamp has been reached. Called at the TOP of
         // market-data processing, before the new event touches the book, so a
@@ -468,6 +540,36 @@ namespace frame
         // substitute -- that makes the light act later on FRESH data, and it has
         // to act later on STALE data.
         int feed_delay = 0;      // micros -- INBOUND: exchange -> us
+        // See set_feed_clock. TRANSACT here; the replay simulator sets SENDING.
+        FeedClock feed_clock = FeedClock::TRANSACT;
+        // engine time -> visible time of the records seen lately, for
+        // visible_time(). Bounded: the oldest engine times are forgotten first.
+        // A strategy stamps an order with the engine time of the record that
+        // prompted it, and acts within milliseconds, so 64k transactions back
+        // is far more than a lookup ever needs.
+        static constexpr size_t VIS_KEEP = 1u << 16;
+        std::unordered_map<uint64_t, uint64_t> vis_of_tx;
+        std::deque<uint64_t> vis_order;
+        mutable uint64_t vis_misses = 0;
+        void note_visible(uint64_t tx, uint64_t send) noexcept
+        {
+          if (tx == 0) return;
+          const uint64_t vis = send > tx ? send : tx;   // never before it happened
+          auto [it, fresh] = vis_of_tx.try_emplace(tx, vis);
+          if (!fresh)
+          {
+            // A transaction spread over several packets: the strategy has the
+            // whole of it only once the last packet is out.
+            if (vis > it->second) it->second = vis;
+            return;
+          }
+          vis_order.push_back(tx);
+          if (vis_order.size() > VIS_KEEP)
+          {
+            vis_of_tx.erase(vis_order.front());
+            vis_order.pop_front();
+          }
+        }
         // Stamp of the market-data record currently being processed. Fills and
         // cancel-acks are generated BY that record, so this is when they
         // happened at the engine; the return-path publisher adds feed_delay.

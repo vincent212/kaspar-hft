@@ -46,7 +46,8 @@ SimKaspr::SimKaspr(std::string data_file,
                    int probe_size,
                    std::string probe_out,
                    std::vector<std::vector<uint64_t>> probe_days,
-                   int ob_ladder)
+                   int ob_ladder,
+                   int ob_feed_clock)
     : Manager("sim_manager")
     , data_file_(std::move(data_file))
     , universe_json_(std::move(universe_json))
@@ -62,6 +63,7 @@ SimKaspr::SimKaspr(std::string data_file,
     , ob_cancel_delay_us_(ob_cancel_delay_us)
     , ob_feed_delay_us_(ob_feed_delay_us)
     , ob_ladder_(ob_ladder)
+    , ob_feed_clock_(ob_feed_clock)
     , max_dist_(max_dist), nlights_per_side_(nlights_per_side)
     , probe_size_(probe_size)
     , probe_out_(std::move(probe_out))
@@ -260,6 +262,9 @@ void SimKaspr::create_order_books()
     // Inbound leg. Set unconditionally -- 0 is a meaningful value (publish
     // immediately) and is the default, so there is no "leave OB alone" case.
     ob_set_feed_delay(ob, ob_feed_delay_us_);
+    // Which clock the light sees the market on (OB::set_feed_clock). A replay
+    // uses the publisher's sendingTime; orders still race on transactTime.
+    ob_set_feed_clock(ob, ob_feed_clock_);
 
     std::cerr << "SimKaspr: OB " << a->name << " assetID=" << j
               << " secID=" << a->sec_id
@@ -273,6 +278,7 @@ void SimKaspr::create_order_books()
               // cell's log cannot say which feed-delay arm produced it, and the
               // two legs of the round trip are set independently.
               << " feed_delay=" << ob_feed_delay_us_ << "us"
+              << " feed_clock=" << (ob_feed_clock_ ? "sending" : "transact")
               << std::endl;
   }
   ASSERT(!books_.empty(), "no order books created - check --contract and the universe");

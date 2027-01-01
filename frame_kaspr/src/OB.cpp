@@ -1566,7 +1566,7 @@ void act::OB::notifybbbosubs(
     // positions against a book state nothing else had been allowed to see,
     // while the fills it was marking arrived delayed. txtim is this record's
     // own market time, which is what the rest of the publish path uses.
-    publish_delayed(c, m, txtim);
+    publish_delayed(c, m, visible_time(txtim));
   }
 }
 
@@ -2686,7 +2686,10 @@ if (debug)
     // transaction time
     ASSERT(p_->ts0 > 0, "bad ts0");
     auto ts0_tim = p_->ts0;
-    auto order_leave_time = ts0_tim; // p_->ts0 > 0 ? ts0_tim : p_->send_tim;
+    // ts0 is the ENGINE time of the record the light reacted to; it acted
+    // when it could SEE that record. Under TRANSACT the two are the same
+    // clock and this is ts0 exactly, as before.
+    auto order_leave_time = visible_time(ts0_tim);
     // A cancel and a new order traverse the same wire, so cancel_delay is
     // normally -1 (= delay); it exists only so an experiment can make the two
     // asymmetric. Note ts0 for a cancel is the time the CANCEL was decided,
@@ -2778,6 +2781,10 @@ void act::OB::process_market_data(
   {
     drain_pub_q(got_payload->txtim_epoch);
     last_processed_ts = got_payload->txtim_epoch;
+    // Remember when the strategy could first see this record, for the
+    // market data it produces and for the orders that react to it.
+    if (feed_clock == FeedClock::SENDING)
+      note_visible(got_payload->txtim_epoch, got_payload->sendtim_epoch);
   }
 
   // No-cross invariant, checked once a whole TRANSACTION has been applied —
@@ -3099,7 +3106,7 @@ void act::OB::process_market_data(
     for (const auto &s : hiprio_datasubs)
     {
       publish_delayed(s, new msg::TradeNotify(got_payload),
-                      got_payload->txtim_epoch);
+                      visible_time(got_payload->txtim_epoch));
       notified_subscribers.insert(s);
     }
 
@@ -3108,7 +3115,7 @@ void act::OB::process_market_data(
     {
       if (notified_subscribers.find(s) == notified_subscribers.end()) {
         publish_delayed(s, new msg::TradeNotify(got_payload),
-                        got_payload->txtim_epoch);
+                        visible_time(got_payload->txtim_epoch));
       }
     }
     
@@ -3339,7 +3346,7 @@ void act::OB::process_add_or_mod(
         for (const auto &s : hiprio_datasubs)
         {
           publish_delayed(s, new msg::EndOfBurst(last_good_payload),
-                          last_good_payload->txtim_epoch);
+                          visible_time(last_good_payload->txtim_epoch));
         }
 #endif
       }
@@ -3375,7 +3382,7 @@ void act::OB::process_add_or_mod(
               last_good_payload->point_.action,
               last_good_payload->point_.side,
               volumefound,
-              num_trad), last_good_payload->txtim_epoch);
+              num_trad), visible_time(last_good_payload->txtim_epoch));
         }
         else
         {
@@ -3390,7 +3397,7 @@ void act::OB::process_add_or_mod(
               en::md::UNI,
               en::mt::UNI,
               en::bs::UNI,
-              volumefound), txtim_epoch);
+              volumefound), visible_time(txtim_epoch));
         }
       }
     }

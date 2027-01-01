@@ -234,6 +234,16 @@ int main(int argc, char* argv[])
                     "act later on FRESH data. 0 (the default) publishes "
                     "immediately and is identical to the path that existed "
                     "before. The order round trip becomes feed + order.")
+      ("ob-feed-clock", po::value<std::string>()->default_value("sending"),
+                    "which exchange clock decides when the light SEES a record: "
+                    "'sending' (the default) delivers each record at its "
+                    "sendingTime + --ob-feed-delay-us, so the exchange's own "
+                    "publisher delay -- which grows in bursts -- is replayed "
+                    "from the recording; 'transact' delivers it at its "
+                    "transactTime + --ob-feed-delay-us, the behaviour before "
+                    "this option. Orders race the market on transactTime "
+                    "either way, and our own fills and acks pay "
+                    "--ob-feed-delay-us only.")
       ("probe-size", po::value<int>()->default_value(0),
                     "SlippageProbe size in contracts per leg; 0 = no probe. The "
                     "probe quotes BOTH sides continuously from 09:29 to 16:00 ET "
@@ -337,6 +347,13 @@ int main(int argc, char* argv[])
 
   sim::SimKaspr* mgr = nullptr;
   try {
+    const std::string fc = vm["ob-feed-clock"].as<std::string>();
+    if (fc != "sending" && fc != "transact")
+    {
+      cerr << "ERROR: --ob-feed-clock must be 'sending' or 'transact', got '" << fc << "'\n";
+      return 1;
+    }
+    const int feed_clock = fc == "sending" ? 1 : 0;
     mgr = new sim::SimKaspr(vm["datafile"].as<string>(),
                             vm["universe"].as<string>(),
                             vm["contract"].as<string>(),
@@ -355,7 +372,8 @@ int main(int argc, char* argv[])
                             probe_size,
                             vm["probe-out"].as<string>(),
                             probe_days,
-                            vm["ob-ladder"].as<int>());
+                            vm["ob-ladder"].as<int>(),
+                            feed_clock);
   } catch (const std::exception& e) {
     cerr << "ERROR constructing SimKaspr: " << e.what() << "\n";
     return 1;
