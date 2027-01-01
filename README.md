@@ -1,7 +1,7 @@
 <p align="center">
-  <h1 align="center">Kaspar</h1>
+  <h1 align="center">Kaspar-HFT: Open-Source High-Frequency Trading System in C++20</h1>
   <p align="center">
-    <strong>Production Trading System and Position-Aware Order Book Simulator</strong>
+    <strong>Production HFT engine and queue-position-accurate order book simulator</strong>
   </p>
   <p align="center">
     Venue-independent &bull; CME MDP3 and iLink 3 included &bull; TT FIX order routing &bull; Live crypto simulation (Binance, Coinbase, Hyperliquid) &bull; PCAP Replay &bull; POV Execution &bull; C++20 &bull; FPGA actors (upcoming) &bull; Any venue, generated from its spec (upcoming)
