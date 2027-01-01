@@ -244,6 +244,15 @@ int main(int argc, char* argv[])
                     "this option. Orders race the market on transactTime "
                     "either way, and our own fills and acks pay "
                     "--ob-feed-delay-us only.")
+      ("ob-service-us", po::value<int>()->default_value(0),
+                    "our own system's service time per packet, in microseconds: "
+                    "the feed handler and the strategy together, from reading a "
+                    "packet to having decided on it. Our system is a queue after "
+                    "the exchange's publisher: the light sees packet i at "
+                    "max(its arrival, the previous packet done) + this, and its "
+                    "orders and cancels leave then. Below the publisher period "
+                    "(7.5 us on CME NQ) a burst never waits; above it, it piles "
+                    "up. 0 (the default) is the behaviour before this option.")
       ("probe-size", po::value<int>()->default_value(0),
                     "SlippageProbe size in contracts per leg; 0 = no probe. The "
                     "probe quotes BOTH sides continuously from 09:29 to 16:00 ET "
@@ -373,7 +382,8 @@ int main(int argc, char* argv[])
                             vm["probe-out"].as<string>(),
                             probe_days,
                             vm["ob-ladder"].as<int>(),
-                            feed_clock);
+                            feed_clock,
+                            vm["ob-service-us"].as<int>());
   } catch (const std::exception& e) {
     cerr << "ERROR constructing SimKaspr: " << e.what() << "\n";
     return 1;

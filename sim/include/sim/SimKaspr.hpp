@@ -57,7 +57,8 @@ namespace sim
              std::string probe_out = "",
              std::vector<std::vector<uint64_t>> probe_days = {},
              int ob_ladder = 0,
-             int ob_feed_clock = 1);
+             int ob_feed_clock = 1,
+             int ob_service_us = 0);
     ~SimKaspr() override = default;
 
   private:
@@ -95,6 +96,10 @@ namespace sim
     // 0 = transactTime, the behaviour before it. Orders race on transactTime
     // either way.
     int      ob_feed_clock_ = 1;
+    // Our own system's service time per packet, microseconds: the feed handler
+    // and the strategy, from reading a packet to having decided on it. A queue
+    // (OB::set_service_delay). 0 = none, the behaviour before it.
+    int      ob_service_us_ = 0;
     // How deep the light will rest, in ticks from the touch. The binding
     // limit on working size: (max_dist + 1) levels x lev_orders_max.
     // -1 = leave lights.ini alone.

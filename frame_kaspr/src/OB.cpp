@@ -1566,7 +1566,7 @@ void act::OB::notifybbbosubs(
     // positions against a book state nothing else had been allowed to see,
     // while the fills it was marking arrived delayed. txtim is this record's
     // own market time, which is what the rest of the publish path uses.
-    publish_delayed(c, m, visible_time(txtim));
+    publish_md(c, m, txtim);
   }
 }
 
@@ -2686,10 +2686,7 @@ if (debug)
     // transaction time
     ASSERT(p_->ts0 > 0, "bad ts0");
     auto ts0_tim = p_->ts0;
-    // ts0 is the ENGINE time of the record the light reacted to; it acted
-    // when it could SEE that record. Under TRANSACT the two are the same
-    // clock and this is ts0 exactly, as before.
-    auto order_leave_time = visible_time(ts0_tim);
+    auto order_leave_time = ts0_tim; // p_->ts0 > 0 ? ts0_tim : p_->send_tim;
     // A cancel and a new order traverse the same wire, so cancel_delay is
     // normally -1 (= delay); it exists only so an experiment can make the two
     // asymmetric. Note ts0 for a cancel is the time the CANCEL was decided,
@@ -2707,9 +2704,12 @@ if (debug)
     // ts0 + delay makes every order arrive one feed hop too early, which is the
     // asymmetry this whole change exists to remove. feed_delay 0 leaves the
     // arithmetic exactly as it was.
+    // Under the timing model the light left when it had SEEN and decided on
+    // the record ts0 names -- its engine time -- which seen_time() knows:
+    // the publisher (SENDING), the network hop, and our own feed queue with
+    // its service time. Off, seen_time(ts0) is ts0 + feed_delay exactly.
     auto order_engine_arrive_time =
-        order_leave_time
-          + uint64_t(feed_delay) * 1000
+        seen_time(order_leave_time)
           + uint64_t(std::max(40, eff_delay)) * 1000; // 40 us floor
     if (order_engine_arrive_time < to_proc->tim)
     {
@@ -2783,7 +2783,7 @@ void act::OB::process_market_data(
     last_processed_ts = got_payload->txtim_epoch;
     // Remember when the strategy could first see this record, for the
     // market data it produces and for the orders that react to it.
-    if (feed_clock == FeedClock::SENDING)
+    if (timing_on())
       note_visible(got_payload->txtim_epoch, got_payload->sendtim_epoch);
   }
 
@@ -3105,8 +3105,8 @@ void act::OB::process_market_data(
     // Send to hiprio_datasubs first
     for (const auto &s : hiprio_datasubs)
     {
-      publish_delayed(s, new msg::TradeNotify(got_payload),
-                      visible_time(got_payload->txtim_epoch));
+      publish_md(s, new msg::TradeNotify(got_payload),
+                 got_payload->txtim_epoch);
       notified_subscribers.insert(s);
     }
 
@@ -3114,8 +3114,8 @@ void act::OB::process_market_data(
     for (const auto &s : bbbosubs)
     {
       if (notified_subscribers.find(s) == notified_subscribers.end()) {
-        publish_delayed(s, new msg::TradeNotify(got_payload),
-                        visible_time(got_payload->txtim_epoch));
+        publish_md(s, new msg::TradeNotify(got_payload),
+                   got_payload->txtim_epoch);
       }
     }
     
@@ -3345,8 +3345,8 @@ void act::OB::process_add_or_mod(
 #else
         for (const auto &s : hiprio_datasubs)
         {
-          publish_delayed(s, new msg::EndOfBurst(last_good_payload),
-                          visible_time(last_good_payload->txtim_epoch));
+          publish_md(s, new msg::EndOfBurst(last_good_payload),
+                     last_good_payload->txtim_epoch);
         }
 #endif
       }
@@ -3370,7 +3370,7 @@ void act::OB::process_add_or_mod(
 
         if (!has_pred)
         {
-          publish_delayed(s, new msg::EndOfBurst2(
+          publish_md(s, new msg::EndOfBurst2(
               sym,
               last_good_payload->txtim_epoch,
               last_good_payload->point_.bid_px[0],
@@ -3382,11 +3382,11 @@ void act::OB::process_add_or_mod(
               last_good_payload->point_.action,
               last_good_payload->point_.side,
               volumefound,
-              num_trad), visible_time(last_good_payload->txtim_epoch));
+              num_trad), last_good_payload->txtim_epoch);
         }
         else
         {
-          publish_delayed(s, new msg::EndOfBurst2(
+          publish_md(s, new msg::EndOfBurst2(
               sym,
               txtim_epoch,
               best_bid,
@@ -3397,7 +3397,7 @@ void act::OB::process_add_or_mod(
               en::md::UNI,
               en::mt::UNI,
               en::bs::UNI,
-              volumefound), visible_time(txtim_epoch));
+              volumefound), txtim_epoch);
         }
       }
     }

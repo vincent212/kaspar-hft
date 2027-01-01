@@ -370,7 +370,7 @@ namespace frame
         // results irreproducible. (The gunning timer made exactly that mistake.)
         void publish_delayed(actors::Actor *sub, actors::Message *m, uint64_t now) noexcept
         {
-          if (feed_clock == FeedClock::TRANSACT)
+          if (!timing_on())
           {
             // The path that existed before the feed clock: bit-identical.
             if (feed_delay <= 0 || now == 0)
@@ -381,26 +381,43 @@ namespace frame
             pub_q.emplace_back(now + uint64_t(feed_delay) * 1000, sub, m);
             return;
           }
-          // SENDING. `now` is a market-data record's VISIBLE time or, for our
-          // own fills and acks, the engine time of the record that produced
-          // them. A release that is already due goes out now -- with feed_delay
-          // 0 that is every fill and ack, exactly as before.
+          // Our own fills, acks and rejects: the engine time of the record
+          // that produced them + the network hop. They come back over order
+          // entry, not through the market-data publisher or our feed queue.
           if (now == 0)
           {
             sub->send(m, this);
             return;
           }
-          const uint64_t release = now + uint64_t(feed_delay) * 1000;
+          release_at(now + uint64_t(feed_delay) * 1000, sub, m);
+        }
+
+        // Market data for subscribers. Released when the strategy has SEEN the
+        // record: seen_time(tx). Under the old model (TRANSACT, no service
+        // time) this is publish_delayed(tx), bit-identical.
+        void publish_md(actors::Actor *sub, actors::Message *m, uint64_t tx) noexcept
+        {
+          if (!timing_on() || tx == 0)
+          {
+            publish_delayed(sub, m, tx);
+            return;
+          }
+          release_at(seen_time(tx), sub, m);
+        }
+
+        // Send now if `release` is already due, else queue it. pub_q is kept
+        // sorted by release stamp: market data waits for the publisher and our
+        // own feed queue while a fill of the same record waits only for the
+        // network hop, so stamps no longer arrive in order -- and drain_pub_q
+        // stops at the first entry that is not due. Equal stamps keep arrival
+        // order: insert after them.
+        void release_at(uint64_t release, actors::Actor *sub, actors::Message *m) noexcept
+        {
           if (release <= last_processed_ts)
           {
             sub->send(m, this);
             return;
           }
-          // Keep pub_q sorted by release stamp. Market data now waits for its
-          // send time while a fill of the same record waits only for the
-          // network hop, so stamps no longer arrive in order -- and
-          // drain_pub_q stops at the first entry that is not due. Equal stamps
-          // keep arrival order: insert after them.
           auto it = pub_q.end();
           while (it != pub_q.begin())
           {
@@ -444,9 +461,43 @@ namespace frame
             ++vis_misses;
             return tx;
           }
-          return it->second;
+          return it->second.vis;
         }
         uint64_t visible_misses() const noexcept { return vis_misses; }
+
+        // Our own system's service time per packet, microseconds: the feed
+        // handler and the strategy together, from reading a packet to having
+        // decided on it. Our system is a queue after the exchange's publisher
+        // (Packets, Transactions and Queues, arXiv:2609.32848): it takes a
+        // packet when the packet has arrived AND the previous one is done, so
+        //   seen_i = max(visible_i + feed_delay, seen_{i-1}) + service.
+        // Below the publisher period (7.5 us on CME NQ) a burst's train of
+        // packets never waits and this adds `service` once; above it the
+        // train piles up. 0 (the default) is the behaviour before it.
+        void set_service_delay(int service_us)
+        {
+          ASSERTF(service_us >= 0,
+                  boost::format("service time %d us is negative") % service_us);
+          service_delay = service_us;
+        }
+        int get_service_delay() const noexcept { return service_delay; }
+
+        // When the strategy had seen, and decided on, the record whose engine
+        // time is `tx`: the market data it produces is released then, and an
+        // order reacting to it leaves then. tx + feed_delay under the old
+        // model, or for a record no longer remembered.
+        uint64_t seen_time(uint64_t tx) const noexcept
+        {
+          const uint64_t feed_ns = uint64_t(feed_delay) * 1000;
+          if (!timing_on() || tx == 0) return tx + feed_ns;
+          auto it = vis_of_tx.find(tx);
+          if (it == vis_of_tx.end())
+          {
+            ++vis_misses;
+            return tx + feed_ns + uint64_t(service_delay) * 1000;
+          }
+          return it->second.seen;
+        }
 
         // Release everything whose stamp has been reached. Called at the TOP of
         // market-data processing, before the new event touches the book, so a
@@ -542,27 +593,48 @@ namespace frame
         int feed_delay = 0;      // micros -- INBOUND: exchange -> us
         // See set_feed_clock. TRANSACT here; the replay simulator sets SENDING.
         FeedClock feed_clock = FeedClock::TRANSACT;
+        int service_delay = 0;   // micros -- our system per packet, see set_service_delay
+        // The new timing model is on: a replay clock or a service time. Off,
+        // every path is the one that existed before.
+        bool timing_on() const noexcept
+        {
+          return feed_clock != FeedClock::TRANSACT || service_delay > 0;
+        }
+        uint64_t last_seen = 0;  // when our system finished the previous packet
         // engine time -> visible time of the records seen lately, for
         // visible_time(). Bounded: the oldest engine times are forgotten first.
         // A strategy stamps an order with the engine time of the record that
         // prompted it, and acts within milliseconds, so 64k transactions back
         // is far more than a lookup ever needs.
         static constexpr size_t VIS_KEEP = 1u << 16;
-        std::unordered_map<uint64_t, uint64_t> vis_of_tx;
+        struct Seen { uint64_t vis, seen; };
+        std::unordered_map<uint64_t, Seen> vis_of_tx;
         std::deque<uint64_t> vis_order;
         mutable uint64_t vis_misses = 0;
         void note_visible(uint64_t tx, uint64_t send) noexcept
         {
           if (tx == 0) return;
-          const uint64_t vis = send > tx ? send : tx;   // never before it happened
-          auto [it, fresh] = vis_of_tx.try_emplace(tx, vis);
+          // SENDING: the publisher's time, never before it happened. TRANSACT
+          // with a service time: the engine's time.
+          const uint64_t vis = (feed_clock == FeedClock::SENDING && send > tx) ? send : tx;
+          const uint64_t arrive = vis + uint64_t(feed_delay) * 1000;
+          const uint64_t service_ns = uint64_t(service_delay) * 1000;
+          auto [it, fresh] = vis_of_tx.try_emplace(tx, Seen{vis, 0});
           if (!fresh)
           {
             // A transaction spread over several packets: the strategy has the
-            // whole of it only once the last packet is out.
-            if (vis > it->second) it->second = vis;
+            // whole of it only once its last packet is out, read and handled.
+            if (vis > it->second.vis) it->second.vis = vis;
+            const uint64_t seen = std::max(arrive, last_seen) + service_ns;
+            if (seen > it->second.seen)
+            {
+              it->second.seen = seen;
+              last_seen = seen;
+            }
             return;
           }
+          it->second.seen = std::max(arrive, last_seen) + service_ns;
+          last_seen = it->second.seen;
           vis_order.push_back(tx);
           if (vis_order.size() > VIS_KEEP)
           {

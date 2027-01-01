@@ -47,7 +47,8 @@ SimKaspr::SimKaspr(std::string data_file,
                    std::string probe_out,
                    std::vector<std::vector<uint64_t>> probe_days,
                    int ob_ladder,
-                   int ob_feed_clock)
+                   int ob_feed_clock,
+                   int ob_service_us)
     : Manager("sim_manager")
     , data_file_(std::move(data_file))
     , universe_json_(std::move(universe_json))
@@ -64,6 +65,7 @@ SimKaspr::SimKaspr(std::string data_file,
     , ob_feed_delay_us_(ob_feed_delay_us)
     , ob_ladder_(ob_ladder)
     , ob_feed_clock_(ob_feed_clock)
+    , ob_service_us_(ob_service_us)
     , max_dist_(max_dist), nlights_per_side_(nlights_per_side)
     , probe_size_(probe_size)
     , probe_out_(std::move(probe_out))
@@ -265,6 +267,7 @@ void SimKaspr::create_order_books()
     // Which clock the light sees the market on (OB::set_feed_clock). A replay
     // uses the publisher's sendingTime; orders still race on transactTime.
     ob_set_feed_clock(ob, ob_feed_clock_);
+    ob_set_service_delay(ob, ob_service_us_);
 
     std::cerr << "SimKaspr: OB " << a->name << " assetID=" << j
               << " secID=" << a->sec_id
@@ -279,6 +282,7 @@ void SimKaspr::create_order_books()
               // two legs of the round trip are set independently.
               << " feed_delay=" << ob_feed_delay_us_ << "us"
               << " feed_clock=" << (ob_feed_clock_ ? "sending" : "transact")
+              << " service=" << ob_service_us_ << "us"
               << std::endl;
   }
   ASSERT(!books_.empty(), "no order books created - check --contract and the universe");

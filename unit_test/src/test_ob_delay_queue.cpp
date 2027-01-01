@@ -901,6 +901,83 @@ TEST_P(OBDelayQueueTest, UnderTransactTheSameOrderArrivesOnEngineTime) {
   EXPECT_EQ(our_size_at(kOurPx), 1);
 }
 
+// ---------------------------------------------------------------------------
+// OUR OWN SYSTEM AS A QUEUE
+//
+// The light sees packet i at max(arrival_i, seen_{i-1}) + service: our feed
+// handler and strategy take packets one at a time. Below the publisher period
+// a burst never waits; above it, it piles up (arXiv:2609.32848, Table 3).
+// ---------------------------------------------------------------------------
+
+TEST_P(OBDelayQueueTest, ServiceTimeDefaultsToZero) {
+  EXPECT_EQ(ob->get_service_delay(), 0) << "a non-zero default would move every result";
+}
+
+TEST_P(OBDelayQueueTest, SetServiceDelayRejectsNegative) {
+  EXPECT_DEATH(ob->set_service_delay(-1), "service time");
+}
+
+TEST_P(OBDelayQueueTest, ServiceTimeIsPaidOnceWhenPacketsAreSpacedOut) {
+  constexpr int kServiceUs = 5;
+  constexpr uint64_t kServiceNs = uint64_t(kServiceUs) * 1000;
+  ob->set_service_delay(kServiceUs);
+  seed_book(kT0);
+  // Packets 100 us apart: each is done long before the next arrives.
+  market_add(en::bs::SEL, kAskPx + 5, 1, kT0 + 100000);
+  market_add(en::bs::SEL, kAskPx + 6, 1, kT0 + 200000);
+  EXPECT_EQ(ob->seen_time(kT0 + 100000), kT0 + 100000 + kServiceNs);
+  EXPECT_EQ(ob->seen_time(kT0 + 200000), kT0 + 200000 + kServiceNs);
+}
+
+TEST_P(OBDelayQueueTest, ServiceTimeQueuesInABurst) {
+  // Ten packets 1 us apart and 20 us of work each: the tenth is decided
+  // 10 x 20 us after the first arrived, not 20 us after it arrived itself.
+  constexpr int kServiceUs = 20;
+  constexpr uint64_t kServiceNs = uint64_t(kServiceUs) * 1000;
+  ob->set_service_delay(kServiceUs);
+  seed_book(kT0);
+  const uint64_t b0 = kT0 + 1000000;
+  for (int i = 0; i < 10; i++)
+    market_add(en::bs::SEL, kAskPx + 10 + i, 1, b0 + uint64_t(i) * 1000);
+  EXPECT_EQ(ob->seen_time(b0), b0 + kServiceNs);
+  EXPECT_EQ(ob->seen_time(b0 + 9000), b0 + 10 * kServiceNs)
+      << "the tenth packet did not wait for the nine before it";
+}
+
+TEST_P(OBDelayQueueTest, AnOrderLeavesWhenOurSystemHasDecided) {
+  // An order reacting to the last packet of a burst leaves when our system
+  // has worked through the burst, not when that packet arrived.
+  constexpr int kServiceUs = 20;
+  constexpr uint64_t kServiceNs = uint64_t(kServiceUs) * 1000;
+  ob->set_service_delay(kServiceUs);
+  ob->set_delay(kDelayUs);
+  seed_book(kT0);
+  const uint64_t b0 = kT0 + 1000000;
+  for (int i = 0; i < 10; i++)
+    market_add(en::bs::SEL, kAskPx + 10 + i, 1, b0 + uint64_t(i) * 1000);
+  const uint64_t last = b0 + 9000;
+  place_ours(kOurPx, last);
+  market_add(en::bs::SEL, kAskPx + 40, 1, last + kServiceNs + kDelayNs + 1);
+  EXPECT_EQ(our_size_at(kOurPx), 0)
+      << "left after one service time: the queue in front of it was ignored";
+  market_add(en::bs::SEL, kAskPx + 41, 1, b0 + 10 * kServiceNs + kDelayNs + 1);
+  EXPECT_EQ(our_size_at(kOurPx), 1);
+}
+
+TEST_P(FeedDelayTest, MarketDataIsReleasedWhenOurSystemHasSeenIt) {
+  constexpr int kServiceUs = 20;
+  constexpr uint64_t kServiceNs = uint64_t(kServiceUs) * 1000;
+  ob->set_service_delay(kServiceUs);
+  seed_book(kT0);
+  tick(kT0 + 1000000);
+  const uint64_t r = kT0 + 2000000;
+  tick(r);
+  tick(r + 1000);                      // emits r's burst, due at r + service
+  EXPECT_EQ(bursts_for(r), 0u) << "seen before our system had read it";
+  tick(r + kServiceNs + 1);
+  EXPECT_EQ(bursts_for(r), 1u);
+}
+
 TEST_P(FeedDelayTest, OurFillArrivesBeforeThePublicBurstOfTheSameRecord) {
   // Our fill comes back over order entry: engine time + the network hop. The
   // public market data of the same record waits for the publisher.
