@@ -12,11 +12,16 @@ One row per term or repeated fact. Chapter numbers are revision 8 (2027-01-01). 
 | the `last` flag | 2 | 2 | the boolean returned by a mailbox pop stating that the mailbox is now empty | no |
 | floor | 2 | 2 | the intercept of the per-message latency model, the latency of a message first in its packet arriving to an empty mailbox | yes |
 | slope | 2 | 2 | the per-message decode-and-book cost in the per-message latency model | yes |
+| link | 3 | 3 | the pair of rings, one per direction, that joins one CPU actor to one port of one FPGA process | yes |
+| stand-in | 3 | 3 | the CPU object that represents an FPGA actor to CPU actors and encodes their sends into the link | yes |
+| envelope | 3 | 3 | the 64-byte message format used in the card's FIFOs, across PCIe and on the CPU bridge | yes |
+| residual latency | 3 | 3 | the time from a packet's last byte to the last output of the card | yes |
+| counted boundary | 3 | 3 | the dataflow functions that move a known number of envelopes between a top level's ports and its tasks so that co-simulation terminates | no |
 | socket-to-book latency | 2 | 2 | the interval from the software timestamp at the socket read to the publication of the book update | yes |
-| publisher | 10 | 10 | | yes |
-| publisher period | 10 | 10 | | yes |
+| publisher | 3 | 10 | | yes |
+| publisher period | 3 | 10 | | yes |
 | burst | 2 | 10 | | yes |
-| transaction | 10 | 10 | | yes |
+| transaction | 3 | 10 | | yes |
 | stage | 2 | 10 | | yes |
 | service time | 2 | 10 | | yes |
 | queueing wait | 2 | 10 | | yes |
