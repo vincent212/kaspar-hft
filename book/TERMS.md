@@ -17,6 +17,8 @@ One row per term or repeated fact. Chapter numbers are revision 8 (2027-01-01). 
 | envelope | 3 | 3 | the 64-byte message format used in the card's FIFOs, across PCIe and on the CPU bridge | yes |
 | residual latency | 3 | 3 | the time from a packet's last byte to the last output of the card | yes |
 | counted boundary | 3 | 3 | the dataflow functions that move a known number of envelopes between a top level's ports and its tasks so that co-simulation terminates | no |
+| global-queue semantics | 4 | 4 | the calculus with one thread, the home thread of every actor, and one FIFO queue in place of per-actor mailboxes | yes |
+| send-then-wait | 4 | 4 | the pattern in which a caller sends a request and its frame blocks until a reply message arrives | no |
 | socket-to-book latency | 2 | 2 | the interval from the software timestamp at the socket read to the publication of the book update | yes |
 | publisher | 3 | 10 | | yes |
 | publisher period | 3 | 10 | | yes |

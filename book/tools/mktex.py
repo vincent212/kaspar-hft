@@ -33,6 +33,7 @@ out = [r"""\documentclass[11pt,a4paper,oneside]{book}
 \usepackage[margin=1in]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{caption}
@@ -182,8 +183,22 @@ for c in chapters:
     out.append("")
 
 out.append(r"\appendix")
+def drafted_appendix(letter):
+    for f in glob.glob(str(ROOT/"appendices"/(letter + "-*.md"))):
+        return pathlib.Path(f).read_text()
+    return None
 for letter, title, body in apps:
     out.append(r"\chapter{%s}" % tex(title.rstrip(".")))
+    md = drafted_appendix(letter)
+    if md:
+        md = "\n".join(l for l in md.split("\n") if not l.startswith("# "))
+        md = re.sub(r"^## %s\.\d+ " % letter, "## ", md, flags=re.M)
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f: f.write(md); path = f.name
+        r = subprocess.run(["pandoc", path, "-f", "markdown", "-t", "latex", "--no-highlight", "--citeproc",
+                            "--bibliography", str(ROOT/"REFS.bib"), "--top-level-division=chapter", "--wrap=none"],
+                           capture_output=True, text=True)
+        if r.returncode: raise SystemExit(r.stderr)
+        out.append(r.stdout.replace("\\def\\LTcaptype{none}", "").replace("\\phantomsection\\label{refs}", "\\section*{References}\\phantomsection\\label{refs}")); out.append(""); continue
     if body: out.append(r"\noindent " + tex(body))
     out.append("")
 

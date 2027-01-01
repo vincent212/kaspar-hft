@@ -8,7 +8,7 @@ SLOP = r"\b(importantly|notably|crucially|fundamentally|at its core|it is worth 
 TUTORIAL = r"(In words:|What it means:|In plain terms|Think of |Imagine |put simply|in other words|that is to say|a first course|like a Boolean|weather simulator)"
 COLLOQUIAL = r"\b(get|gets|got|getting|make sure|deal with|deals with|look at|looks at|come up with|end up|ends up|a lot|lots of|basically|kind of|sort of|pretty|huge(?! pages?)|tiny|really|stuff|things?\b(?! the)|ok|okay|isn't|doesn't|don't|can't|won't|it's|that's|there's|we're|they're)\b"
 VISIBLE_NOTE = r"^\s*(?:>\s*)?(?:Status tag|Draft \d|Front matter|Stub, not drafted|To draw|TODO|FIXME|\*To draw)"
-PROCESS = r"\b(annotated tag|in this draft|in the first draft|pending extraction|to be replaced|pull request|the branch(?! predictor)|commit [0-9a-f]{6,}|pushed|the ledger|NUMBERS\.csv|TERMS\.md|the lint|production text)\b"
+PROCESS = r"\b(annotated tag|in this draft|in the first draft|pending extraction|to be replaced|pull request|the branch(?! predictor)|commit [0-9a-f]{6,}|pushed to (?:origin|main|the remote)|the ledger|NUMBERS\.csv|TERMS\.md|the lint|production text)\b"
 RELVERB = r"\b(fixes|fixed(?= (?:the|its|their|a|an|by|where|which|what|this|that|every|each|our)\b)|drives|driven by|shapes|shaped|informs|informed by|underpins|underpinned|grounds|grounded in|anchors|anchored|(?<!packet )captures|captured|enables|enabled|allows|allowed|ensures|ensured|supports|supported by|reflects|reflected|speaks to|addresses(?= (?:the|a|an|this|that|its|these|those|what|whether|how|only)\b)|leverages|leveraged)\b"
 DEICTIC = r"\b(of this kind|such a system|such systems|these systems|the latter|the former|as above|this approach|the aforementioned|said system)\b"
 COINED = r"\bthe (?:measured|shipped|generated|designed|stated|assembled|observed|recorded|configured|chosen|selected) (?:[a-z]+ )?(?:feed|actors?|handlers?|book|maker|system|path|rules?|components?|model|graph|layer|stage|order)\b"
@@ -65,13 +65,14 @@ def main(paths):
             print(f"{p.name}:{line_no}: {rule}: {line.strip()[:120]}")
         designed = False; section_head = ""
         for i, line in enumerate(prose.split("\n"), 1):
+            plain = re.sub(r"`[^`]*`|\$[^$]*\$", " ", line)
             if re.match(r"^#", line):
                 designed = "[Designed]" in line; section_head = line
             if n not in CASE_STUDY and re.search(r"\b(you|your|yours|yourself)\b", line, re.I):
                 report("second person", i, line)
             if re.search(r"\?\s*$", line) or re.search(r"\?\s+[A-Z]", line):
                 report("question", i, line)
-            if re.search(BANNED, line, re.I):
+            if re.search(BANNED, plain, re.I):
                 report("banned word", i, line)
             if re.search(PERISHABLE, line, re.I) and "Appendix A" not in section_head:
                 report("time- or version-dependent statement (rule 1h)", i, line)
@@ -81,13 +82,13 @@ def main(paths):
                 report("writer-facing text (rule 1g)", i, line)
             if re.search(ABOUT_BOOK, line, re.I) and "author's statement" not in text.split("\n")[i-1]:
                 report("sentence about the book (rule 1f)", i, line)
-            if re.search(DEICTIC, line, re.I):
+            if re.search(DEICTIC, plain, re.I):
                 report("deictic back-reference (rule 3)", i, line)
             if re.search(COINED, line):
                 print(f"{p.name}:{i}: warn, coined label (rule 3), classify or expand: {line.strip()[:120]}")
-            if re.search(PLACEVERB, line, re.I):
+            if re.search(PLACEVERB, plain, re.I):
                 report("verb of position without a position (rule 1e)", i, line)
-            if re.search(RELVERB, line, re.I):
+            if re.search(RELVERB, plain, re.I):
                 report("banned relation verb (rule 1e)", i, line)
             if re.search(UNIVERSAL, line, re.I) and not re.match(r"^#", line):
                 print(f"{p.name}:{i}: warn, universal (rule 1e), enumerate the set: {line.strip()[:120]}")
@@ -99,9 +100,9 @@ def main(paths):
                 report("process residue (rule 1d)", i, line)
             if re.search(TUTORIAL, line):
                 report("tutorial register (rule 1c)", i, line)
-            if re.search(COLLOQUIAL, line, re.I):
+            if re.search(COLLOQUIAL, plain, re.I):
                 report("colloquial (rule 1c)", i, line)
-            if re.search(SLOP, line, re.I):
+            if re.search(SLOP, plain, re.I):
                 report("slop marker (rule 1b)", i, line)
             if re.search(FIGURATIVE, line, re.I):
                 print(f"{p.name}:{i}: warn, figurative (rule 1a), human check: {line.strip()[:120]}")
