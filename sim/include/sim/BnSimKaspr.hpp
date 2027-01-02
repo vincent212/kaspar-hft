@@ -58,7 +58,7 @@ namespace sim
       int probe_days = 7;          // how long the probe runs from start
       std::string probe_out;
       int ob_delay_us = -1;        // -1 = OB's default
-      int ob_feed_delay_us = 0;
+      int ob_feed_delay_us = 1;   // OB's default
       uint32_t rng_seed = 0;
       int mqport = 7777;           // MQ0 (zmq) console port; 0 = none
     };

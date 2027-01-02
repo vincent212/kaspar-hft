@@ -73,6 +73,7 @@ protected:
     boost::property_tree::ptree pt;
     pt.put("ladder_ticks", 4096);
     ob = std::make_unique<TestableOB>(nullptr, true, nullptr, sym, pt);
+    ob->set_feed_delay(0);   // OB defaults to 1 us; these cases test the inline path
     m = std::make_unique<sim::Mbp2Mbo>(
         sim::Mbp2Mbo::Config{991, char(en::x::BINANCE), 0.01, 0.01},
         [this](const bfile::l3_t &r) {

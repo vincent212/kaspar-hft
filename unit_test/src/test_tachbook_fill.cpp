@@ -271,6 +271,7 @@ protected:
     auto a = make_asset("ZNOB" + std::to_string(secid), secid);
     if (GetParam()) pt.put("ladder_ticks", GetParam());
     ob = std::make_unique<ob::act::OB>(nullptr, false, nullptr, a->id, pt);
+    ob->set_feed_delay(0);   // OB defaults to 1 us; these cases test the inline path
     mda::msg::Subscribe sub;
     sub.prio = mda::msg::Subscribe::HI;
     ob->fast_send(sub, &sink);   // OB takes Subscribe in process_message

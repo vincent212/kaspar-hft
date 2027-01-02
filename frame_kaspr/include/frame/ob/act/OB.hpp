@@ -605,7 +605,7 @@ namespace frame
         // no delay and survived the latency intact. Raising `delay` is not a
         // substitute -- that makes the light act later on FRESH data, and it has
         // to act later on STALE data.
-        int feed_delay = 0;      // micros -- INBOUND: exchange -> us
+        int feed_delay = 1;      // micros -- INBOUND: exchange -> us. Default 1: with 0 our fill can reach the light ahead of older market data (OwnFillOrderTest); 0 is still allowed
         // See set_feed_clock. TRANSACT here; the replay simulator sets SENDING.
         FeedClock feed_clock = FeedClock::TRANSACT;
         int service_delay = 0;   // micros -- our system per packet, see set_service_delay

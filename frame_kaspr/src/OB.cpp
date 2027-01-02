@@ -266,6 +266,7 @@ void act::OB::clear()
   log_inf("act::OB::clear() called");
   ordermap.clear();
   exec_slate.clear();   // held EXECs refer to orders that no longer exist
+  pending_crosses.clear();   // a cross recorded before the reset refers to the old book
   for (const auto &s : lowprio_datasubs)
   {
     s->send(new msg::Clear(sym), this);

@@ -106,6 +106,9 @@ protected:
     if (GetParam()) pt.put("ladder_ticks", GetParam());
     ob = std::make_unique<TestableOB>(nullptr, true /*do_cross_check*/,
                                       nullptr /*manager*/, sym, pt);
+    // OB defaults to a 1 us feed delay; these cases were written for the
+    // inline path and set their own delays where they test one.
+    ob->set_feed_delay(0);
     probe.clear();
   }
 
@@ -688,6 +691,7 @@ TEST_P(FeedDelayTest, ASecondBookDoesNotStealTheFirstsReturnPath) {
   boost::property_tree::ptree pt2;
   if (GetParam()) pt2.put("ladder_ticks", GetParam());
   auto other = std::make_unique<TestableOB>(nullptr, true, nullptr, sym, pt2);
+  other->set_feed_delay(0);
   other->set_feed_delay(10 * 1000 * 1000);
 
   const uint64_t cancelled_at = sent + kDelayNs + kFeedNs + 100;
@@ -712,12 +716,12 @@ TEST_P(FeedDelayTest, ASecondBookDoesNotStealTheFirstsReturnPath) {
       << "a second copy of the ack arrived on the other book's clock";
 }
 
-TEST_P(OBDelayQueueTest, FeedDelayDefaultsToZero) {
-  // The whole point of the default: every run that predates this change must
-  // behave identically. A non-zero default would silently reinterpret them.
-  seed_book(kT0);
-  EXPECT_EQ(ob->get_feed_delay(), 0)
-      << "a non-zero default would change every existing result";
+TEST_P(OBDelayQueueTest, FeedDelayDefaultsToOneMicrosecond) {
+  // 1 us, not 0: with 0 our own fill is due at the same instant as the record
+  // that fills it and can reach the light ahead of the previous record's market
+  // data (OwnFillOrderTest). The fixture sets 0, so build a fresh book.
+  TestableOB fresh(nullptr, true, nullptr, sym, pt);
+  EXPECT_EQ(fresh.get_feed_delay(), 1);
 }
 
 TEST_P(OBDelayQueueTest, SetFeedDelayRejectsNegative) {
@@ -1110,3 +1114,87 @@ TEST_P(FeedDelayTest, OurFillPaysTheNetworkHopButNotOurServiceTime) {
   tick(p + kFeedNs + kServiceNs + 1);
   EXPECT_EQ(bursts_for(p), 1u);
 }
+
+namespace {
+
+// Code review of #238: a fill that is already due is sent at once, without
+// first sending market data that was due earlier and is still queued. One
+// subscriber gets both, so the order they arrive in can be checked. R1's burst
+// is due 150 us before the record (R2) that lets our order in and fills it, so
+// the strategy must see R1's burst first.
+class OwnFillOrderTest : public OBDelayQueueTest {
+protected:
+  void subscribe_probe() {
+    auto sub = new mda::msg::Subscribe(mda::msg::Subscribe::HI);
+    sub->sender = &probe;
+    ob->reply_to = &probe;
+    ob->process_message(sub);
+    ob->reply_to = nullptr;
+    probe.clear();
+  }
+  // index of the first message matching, or SIZE_MAX
+  size_t first_fill() const {
+    for (size_t i = 0; i < probe.message_count(); i++)
+      if (probe.get_message<frame::som::msg::Fill>(i)) return i;
+    return SIZE_MAX;
+  }
+  size_t first_burst_for(uint64_t tx) const {
+    for (size_t i = 0; i < probe.message_count(); i++) {
+      auto e = probe.get_message<frame::ob::msg::EndOfBurst>(i);
+      if (e && e->payload && e->payload->txtim_epoch == tx) return i;
+    }
+    return SIZE_MAX;
+  }
+  // seen(ts0) + delay: the engine time our order priced at the offer arrives;
+  // r1 is published (seen) at r1_seen <= p.
+  void run(uint64_t lead_ns, uint64_t r1_send_lag_ns, uint64_t* r1_out) {
+    seed_book(kT0);
+    const uint64_t sent = kT0 + 1000000;
+    market_add(en::bs::SEL, kAskPx + 100, 1, sent);
+    our_order(en::bs::BUY, kAskPx, 1, sent, 7, en::md::ADD, en::mt::NONE);
+    const uint64_t p = sent + lead_ns + kDelayNs + 1;
+    const uint64_t r1 = p - 200000;                      // 200 us before p
+    market_add(en::bs::SEL, kAskPx + 101, 1, r1, nullptr, r1 + r1_send_lag_ns);
+    market_add(en::bs::SEL, kAskPx + 102, 1, p);         // R2: lets our order in, it fills
+    market_add(en::bs::SEL, kAskPx + 103, 1, p + 10000000);   // flush
+    *r1_out = r1;
+  }
+};
+
+// With a 0 us return hop the fill is due at the same instant as the record that
+// lets our order in, and goes out just before the end of the previous record's
+// burst (the book ends a burst only when the next record arrives; main does the
+// same). Any hop above zero puts the fill after that record, so the strategy
+// sees the older market data first. These cases use a 100 us hop.
+TEST_P(OwnFillOrderTest, WithServiceTimeOurFillDoesNotOvertakeOlderMarketData) {
+  ob->set_feed_delay(100);
+  ob->set_service_delay(50);
+  ob->set_delay(kDelayUs);
+  subscribe_probe();
+  uint64_t r1 = 0;
+  run(150000, 0, &r1);                                   // R1 seen at r1 + 100 + 50 us, before p
+  const size_t f = first_fill(), b = first_burst_for(r1);
+  ASSERT_NE(f, SIZE_MAX) << "no fill";
+  ASSERT_NE(b, SIZE_MAX) << "R1's burst never arrived";
+  EXPECT_LT(b, f) << "our fill reached the strategy before older market data";
+}
+
+TEST_P(OwnFillOrderTest, OnTheSendingClockOurFillDoesNotOvertakeOlderMarketData) {
+  ob->set_feed_clock(ob::act::OB::FeedClock::SENDING);
+  ob->set_feed_delay(100);
+  ob->set_delay(kDelayUs);
+  subscribe_probe();
+  uint64_t r1 = 0;
+  run(100000, 50000, &r1);                               // R1 sent at r1 + 50 us, seen 100 us later
+  const size_t f = first_fill(), b = first_burst_for(r1);
+  ASSERT_NE(f, SIZE_MAX) << "no fill";
+  ASSERT_NE(b, SIZE_MAX) << "R1's burst never arrived";
+  EXPECT_LT(b, f) << "our fill reached the strategy before older market data";
+}
+
+}  // namespace
+
+INSTANTIATE_TEST_SUITE_P(Ladder, OwnFillOrderTest, ::testing::Values(0, 1024),
+                         [](const ::testing::TestParamInfo<int> &i) {
+                           return i.param ? "Ring" + std::to_string(i.param) : std::string("Full");
+                         });

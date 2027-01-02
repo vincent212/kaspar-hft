@@ -50,7 +50,7 @@ namespace sim
              int ord_sz = -1,
              int ob_delay_us = -1,
              int ob_cancel_delay_us = -1,
-             int ob_feed_delay_us = 0,
+             int ob_feed_delay_us = 1,
              int max_dist = -1,
              int nlights_per_side = -1,
              int probe_size = 0,

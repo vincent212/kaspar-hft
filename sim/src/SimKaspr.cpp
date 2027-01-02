@@ -267,8 +267,7 @@ void SimKaspr::create_order_books()
     // and OB checks them together.
     if (ob_delay_us_ >= 0 || ob_cancel_delay_us_ >= 0)
       ob_set_delay(ob, ob_delay_us_ >= 0 ? ob_delay_us_ : 1000, ob_cancel_delay_us_);
-    // Inbound leg. Set unconditionally -- 0 is a meaningful value (publish
-    // immediately) and is the default, so there is no "leave OB alone" case.
+    // Inbound leg; default 1 us (0 is allowed, see OwnFillOrderTest).
     ob_set_feed_delay(ob, ob_feed_delay_us_);
     // Which clock the light sees the market on (OB::set_feed_clock). A replay
     // uses the publisher's sendingTime; orders still race on transactTime.

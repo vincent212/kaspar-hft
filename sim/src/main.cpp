@@ -221,7 +221,7 @@ int main(int argc, char* argv[])
                     "price ladder as a ring of this many slots per side (a power "
                     "of two); 0, the default, is the full ladder. See ring_mask "
                     "in frame/ob/act/OB.hpp.")
-      ("ob-feed-delay-us", po::value<int>()->default_value(0),
+      ("ob-feed-delay-us", po::value<int>()->default_value(1),
                     "modelled INBOUND feed latency, exchange -> us, in "
                     "microseconds. OB holds each market-data publish until "
                     "event_ts + this has passed in MARKET time, so the light "
@@ -231,9 +231,11 @@ int main(int argc, char* argv[])
                     "its place and its cancel was set by events it saw with no "
                     "delay and survived the latency intact. Raising "
                     "--ob-delay-us is NOT a substitute -- that makes the light "
-                    "act later on FRESH data. 0 (the default) publishes "
-                    "immediately and is identical to the path that existed "
-                    "before. The order round trip becomes feed + order.")
+                    "act later on FRESH data. Default 1: with 0 our own fill "
+                    "is due at the same instant as the record that fills it "
+                    "and can reach the light ahead of the previous record's "
+                    "market data (sim/DELAYS.md). 0 is allowed and publishes "
+                    "immediately. The order round trip becomes feed + order.")
       ("ob-feed-clock", po::value<std::string>()->default_value("sending"),
                     "which exchange clock decides when the light SEES a record: "
                     "'sending' (the default) delivers each record at its "

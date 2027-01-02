@@ -63,16 +63,26 @@ Guards:
 |---|---|---|
 | `--ob-delay-us` | -1 = 1000 µs | one-way wire to the matching engine for new orders. Floor 40 µs |
 | `--ob-cancel-delay-us` | -1 = same as `--ob-delay-us` | wire for cancels. Must be >= `--ob-delay-us` |
-| `--ob-feed-delay-us` | 0 | wire from CME to us |
+| `--ob-feed-delay-us` | 1 | wire from CME to us. 0 is allowed (see below) |
 | `--ob-feed-clock` | `sending` | `sending`: the lights see a record at its send time. `transact`: at its engine time, the behaviour before this option |
 | `--ob-service-us` | 0 | our own per-packet processing time |
 
 The order book's own default clock is `transact`. Only `sim` defaults to
-`sending`. Live and paper trading run on the real clock and pay the real
-delays, so nothing changes there.
+`sending`.
 
-`--ob-feed-clock transact` with `--ob-service-us 0` reproduces the simulator as it
-was before these options, bit for bit. Section 4 checks that.
+**The feed delay defaults to 1 µs, everywhere.** With 0 our own fill is due at
+the same instant as the record that fills it, and it can reach the strategy
+ahead of the previous record's market data: the book ends a record's burst only
+when the next record arrives, and that record releases our order first
+(`OwnFillOrderTest`). Any delay above 0 puts the fill after that record. The
+order book's own default is 1 µs as well, so this applies to live and paper
+books too: the delay is held on market time, so market data, trade prints,
+fills and rejects are released when the next market record at least 1 µs later
+arrives. 0 is still allowed and publishes immediately, as before.
+
+With a 0 µs feed delay, `--ob-feed-clock transact` and `--ob-service-us 0`
+reproduce the simulator as it was before these options, bit for bit. With the
+1 µs default, results differ from builds before this change.
 
 ## 3. How to set them
 
@@ -128,11 +138,14 @@ Every test runs on both price-ladder types (`Full`, `Ring1024`). In
 | send-time clock | `VisibleTimeIsTheSendTimeAndNeverEarlier`, `SendingClockWithholdsMarketDataUntilItsSendTime`, `AnOrderLeavesWhenTheLightCouldSeeTheRecord`, `ACancelLeavesWhenTheLightCouldSeeTheRecord`, `ABadSendTimeDoesNotHoldBackEverythingAfterIt`, and the controls `UnderTransactTheSameOrderArrivesOnEngineTime`, `UnderTransactTheSameCancelArrivesOnEngineTime` |
 | service queue | `ServiceTimeIsPaidOnceWhenPacketsAreSpacedOut`, `ServiceTimeQueuesInABurst`, `ServiceTimeIsChargedOncePerPacketNotPerRecord`, `AnOrderLeavesWhenOurSystemHasDecided`, `MarketDataIsReleasedWhenOurSystemHasSeenIt` |
 | own fills | `OurFillArrivesBeforeThePublicBurstOfTheSameRecord`, `OurFillPaysTheNetworkHopButNotOurServiceTime` |
-| defaults | `FeedClockDefaultsToTransact`, `ServiceTimeDefaultsToZero`, `FeedDelayDefaultsToZero` |
+| defaults and limits | `FeedClockDefaultsToTransact`, `ServiceTimeDefaultsToZero`, `FeedDelayDefaultsToOneMicrosecond`, `SetFeedDelayRejectsNegative`, `ZeroFeedDelayPublishesInlineAndNonZeroDoesNot` |
+| order of what the strategy receives | `WithServiceTimeOurFillDoesNotOvertakeOlderMarketData`, `OnTheSendingClockOurFillDoesNotOvertakeOlderMarketData` (`OwnFillOrderTest`) |
 
 `test_ob_book.cpp` covers the crossed-book rules: counted not fatal, not
 counted while halted or inside the 17:00–18:00 ET break, and (`OBLiveBookTest`)
-the end-of-transaction uncross.
+the end-of-transaction uncross, and (`NoCrossedQuoteReachesTheStrategiesMidTransaction`)
+that no crossed or locked BBO is published while a live book is crossed
+mid-transaction.
 
 A new delay test should be shown to fail on broken code. Change the formula it
 guards (for example, add `service` to the own-fill release time in
@@ -157,7 +170,7 @@ sim/scripts/slippage_report.py probe.csv
 
 Required before merging a change to the delay code:
 1. `--ob-feed-clock transact` gives a `probe.csv` byte-identical to the previous
-   build's.
+   build's, with the same `--ob-feed-delay-us`.
 2. The crossed-book count is in the pre-open only.
 3. Report slippage per arm and build. The aggressive arm's windows line up
    across builds, so compare it window by window. The passive arm's windows
@@ -178,8 +191,9 @@ It grows with activity. With 89 or more transactions in the same 10 ms, p99 is
 about 2 ms on ES and 12–13 ms on NQ and ZN.
 
 **Shadow probe, 2026-12-28, 100 lots a side per 10-minute window**, paired
-slippage in ticks (+ = cost). `transact` was byte-identical to the build before
-these options on all three contracts, both arms.
+slippage in ticks (+ = cost). These runs used a 0 µs feed delay, before the
+1 µs default. `transact` was byte-identical to the build before these options
+on all three contracts, both arms.
 
 | | transact | sending | sending + 50 µs service |
 |---|---:|---:|---:|

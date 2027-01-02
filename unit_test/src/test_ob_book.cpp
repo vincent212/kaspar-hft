@@ -48,6 +48,8 @@
 #include "frame/cons/msg/Get.hpp"
 #include "frame/cons/msg/Page.hpp"
 #include "frame/mda/msg/Data.hpp"
+#include "frame/ob/msg/BBBOChg.hpp"
+#include "frame/ob/msg/BBBOSub.hpp"
 #include "frame/ob/act/OB.hpp"
 #include "frame/ref/RefData.hpp"
 #include "unit_test/MockActor.hpp"
@@ -61,6 +63,9 @@ namespace {
 struct TestableOB : public ob::act::OB {
   using ob::act::OB::OB;
   using ob::act::OB::reply_to;
+  // BBBOSub is typeid-dispatched inside OB::process_message, not in the
+  // handler map, so a subscription has to be delivered there.
+  using actors::Actor::process_message;
 };
 
 constexpr uint64_t kT0 = 1736960000000000000ULL;   // epoch ns
@@ -498,6 +503,46 @@ TEST_P(OBLiveBookTest, AStaleCrossOnTheSellSideIsUncrossedToo) {
   add(en::bs::BUY, 98, 5, kT0 + 3000);
   EXPECT_LE(level(en::bs::BUY, 100).sz, 0);
   EXPECT_EQ(bbo(), std::make_pair(99, 100));
+}
+
+// Code review of #238: with the uncross moved to the end of the transaction,
+// the book is crossed in the middle of a buy that lifts the asks (the buyer's
+// remainder is listed before the deletes). No BBO sent to the strategies may be
+// crossed or locked. Records are 1 s apart so the 100 ms BBO throttle cannot
+// hide a crossed one.
+TEST_P(OBLiveBookTest, NoCrossedQuoteReachesTheStrategiesMidTransaction) {
+  MockActor sub{"bbo_sub"};
+  auto m = new ob::msg::BBBOSub();
+  m->sender = &sub;
+  ob->reply_to = &sub;
+  ob->process_message(m);
+  ob->reply_to = nullptr;
+
+  constexpr uint64_t kS = 1000000000ULL;
+  add(en::bs::BUY, 100, 5, kT0);
+  const auto a1 = add(en::bs::SEL, 102, 5, kT0 + 1 * kS);
+  const auto a2 = add(en::bs::SEL, 102, 3, kT0 + 2 * kS);
+  add(en::bs::SEL, 104, 5, kT0 + 3 * kS);
+  const size_t before = sub.message_count();
+
+  const uint64_t tx = kT0 + 4 * kS;
+  add(en::bs::BUY, 102, 2, tx, false);   // remainder first: the book is crossed here
+  del(en::bs::SEL, 102, 5, tx, a1, false);
+  del(en::bs::SEL, 102, 3, tx, a2, true);
+  add(en::bs::SEL, 105, 5, kT0 + 5 * kS);
+
+  size_t n = 0;
+  for (size_t i = 0; i < sub.message_count(); i++) {
+    auto q = sub.get_message<ob::msg::BBBOChg>(i);
+    if (!q) continue;
+    ++n;
+    EXPECT_LT(q->best_bid, q->best_ask)
+        << "message " << i << ": a crossed or locked BBO was sent ("
+        << q->best_bid << " / " << q->best_ask << ")";
+  }
+  EXPECT_GT(n, 0u) << "no BBO was sent at all, so the test checked nothing";
+  EXPECT_GT(sub.message_count(), before) << "the transaction sent no BBO";
+  EXPECT_EQ(bbo(), std::make_pair(102, 104));
 }
 
 TEST_P(OBBookTest, AnUnknownSideIsRejectedRatherThanGuessed) {

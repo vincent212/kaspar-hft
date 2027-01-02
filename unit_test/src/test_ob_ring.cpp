@@ -79,6 +79,7 @@ protected:
     pt.put("ladder_ticks", kN);
     ob = std::make_unique<TestableOB>(nullptr, true /*do_cross_check*/,
                                       nullptr /*manager*/, sym, pt);
+    ob->set_feed_delay(0);   // OB defaults to 1 us; these cases test the inline path
     probe.clear();
   }
 
