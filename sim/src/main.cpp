@@ -221,7 +221,7 @@ int main(int argc, char* argv[])
                     "price ladder as a ring of this many slots per side (a power "
                     "of two); 0, the default, is the full ladder. See ring_mask "
                     "in frame/ob/act/OB.hpp.")
-      ("ob-feed-delay-us", po::value<int>()->default_value(0),
+      ("ob-feed-delay-us", po::value<int>()->default_value(1),
                     "modelled INBOUND feed latency, exchange -> us, in "
                     "microseconds. OB holds each market-data publish until "
                     "event_ts + this has passed in MARKET time, so the light "
@@ -231,9 +231,30 @@ int main(int argc, char* argv[])
                     "its place and its cancel was set by events it saw with no "
                     "delay and survived the latency intact. Raising "
                     "--ob-delay-us is NOT a substitute -- that makes the light "
-                    "act later on FRESH data. 0 (the default) publishes "
-                    "immediately and is identical to the path that existed "
-                    "before. The order round trip becomes feed + order.")
+                    "act later on FRESH data. Default 1: with 0 our own fill "
+                    "is due at the same instant as the record that fills it "
+                    "and can reach the light ahead of the previous record's "
+                    "market data (sim/DELAYS.md). 0 is allowed and publishes "
+                    "immediately. The order round trip becomes feed + order.")
+      ("ob-feed-clock", po::value<std::string>()->default_value("sending"),
+                    "which exchange clock decides when the light SEES a record: "
+                    "'sending' (the default) delivers each record at its "
+                    "sendingTime + --ob-feed-delay-us, so the exchange's own "
+                    "publisher delay -- which grows in bursts -- is replayed "
+                    "from the recording; 'transact' delivers it at its "
+                    "transactTime + --ob-feed-delay-us, the behaviour before "
+                    "this option. Orders race the market on transactTime "
+                    "either way, and our own fills and acks pay "
+                    "--ob-feed-delay-us only.")
+      ("ob-service-us", po::value<int>()->default_value(0),
+                    "our own system's service time per packet, in microseconds: "
+                    "the feed handler and the strategy together, from reading a "
+                    "packet to having decided on it. Our system is a queue after "
+                    "the exchange's publisher: the light sees packet i at "
+                    "max(its arrival, the previous packet done) + this, and its "
+                    "orders and cancels leave then. Below the publisher period "
+                    "(7.5 us on CME NQ) a burst never waits; above it, it piles "
+                    "up. 0 (the default) is the behaviour before this option.")
       ("probe-size", po::value<int>()->default_value(0),
                     "SlippageProbe size in contracts per leg; 0 = no probe. The "
                     "probe quotes BOTH sides continuously from 09:29 to 16:00 ET "
@@ -337,6 +358,18 @@ int main(int argc, char* argv[])
 
   sim::SimKaspr* mgr = nullptr;
   try {
+    const std::string fc = vm["ob-feed-clock"].as<std::string>();
+    if (fc != "sending" && fc != "transact")
+    {
+      cerr << "ERROR: --ob-feed-clock must be 'sending' or 'transact', got '" << fc << "'\n";
+      return 1;
+    }
+    const int feed_clock = fc == "sending" ? 1 : 0;
+    if (vm["ob-service-us"].as<int>() < 0)
+    {
+      cerr << "ERROR: --ob-service-us must be >= 0, got " << vm["ob-service-us"].as<int>() << "\n";
+      return 1;
+    }
     mgr = new sim::SimKaspr(vm["datafile"].as<string>(),
                             vm["universe"].as<string>(),
                             vm["contract"].as<string>(),
@@ -355,7 +388,9 @@ int main(int argc, char* argv[])
                             probe_size,
                             vm["probe-out"].as<string>(),
                             probe_days,
-                            vm["ob-ladder"].as<int>());
+                            vm["ob-ladder"].as<int>(),
+                            feed_clock,
+                            vm["ob-service-us"].as<int>());
   } catch (const std::exception& e) {
     cerr << "ERROR constructing SimKaspr: " << e.what() << "\n";
     return 1;

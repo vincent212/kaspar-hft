@@ -46,7 +46,9 @@ SimKaspr::SimKaspr(std::string data_file,
                    int probe_size,
                    std::string probe_out,
                    std::vector<std::vector<uint64_t>> probe_days,
-                   int ob_ladder)
+                   int ob_ladder,
+                   int ob_feed_clock,
+                   int ob_service_us)
     : Manager("sim_manager")
     , data_file_(std::move(data_file))
     , universe_json_(std::move(universe_json))
@@ -62,6 +64,8 @@ SimKaspr::SimKaspr(std::string data_file,
     , ob_cancel_delay_us_(ob_cancel_delay_us)
     , ob_feed_delay_us_(ob_feed_delay_us)
     , ob_ladder_(ob_ladder)
+    , ob_feed_clock_(ob_feed_clock)
+    , ob_service_us_(ob_service_us)
     , max_dist_(max_dist), nlights_per_side_(nlights_per_side)
     , probe_size_(probe_size)
     , probe_out_(std::move(probe_out))
@@ -241,7 +245,13 @@ void SimKaspr::create_order_books()
             boost::format("asset id %d for %s exceeds the book table (%zu)")
               % a->id % a->name % order_books_[venue_].size());
 
-    auto ob = new frame::ob::act::OB(nullptr, true /*cross_check*/, this, j, pt_model);
+    // SIM_UNCROSS=1: the books run as live (cross_check false): a book left
+    // crossed by a real order is uncrossed at the end of that order's
+    // transaction (OB::resolve_crosses) and counted, never fatal. For
+    // recordings with a feed or recovery fault. Off: the crossed-book check.
+    static const bool uncross = std::getenv("SIM_UNCROSS") != nullptr;
+    if (uncross) std::cerr << "SimKaspr: SIM_UNCROSS: books uncross as live (no crossed-book check)" << std::endl;
+    auto ob = new frame::ob::act::OB(nullptr, !uncross /*cross_check*/, this, j, pt_model);
     group_->add(ob);
     order_books_[venue_][j] = ob;
     books_.push_back(ob);
@@ -257,9 +267,12 @@ void SimKaspr::create_order_books()
     // and OB checks them together.
     if (ob_delay_us_ >= 0 || ob_cancel_delay_us_ >= 0)
       ob_set_delay(ob, ob_delay_us_ >= 0 ? ob_delay_us_ : 1000, ob_cancel_delay_us_);
-    // Inbound leg. Set unconditionally -- 0 is a meaningful value (publish
-    // immediately) and is the default, so there is no "leave OB alone" case.
+    // Inbound leg; default 1 us (0 is allowed, see OwnFillOrderTest).
     ob_set_feed_delay(ob, ob_feed_delay_us_);
+    // Which clock the light sees the market on (OB::set_feed_clock). A replay
+    // uses the publisher's sendingTime; orders still race on transactTime.
+    ob_set_feed_clock(ob, ob_feed_clock_);
+    ob_set_service_delay(ob, ob_service_us_);
 
     std::cerr << "SimKaspr: OB " << a->name << " assetID=" << j
               << " secID=" << a->sec_id
@@ -273,6 +286,8 @@ void SimKaspr::create_order_books()
               // cell's log cannot say which feed-delay arm produced it, and the
               // two legs of the round trip are set independently.
               << " feed_delay=" << ob_feed_delay_us_ << "us"
+              << " feed_clock=" << (ob_feed_clock_ ? "sending" : "transact")
+              << " service=" << ob_service_us_ << "us"
               << std::endl;
   }
   ASSERT(!books_.empty(), "no order books created - check --contract and the universe");

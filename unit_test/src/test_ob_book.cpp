@@ -48,6 +48,8 @@
 #include "frame/cons/msg/Get.hpp"
 #include "frame/cons/msg/Page.hpp"
 #include "frame/mda/msg/Data.hpp"
+#include "frame/ob/msg/BBBOChg.hpp"
+#include "frame/ob/msg/BBBOSub.hpp"
 #include "frame/ob/act/OB.hpp"
 #include "frame/ref/RefData.hpp"
 #include "unit_test/MockActor.hpp"
@@ -61,6 +63,9 @@ namespace {
 struct TestableOB : public ob::act::OB {
   using ob::act::OB::OB;
   using ob::act::OB::reply_to;
+  // BBBOSub is typeid-dispatched inside OB::process_message, not in the
+  // handler map, so a subscription has to be delivered there.
+  using actors::Actor::process_message;
 };
 
 constexpr uint64_t kT0 = 1736960000000000000ULL;   // epoch ns
@@ -276,20 +281,19 @@ TEST_P(OBBookTest, AnIntraTransactionCrossDuringASweepIsAllowed) {
   EXPECT_EQ(bbo(), std::make_pair(103, 105));
 }
 
-// A genuine inversion that survives to end-of-transaction must kill the run.
-// An invariant that only logs is one that gets ignored, and this one exists to
-// stop a replay producing plausible fills against a corrupt ladder.
-TEST_P(OBBookTest, AGenuineCrossAbortsTheRun) {
-  EXPECT_DEATH(
-      {
-        add(en::bs::BUY, 100, 5, kT0);
-        add(en::bs::SEL, 102, 5, kT0 + 1000);
-        // A bid above the ask, left standing: no deletes follow it.
-        add(en::bs::BUY, 104, 5, kT0 + 2000);
-        // First record of the next transaction -> the check runs.
-        add(en::bs::SEL, 106, 5, kT0 + 3000);
-      },
-      "CROSSED book");
+// A genuine inversion that survives to end-of-transaction is logged and
+// counted, and the run goes on (1/1/2027: it used to abort; recordings that
+// start before CME's Sunday pre-open died on its legitimate crosses). The book
+// is left exactly as the exchange's records made it.
+TEST_P(OBBookTest, AGenuineCrossIsCountedAndTheRunGoesOn) {
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  // A bid above the ask, left standing: no deletes follow it.
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  // First record of the next transaction -> the check runs.
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 1u);
+  EXPECT_EQ(bbo(), std::make_pair(104, 102));
 }
 
 // The check is deferred to the next transaction, so a cross that is still open
@@ -328,17 +332,24 @@ TEST_P(OBBookTest, ACrossWhileHaltedIsAllowed) {
       << "a crossed book is legitimate while the instrument is not matching";
 }
 
-TEST_P(OBBookTest, ACrossAfterTheMarketReopensStillAborts) {
-  EXPECT_DEATH(
-      {
-        status(21, 2);                          // halted
-        add(en::bs::BUY, 100, 5, kT0);
-        add(en::bs::SEL, 102, 5, kT0 + 1000);
-        status(17);                             // ReadyToTrade: matching again
-        add(en::bs::BUY, 104, 5, kT0 + 2000);
-        add(en::bs::SEL, 106, 5, kT0 + 3000);
-      },
-      "CROSSED book");
+TEST_P(OBBookTest, ACrossAfterTheMarketReopensIsStillCounted) {
+  status(21, 2);                          // halted
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  status(17);                             // ReadyToTrade: matching again
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 1u);
+}
+
+// While not matching, a cross is the exchange's own state and is not counted.
+TEST_P(OBBookTest, ACrossWhileHaltedIsNotCounted) {
+  status(21, 2);
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 0u);
 }
 
 // Only ReadyToTrade means matching. Everything else -- halt, close, pre-open,
@@ -357,18 +368,28 @@ TEST_P(OBBookTest, OnlyReadyToTradeCountsAsMatching) {
   }
 }
 
+// A recording that starts BEFORE the 17:00 ET break (ours start 16:30 ET) and
+// then crosses in the pre-open: not counted, by the clock.
+TEST_P(OBBookTest, ACrossInTheDailyBreakIsNotCountedEvenIfTheRecordingStartedBefore) {
+  const uint64_t t1655 = 1736978100000000000ULL;   // 2025-01-15 16:55 ET
+  const uint64_t t1730 = 1736980200000000000ULL;   // 2025-01-15 17:30 ET
+  add(en::bs::BUY, 100, 5, t1655);
+  add(en::bs::SEL, 102, 5, t1655 + 1000);
+  add(en::bs::BUY, 104, 5, t1730);
+  add(en::bs::SEL, 106, 5, t1730 + 1000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 0u);
+  EXPECT_EQ(bbo(), std::make_pair(104, 102));
+}
+
 // Silence is not permission: a session that never carries a status record has
 // to keep enforcing the invariant, because catching our own reconstruction
 // bugs is the entire point of it.
-TEST_P(OBBookTest, WithNoStatusMessageTheInvariantIsStillEnforced) {
-  EXPECT_DEATH(
-      {
-        add(en::bs::BUY, 100, 5, kT0);
-        add(en::bs::SEL, 102, 5, kT0 + 1000);
-        add(en::bs::BUY, 104, 5, kT0 + 2000);
-        add(en::bs::SEL, 106, 5, kT0 + 3000);
-      },
-      "CROSSED book");
+TEST_P(OBBookTest, WithNoStatusMessageTheInvariantIsStillChecked) {
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  add(en::bs::BUY, 104, 5, kT0 + 2000);
+  add(en::bs::SEL, 106, 5, kT0 + 3000);
+  EXPECT_EQ(ob->get_num_cross_seen(), 1u);
 }
 
 // ---------------------------------------------------------------------------
@@ -420,6 +441,110 @@ TEST_P(OBBookTest, AMalformedLevelQueryDoesNotKillTheProcess) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Live (do_cross_check false): the uncross runs at the end of the crossing
+// order's transaction, not in add() (see the note at the head of OB::add).
+// ---------------------------------------------------------------------------
+
+class OBLiveBookTest : public OBBookTest {
+protected:
+  void SetUp() override {
+    OBBookTest::SetUp();
+    ob = std::make_unique<TestableOB>(nullptr, false /*do_cross_check: live*/,
+                                      nullptr /*manager*/, sym, pt);
+  }
+};
+
+// CME's order for a buy that lifts the asks: the buyer's resting remainder (a
+// bid AT the ask price) first, then the deletes of the asks it filled, one
+// transaction. The asks must still be there in the middle of it -- cancelling
+// them there is what the in-add() uncross did, 12,752 times on 10/30/2026 --
+// and the book must come out right.
+TEST_P(OBLiveBookTest, ABuyLiftingTheAsksDoesNotCancelThemMidTransaction) {
+  add(en::bs::BUY, 100, 5, kT0);
+  const auto a1 = add(en::bs::SEL, 102, 5, kT0 + 1000);
+  const auto a2 = add(en::bs::SEL, 102, 3, kT0 + 1500);
+  add(en::bs::SEL, 104, 5, kT0 + 2000);
+
+  const uint64_t tx = kT0 + 3000;
+  add(en::bs::BUY, 102, 2, tx, false);   // the remainder, before the deletes
+  EXPECT_EQ(level(en::bs::SEL, 102).sz, 8) << "the asks must not be cancelled mid-transaction";
+  del(en::bs::SEL, 102, 5, tx, a1, false);
+  del(en::bs::SEL, 102, 3, tx, a2, true);
+
+  add(en::bs::SEL, 105, 5, kT0 + 4000);   // next transaction: nothing left to uncross
+  EXPECT_EQ(bbo(), std::make_pair(102, 104));
+  EXPECT_EQ(level(en::bs::BUY, 102).sz, 2);
+}
+
+// A real stale cross -- asks CME never deletes -- is still uncrossed, once the
+// transaction is over.
+TEST_P(OBLiveBookTest, AStaleCrossIsUncrossedAtTheEndOfTheTransaction) {
+  add(en::bs::BUY, 100, 5, kT0);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+  add(en::bs::SEL, 106, 5, kT0 + 2000);
+
+  add(en::bs::BUY, 103, 2, kT0 + 3000);   // through the ask at 102, which never goes
+  EXPECT_EQ(level(en::bs::SEL, 102).sz, 5) << "not before the transaction ends";
+
+  add(en::bs::SEL, 107, 5, kT0 + 4000);   // next transaction: the check runs
+  EXPECT_LE(level(en::bs::SEL, 102).sz, 0) << "the stale ask is cancelled";
+  EXPECT_EQ(bbo(), std::make_pair(103, 106));
+}
+
+TEST_P(OBLiveBookTest, AStaleCrossOnTheSellSideIsUncrossedToo) {
+  add(en::bs::BUY, 99, 5, kT0);
+  add(en::bs::BUY, 100, 5, kT0 + 500);
+  add(en::bs::SEL, 102, 5, kT0 + 1000);
+
+  add(en::bs::SEL, 100, 2, kT0 + 2000);   // at the bid, which never goes
+  EXPECT_EQ(level(en::bs::BUY, 100).sz, 5);
+
+  add(en::bs::BUY, 98, 5, kT0 + 3000);
+  EXPECT_LE(level(en::bs::BUY, 100).sz, 0);
+  EXPECT_EQ(bbo(), std::make_pair(99, 100));
+}
+
+// Code review of #238: with the uncross moved to the end of the transaction,
+// the book is crossed in the middle of a buy that lifts the asks (the buyer's
+// remainder is listed before the deletes). No BBO sent to the strategies may be
+// crossed or locked. Records are 1 s apart so the 100 ms BBO throttle cannot
+// hide a crossed one.
+TEST_P(OBLiveBookTest, NoCrossedQuoteReachesTheStrategiesMidTransaction) {
+  MockActor sub{"bbo_sub"};
+  auto m = new ob::msg::BBBOSub();
+  m->sender = &sub;
+  ob->reply_to = &sub;
+  ob->process_message(m);
+  ob->reply_to = nullptr;
+
+  constexpr uint64_t kS = 1000000000ULL;
+  add(en::bs::BUY, 100, 5, kT0);
+  const auto a1 = add(en::bs::SEL, 102, 5, kT0 + 1 * kS);
+  const auto a2 = add(en::bs::SEL, 102, 3, kT0 + 2 * kS);
+  add(en::bs::SEL, 104, 5, kT0 + 3 * kS);
+  const size_t before = sub.message_count();
+
+  const uint64_t tx = kT0 + 4 * kS;
+  add(en::bs::BUY, 102, 2, tx, false);   // remainder first: the book is crossed here
+  del(en::bs::SEL, 102, 5, tx, a1, false);
+  del(en::bs::SEL, 102, 3, tx, a2, true);
+  add(en::bs::SEL, 105, 5, kT0 + 5 * kS);
+
+  size_t n = 0;
+  for (size_t i = 0; i < sub.message_count(); i++) {
+    auto q = sub.get_message<ob::msg::BBBOChg>(i);
+    if (!q) continue;
+    ++n;
+    EXPECT_LT(q->best_bid, q->best_ask)
+        << "message " << i << ": a crossed or locked BBO was sent ("
+        << q->best_bid << " / " << q->best_ask << ")";
+  }
+  EXPECT_GT(n, 0u) << "no BBO was sent at all, so the test checked nothing";
+  EXPECT_GT(sub.message_count(), before) << "the transaction sent no BBO";
+  EXPECT_EQ(bbo(), std::make_pair(102, 104));
+}
+
 TEST_P(OBBookTest, AnUnknownSideIsRejectedRatherThanGuessed) {
   add(en::bs::BUY, 100, 5, kT0);
   probe.clear();
@@ -436,6 +561,10 @@ TEST_P(OBBookTest, AnUnknownSideIsRejectedRatherThanGuessed) {
 // Every case above runs twice: on the full price ladder (the default, what the
 // CME replays use) and on a ring ladder (ladder_ticks, what bnsim uses).
 INSTANTIATE_TEST_SUITE_P(Ladder, OBBookTest, ::testing::Values(0, 1024),
+                         [](const ::testing::TestParamInfo<int> &i) {
+                           return i.param ? "Ring" + std::to_string(i.param) : std::string("Full");
+                         });
+INSTANTIATE_TEST_SUITE_P(Ladder, OBLiveBookTest, ::testing::Values(0, 1024),
                          [](const ::testing::TestParamInfo<int> &i) {
                            return i.param ? "Ring" + std::to_string(i.param) : std::string("Full");
                          });
