@@ -184,6 +184,10 @@ longer windows. 2026-10-12 was Columbus Day (cash bond market closed).
 `sim/src/sim --help` lists the rest (latency model, placement rate, number of
 lights, end time).
 
+For the latency settings (`--ob-feed-clock`, `--ob-feed-delay-us`,
+`--ob-delay-us`, `--ob-cancel-delay-us`, `--ob-service-us`) and `SIM_UNCROSS`,
+read [DELAYS.md](DELAYS.md) first.
+
 ---
 
 ## 5. Check the result

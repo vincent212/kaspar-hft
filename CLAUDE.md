@@ -23,6 +23,7 @@ Read these files before making changes:
 5. **Actor inventory** — `ACTORS_INVENTORY.md` — every actor in the system, its header, library, and purpose.
 6. **Latency measurement** — `kaspr/perf/README.md` — how to measure MD handler performance end to end: pipeline, build flags, `run_probe.sh`, the three output formats, and an index of all 21 `kh_*.py` analysis scripts. Read before quoting any latency number.
 7. **Decode paths** — `tech_reports/articles/serial_vs_parallel_decode.md` — serial vs parallel decode, measured. Parallel decode was slower and has been removed; decode is always serial, and `cme_decode_workers` is no longer read.
+8. **Simulator delays** — `sim/DELAYS.md` — engine time vs send time, feed, order, cancel and service delays, how to set them, crossed books and `SIM_UNCROSS`, and how delay changes are tested (unit tests and replays). Read before choosing latency settings for `sim` or changing the delay code in `frame_kaspr`.
 
 ## Build
 
